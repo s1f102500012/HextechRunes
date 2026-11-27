@@ -18,9 +18,6 @@ internal static partial class HextechCombatVfx
 	internal const float MagicMissileBaseFlightSeconds = 0.28f;
 	internal const float MagicMissileFlightStepSeconds = 0.025f;
 
-	// 死亡之环使用幽绿色调。
-	private static readonly Color DeathRingColor = new(0.24f, 0.96f, 0.45f);
-	private static readonly Color DeathFlashColor = new(0.62f, 1f, 0.64f);
 	private static readonly Color DivineRingColor = new(1f, 0.9f, 0.55f);
 	private static readonly Color DivineFlashColor = new(1f, 0.97f, 0.82f);
 	// 吞噬灵魂:幽青色亡魂。
@@ -173,7 +170,7 @@ internal static partial class HextechCombatVfx
 		return Color.FromHsv(hue, Mathf.Clamp(saturation, 0.3f, 0.8f), Mathf.Max(value, 0.8f));
 	}
 
-	/// <summary>死亡之环：幽绿光束连接施法者与目标，目标处播放光环与闪光。</summary>
+	/// <summary>死亡之环：从施法者喷出、由黄绿转猩红的光束窜向目标，目标身上爆开星芒与暗红冲击；画面内容见 <see cref="HextechCircleOfDeathRig"/>。</summary>
 	internal static void DeathRingLash(Creature source, Creature target)
 	{
 		Callable.From(() => RunDeathRingLash(source, target)).CallDeferred();

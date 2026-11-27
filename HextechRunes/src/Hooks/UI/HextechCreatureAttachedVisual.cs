@@ -322,31 +322,6 @@ internal sealed record HextechAuraLayer(
 	Texture2D? ScaleBasis = null,
 	ShaderMaterial? FlowMaterial = null)
 {
-	internal static HextechAuraLayer Create(Node2D parent, string name, Texture2D texture, Color modulate, bool additive = false)
-	{
-		Node2D plane = CreatePlane(parent, name);
-		Sprite2D sprite = new()
-		{
-			Name = "Texture",
-			Texture = texture,
-			Centered = true,
-			Modulate = modulate
-		};
-		if (additive)
-		{
-			sprite.Material = CreateAdditiveMaterial();
-		}
-
-		plane.AddChildSafely(sprite);
-		return new HextechAuraLayer(plane, sprite);
-	}
-
-	internal static HextechAuraLayer? TryCreate(Node2D parent, string name, string path, Color modulate, bool additive = false)
-	{
-		Texture2D? texture = HextechTextures.LoadUiTexture(path);
-		return texture == null ? null : Create(parent, name, texture, modulate, additive);
-	}
-
 	internal static Node2D CreatePlane(Node2D parent, string name)
 	{
 		Node2D plane = new()

@@ -351,28 +351,6 @@ internal static partial class HextechCombatVfx
 		tween.TweenCallback(Callable.From(() => FreeNode(flash)));
 	}
 
-	private static void SpawnBeam(Node parent, Vector2 fromGlobal, Vector2 toGlobal, Color color, float duration)
-	{
-		Line2D beam = new()
-		{
-			Name = "HextechRunes_VfxBeam",
-			TopLevel = true,
-			Width = 6f,
-			DefaultColor = color with { A = 0.9f },
-			BeginCapMode = Line2D.LineCapMode.Round,
-			EndCapMode = Line2D.LineCapMode.Round,
-			Points = [fromGlobal, toGlobal],
-			Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add }
-		};
-		parent.AddChildSafely(beam);
-
-		Tween tween = beam.CreateTween();
-		tween.SetParallel(true);
-		tween.TweenProperty(beam, "modulate:a", 0f, duration).SetEase(Tween.EaseType.In);
-		tween.TweenProperty(beam, "width", 1.5f, duration).SetEase(Tween.EaseType.In);
-		tween.Chain().TweenCallback(Callable.From(() => FreeNode(beam)));
-	}
-
 	private static Sprite2D MakeSprite(Texture2D texture, Color modulate)
 	{
 		return new Sprite2D

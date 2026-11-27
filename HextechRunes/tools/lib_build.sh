@@ -153,7 +153,11 @@ hextech_pack_assets() {
 	local manifest_src="$ROOT/assets/$FILE_STEM.json"
 	mkdir -p "$import_project/$FILE_STEM"
 	cp "$HEXTECH_TOOLS_DIR/project.godot" "$import_project/project.godot"
-	rsync -a --exclude "$FILE_STEM.json" "$ROOT/assets/" "$import_project/$FILE_STEM/"
+	# 同步源文件并清掉已从 assets 删除的旧文件；Godot 写在源文件旁的 .import 留着复用，源文件没了的再单独删。
+	rsync -a --delete --exclude "$FILE_STEM.json" --filter='P *.import' "$ROOT/assets/" "$import_project/$FILE_STEM/"
+	find "$import_project/$FILE_STEM" -name '*.import' -type f | while IFS= read -r import_file; do
+		[[ -e "${import_file%.import}" ]] || rm -f "$import_file"
+	done
 	hextech_clean_macos_metadata "$import_project"
 
 	"$GODOT_EDITOR" --headless \
@@ -167,6 +171,14 @@ hextech_pack_assets() {
 		"$manifest_src" \
 		"$DIST/$FILE_STEM.pck" \
 		"$import_project"
+
+	# 把刚打好的 PCK 挂进空工程，对照 assets 逐个文件核对运行时的读取方式（原始字节 / 导入资源）仍然成立。
+	"$GAME_BIN" --headless \
+		--path "$HEXTECH_TOOLS_DIR" \
+		-s res://verify_pack.gd -- \
+		"$ROOT/assets" \
+		"$DIST/$FILE_STEM.pck" \
+		"$FILE_STEM"
 }
 
 hextech_validate_bundle() {

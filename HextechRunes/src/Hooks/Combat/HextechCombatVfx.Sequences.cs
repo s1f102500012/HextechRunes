@@ -443,31 +443,39 @@ internal static partial class HextechCombatVfx
 	{
 		try
 		{
-			NCreature? targetNode = HextechCreatureNodeRegistry.TryGet(target);
-			if (targetNode == null)
-			{
-				return;
-			}
-
-			Node? parent = targetNode.GetParent();
-			if (!GodotObject.IsInstanceValid(parent))
-			{
-				return;
-			}
-
-			Vector2 targetPos = CreatureCenter(targetNode);
-			float width = CreatureWidth(targetNode);
-			// 敌人受击爆发刻意做得比我方(施法侧)的环更小一点 —— 它只是被动触发的命中,不该盖过你自身的攻击表现。
-			SpawnFlash(parent!, targetPos, width * 0.75f, DeathFlashColor, 0.40f, 0.40f);
-			SpawnRing(parent!, targetPos, width * 0.3f, width * 0.8f, 0.45f, 0.95f, DeathRingColor);
-
 			NCreature? sourceNode = HextechCreatureNodeRegistry.TryGet(source);
-			if (sourceNode != null)
+			NCreature? targetNode = HextechCreatureNodeRegistry.TryGet(target);
+			if (sourceNode == null || targetNode == null || targetNode.GetParent() is not { } parent || !GodotObject.IsInstanceValid(parent))
 			{
-				Vector2 sourcePos = CreatureCenter(sourceNode);
-				SpawnBeam(parent!, sourcePos, targetPos, DeathRingColor, 0.30f);
-				SpawnRing(parent!, sourcePos, width * 0.25f, width * 0.95f, 0.30f, 0.55f, DeathRingColor);
+				return;
 			}
+
+			// 整个演出挂在一个不继承父变换的根节点下，内部直接用全局坐标；画在所有角色之上。
+			Node2D root = new()
+			{
+				Name = "HextechRunes_CircleOfDeath",
+				TopLevel = true
+			};
+			parent.AddChildSafely(root);
+			HextechCircleOfDeathRig? rig = root.IsInsideTree()
+				? HextechCircleOfDeathRig.TryCreate(
+					root,
+					CreatureCenter(sourceNode),
+					CreatureCenter(targetNode),
+					HextechVfxUnits.PixelsPerUnit(sourceNode.Hitbox?.Size.X ?? 180f),
+					HextechVfxUnits.PixelsPerUnit(targetNode.Hitbox?.Size.X ?? 180f))
+				: null;
+			if (rig == null)
+			{
+				FreeNode(root);
+				return;
+			}
+
+			PlaceAboveCreatures(parent, root);
+			rig.Apply(0f);
+			Tween tween = root.CreateTween();
+			tween.TweenMethod(Callable.From<float>(rig.Apply), 0f, rig.Duration, rig.Duration);
+			tween.TweenCallback(Callable.From(() => FreeNode(root)));
 		}
 		catch (Exception ex)
 		{
