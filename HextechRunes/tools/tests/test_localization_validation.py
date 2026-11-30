@@ -12,7 +12,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import validate_hextech_content as validation
 
-LANGUAGES = ("zhs", "eng", "esp", "spa", "jpn", "kor", "ptb", "rus", "tha")
+LANGUAGES = ("zhs", "eng", "esp", "spa", "jpn", "kor", "ptb", "rus", "tha", "fra")
 
 
 def write_tables(root: Path, table: str, per_language: dict[str, dict[str, str]]) -> None:

@@ -231,6 +231,146 @@
       "table": "relics.json",
       "key": "TRIO_RUNE.title",
       "reason": "葡萄牙语“三重唱”本就写作 Trio，与英文同形。"
+    },
+    {
+      "pack": "HextechRunes",
+      "language": "fra",
+      "table": "cards.json",
+      "key": "OK_BOOMERANG_CARD.title",
+      "reason": "法语通用借词 boomerang 与英文同形，亦为《英雄联盟》法语强化原名 OK Boomerang。"
+    },
+    {
+      "pack": "HextechRunes",
+      "language": "fra",
+      "table": "main_menu_ui.json",
+      "key": "HEXTECH_MOD_NAME",
+      "reason": "模组品牌名 ARAM: Mayhem，法语保持与创意工坊主标题一致（同 rus、tha）。"
+    },
+    {
+      "pack": "HextechRunes",
+      "language": "fra",
+      "table": "modifiers.json",
+      "key": "HEXTECH_MAYHEM.title",
+      "reason": "模组品牌名 ARAM: Mayhem，法语保持与创意工坊主标题一致（同 rus、tha）。"
+    },
+    {
+      "pack": "HextechRunes",
+      "language": "fra",
+      "table": "relic_collection.json",
+      "key": "HEXTECH_RUN_HISTORY_RELICS",
+      "reason": "对局记录遗物分类片段；法语结构同为“{} Hextech”，Hextech 为品牌名，写法与英文同形（同 ptb）。"
+    },
+    {
+      "pack": "HextechRunes",
+      "language": "fra",
+      "table": "relic_collection.json",
+      "key": "HEXTECH_TAG.POISON",
+      "reason": "原版《杀戮尖塔 2》法语官方译名 POISON_POWER.title 即为 Poison，与英文同形。"
+    },
+    {
+      "pack": "HextechRunes",
+      "language": "fra",
+      "table": "relic_collection.json",
+      "key": "HEXTECH_TAG.TAROT",
+      "reason": "原版《杀戮尖塔 2》法语官方译名 static_hover_tips TAROT.title 即为 Tarot，与英文同形（同 esp、spa、ptb）。"
+    },
+    {
+      "pack": "HextechRunes",
+      "language": "fra",
+      "table": "relics.json",
+      "key": "OK_BOOMERANG_RUNE.title",
+      "reason": "法语通用借词 boomerang 与英文同形，亦为《英雄联盟》法语强化原名 OK Boomerang。"
+    },
+    {
+      "pack": "HextechRunes",
+      "language": "fra",
+      "table": "relics.json",
+      "key": "GOLIATH_RUNE.title",
+      "reason": "专有名词 Goliath，法语拼写与英文同形。"
+    },
+    {
+      "pack": "HextechRunes",
+      "language": "fra",
+      "table": "relics.json",
+      "key": "DONATION_RUNE.title",
+      "reason": "法语本族词 Donation，与英文同形。"
+    },
+    {
+      "pack": "HextechRunes",
+      "language": "fra",
+      "table": "relics.json",
+      "key": "SACRIFICE_RUNE.title",
+      "reason": "法语本族词 Sacrifice，与英文同形。"
+    },
+    {
+      "pack": "HextechRunes",
+      "language": "fra",
+      "table": "relics.json",
+      "key": "CORROSION_RUNE.title",
+      "reason": "法语本族词 Corrosion，与英文同形。"
+    },
+    {
+      "pack": "HextechRunes",
+      "language": "fra",
+      "table": "relics.json",
+      "key": "MIRAGE_RUNE.title",
+      "reason": "法语本族词 Mirage，与英文同形。"
+    },
+    {
+      "pack": "HextechRunes",
+      "language": "fra",
+      "table": "relics.json",
+      "key": "COMPENSATION_RUNE.title",
+      "reason": "法语本族词 Compensation，与英文同形。"
+    },
+    {
+      "pack": "HextechRunes",
+      "language": "fra",
+      "table": "relics.json",
+      "key": "BERSERK_RUNE.title",
+      "reason": "法语常用词 Berserk，与英文同形。"
+    },
+    {
+      "pack": "HextechRunes",
+      "language": "fra",
+      "table": "relics.json",
+      "key": "VIOLENCE_RUNE.title",
+      "reason": "法语本族词 Violence，与英文同形。"
+    },
+    {
+      "pack": "HextechRunes",
+      "language": "fra",
+      "table": "relics.json",
+      "key": "TRIO_RUNE.title",
+      "reason": "法语本族词 Trio，与英文同形（同 ptb）。"
+    },
+    {
+      "pack": "HextechRunesSponsorPack",
+      "language": "fra",
+      "table": "events.json",
+      "key": "MIRACLE_EVENT.pages.INITIAL.options.FORGE.title",
+      "reason": "法语本族词 Forge，与英文同形。"
+    },
+    {
+      "pack": "HextechRunesSponsorPack",
+      "language": "fra",
+      "table": "events.json",
+      "key": "MIRACLE_EVENT.pages.CARD_TAKE.options.T3.title",
+      "reason": "法语本族词且为原版稀有度官方译名 Rare，与英文同形。"
+    },
+    {
+      "pack": "HextechRunesSponsorPack",
+      "language": "fra",
+      "table": "events.json",
+      "key": "MIRACLE_EVENT.title",
+      "reason": "法语本族词 Miracle，与英文同形。"
+    },
+    {
+      "pack": "HextechRunesSponsorPack",
+      "language": "fra",
+      "table": "relics.json",
+      "key": "COSPLAY_RUNE.title",
+      "reason": "法语通用外来词 COSPLAY，与英文及 zhs/esp/spa/ptb 同形。"
     }
   ]
 }

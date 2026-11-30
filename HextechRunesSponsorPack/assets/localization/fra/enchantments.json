@@ -1,0 +1,10 @@
+{
+  "EVOLUTION.title": "Évolution",
+  "EVOLUTION.description": "Cette carte gagne [gold]Épuisement[/gold]. Après avoir joué une Attaque, augmente définitivement ses dégâts de [blue]2[/blue]. Après avoir joué une Compétence, augmente définitivement son Armure de [blue]2[/blue]. Après avoir joué un Pouvoir, réduit définitivement son coût en Énergie de [blue]1[/blue].",
+  "ENTROPY_INCREASE.title": "Hausse d'entropie",
+  "ENTROPY_INCREASE.description": "La prochaine fois que vous obtenez une carte, transforme cette carte en une copie de celle-ci.",
+  "ENTROPY_DECREASE.title": "Baisse d'entropie",
+  "ENTROPY_DECREASE.description": "Après que cette carte a été jouée [blue]1[/blue] fois, la retire de votre deck à la fin du combat.",
+  "SPONSOR_COMPOSITE_ENCHANTMENT.title": "Envoûtements cumulés",
+  "SPONSOR_COMPOSITE_ENCHANTMENT.description": "Cette carte possède plusieurs envoûtements. Consultez les info-bulles ci-dessous pour chaque effet individuel."
+}

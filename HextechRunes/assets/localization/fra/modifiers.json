@@ -1,0 +1,20 @@
+{
+  "HEXTECH_MAYHEM.title": "ARAM: Mayhem",
+  "HEXTECH_MAYHEM.description": "Au début des Actes [blue]1[/blue], [blue]2[/blue] et [blue]3[/blue], choisissez des runes Hextech et conférez aux monstres de cet Acte un maléfice ennemi de la même rareté.",
+  "HEXTECH_SILVER_RUN.title": "Partie Argent",
+  "HEXTECH_SILVER_RUN.description": "Toutes les runes Hextech proposées durant cette partie sont de palier Argent.",
+  "HEXTECH_GOLD_RUN.title": "Partie Or",
+  "HEXTECH_GOLD_RUN.description": "Toutes les runes Hextech proposées durant cette partie sont de palier Or.",
+  "HEXTECH_PRISMATIC_RUN.title": "Partie Prismatique",
+  "HEXTECH_PRISMATIC_RUN.description": "Toutes les runes Hextech proposées durant cette partie sont de palier Prismatique.",
+  "HEXTECH_STUFFED_TO_RUIN_CHALLENGE.title": "Gavé à en crever",
+  "HEXTECH_STUFFED_TO_RUIN_CHALLENGE.description": "Les joueurs utilisent la configuration Hextech par défaut. Les ennemis reçoivent un ensemble fixe de runes Hextech liées aux [red]cartes Statut[/red].",
+  "HEXTECH_DEFENSE_COUNTER_MASTER_CHALLENGE.title": "Maître de la contre-attaque",
+  "HEXTECH_DEFENSE_COUNTER_MASTER_CHALLENGE.description": "Les joueurs utilisent la configuration Hextech par défaut. Les ennemis reçoivent un ensemble fixe de runes Hextech liées à la [red]contre-attaque défensive[/red].",
+  "HEXTECH_BRUTE_FORCE_CHALLENGE.title": "Force brute",
+  "HEXTECH_BRUTE_FORCE_CHALLENGE.description": "Les joueurs utilisent la configuration Hextech par défaut. Les ennemis reçoivent un ensemble fixe de runes Hextech liées aux [red]statistiques brutes[/red].",
+  "HEXTECH_EIGHT_PENNY_GATE_CHALLENGE.title": "Porte à huit sous",
+  "HEXTECH_EIGHT_PENNY_GATE_CHALLENGE.description": "Les joueurs utilisent la configuration Hextech par défaut. Les ennemis reçoivent un ensemble fixe de runes Hextech liées au [red]Faiseur de portes[/red].",
+  "HEXTECH_LISTLESS_CHALLENGE.title": "À bout de forces",
+  "HEXTECH_LISTLESS_CHALLENGE.description": "Les joueurs utilisent la configuration Hextech par défaut. Les ennemis reçoivent un ensemble fixe de runes Hextech liées à la [red]réduction de statistiques[/red]."
+}
