@@ -115,6 +115,12 @@ public static partial class LoaderBootstrap
 			"ไม่สามารถโหลดไฟล์โปรแกรมของม็อดได้ เนื้อหาของม็อดจึงไม่ถูกโหลดในการเล่นครั้งนี้ และการเข้าร่วมห้องผู้เล่นหลายคนจะล้มเหลวเพราะข้อมูลไม่ตรงกัน\n\nโปรดส่งไฟล์บันทึกของเกมให้ผู้สร้างม็อด",
 			"ม็อดนี้ไม่รองรับเกมเวอร์ชันปัจจุบัน ({0}) เนื้อหาของม็อดจึงไม่ถูกโหลดในการเล่นครั้งนี้\n\nโปรดอัปเดตเกมเป็นเวอร์ชันล่าสุดแล้วเริ่มเกมใหม่",
 			"แพ็กเสริมนี้ต้องใช้ม็อดหลัก ARAM: Mayhem แต่ม็อดหลักไม่ได้ถูกโหลด แพ็กเสริมจึงถูกปิดใช้งาน\n\nโปรดตรวจสอบว่าเปิดใช้ม็อดหลักไว้ด้วย"),
+		["fra"] = new(
+			"Impossible de charger {0}",
+			"Le Contrôle intelligent des applications de Windows a bloqué le fichier programme du mod : son contenu n'a pas été chargé pour cette session et les salons multijoueur échoueront pour cause de données incompatibles.\n\nPour utiliser le mod, désactivez le Contrôle intelligent des applications dans Sécurité Windows puis redémarrez le jeu.",
+			"Le fichier programme du mod n'a pas pu être chargé : son contenu n'a pas été chargé pour cette session et les salons multijoueur échoueront pour cause de données incompatibles.\n\nVeuillez envoyer votre journal de jeu à l'auteur du mod.",
+			"Ce mod ne prend pas en charge la version actuelle du jeu ({0}) : son contenu n'a pas été chargé pour cette session.\n\nVeuillez mettre le jeu à jour vers la dernière version puis le redémarrer.",
+			"Le pack d'extension nécessite le mod principal ARAM: Mayhem, mais celui-ci n'a pas été chargé ; le pack d'extension est donc désactivé.\n\nAssurez-vous que le mod principal est également activé."),
 	};
 
 	internal static (string Title, string Body) BuildFailureNotice(LoadFailureKind kind, string? language, string? gameVersion)

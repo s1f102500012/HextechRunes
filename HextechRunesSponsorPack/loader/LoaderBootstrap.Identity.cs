@@ -22,5 +22,6 @@ public static partial class LoaderBootstrap
 		["ptb"] = "ARAM: Desordem: Pacote de Expansão Extra",
 		["rus"] = "ARAM: Mayhem: дополнительное расширение",
 		["tha"] = "ARAM: Mayhem: แพ็กเสริมเพิ่มเติม",
+		["fra"] = "ARAM: Mayhem : Pack d'extension",
 	};
 }

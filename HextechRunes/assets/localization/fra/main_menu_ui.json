@@ -1,0 +1,10 @@
+{
+  "HEXTECH_CONFIG_BUTTON": "Config. runes Hextech",
+  "HEXTECH_CONFIG_BUTTON_TOOLTIP": "Configurez les règles des runes Hextech, des maléfices ennemis et des forgeurs de stats utilisées en solo ou lorsque vous hébergez en multijoueur.",
+  "HEXTECH_UPDATE_CHECKING": "Vérification de la version du mod ARAM: Mayhem...",
+  "HEXTECH_UPDATE_UNAVAILABLE": "Vérification de mise à jour d'ARAM: Mayhem indisponible",
+  "HEXTECH_UPDATE_AVAILABLE": "ARAM: Mayhem {Latest} est disponible (version actuelle : {Current})",
+  "HEXTECH_UPDATE_LATEST": "ARAM: Mayhem est à jour ({Current})",
+  "HEXTECH_MOD_NAME": "ARAM: Mayhem",
+  "HEXTECH_MOD_DESCRIPTION": "Au début de chaque Acte, choisissez une rune Hextech pour transformer votre deck, tandis que les ennemis de cet Acte reçoivent un maléfice ennemi de la même rareté. Ajoute également des forgeurs de stats, des runes Hextech propres à chaque personnage et de nouvelles cartes. Compatible multijoueur ; ajustez les règles depuis « Config. runes Hextech » dans le menu principal."
+}

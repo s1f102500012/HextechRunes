@@ -1,0 +1,4 @@
+{
+  "HEXTECH_STRENGTH.label": "+{Amount}",
+  "HEXTECH_STRENGTH.description": "Cet ennemi gagnera [blue]{Amount}[/blue] de [gold]Force[/gold] après son action."
+}

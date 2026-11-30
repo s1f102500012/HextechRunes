@@ -5,7 +5,7 @@ namespace HextechRunes.Tests;
 
 internal static partial class Program
 {
-	private static readonly string[] ModListLocLanguages = ["zhs", "eng", "jpn", "kor", "esp", "spa", "ptb", "rus", "tha"];
+	private static readonly string[] ModListLocLanguages = ["zhs", "eng", "jpn", "kor", "esp", "spa", "ptb", "rus", "tha", "fra"];
 
 	/// <summary>模组列表只替换本体与拓展包两个 mod id 的文案，其他模组不查键。</summary>
 	[HextechTest]

@@ -1,0 +1,5 @@
+{
+  "OPTION_STOKE.name": "Attiser les flammes",
+  "OPTION_STOKE.description": "Retirez [blue]1[/blue] carte de votre deck.",
+  "OPTION_STOKE.descriptionDisabled": "Vous n'avez aucune carte retirable."
+}
