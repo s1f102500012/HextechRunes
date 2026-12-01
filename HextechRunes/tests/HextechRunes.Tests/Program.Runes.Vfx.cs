@@ -176,7 +176,11 @@ internal static partial class Program
 		foreach ((string directory, string rig) in new[]
 		{
 			("circle_of_death", "HextechCircleOfDeathRig.cs"),
-			("mikaels_blessing", "HextechMikaelsBlessingRig.cs")
+			("mikaels_blessing", "HextechMikaelsBlessingRig.cs"),
+			("divine_intervention", "HextechDivineInterventionRig.cs"),
+			("magic_missile", "HextechMagicMissileVfx.cs"),
+			("twin_flames", "HextechTwinFlamesVfx.cs"),
+			("light_em_up", "HextechLightEmUpVfx.cs")
 		})
 		{
 			string source = File.ReadAllText(Path.Combine(AuditRoot, "src", "Hooks", "UI", rig));
@@ -194,11 +198,43 @@ internal static partial class Program
 			Expect(unused.Length == 0, $"unreferenced effects/{directory} textures: " + string.Join(", ", unused));
 		}
 
-		foreach (string path in new[] { HextechAssets.HandOfBaronAuraRunePath, HextechAssets.HandOfBaronAuraRuneMultPath, HextechAssets.HandOfBaronAuraSmokePath, HextechAssets.SoftRingEffectPath, HextechAssets.MikaelsBlessingAoeRunePath })
+		foreach (string path in new[] { HextechAssets.HandOfBaronAuraRunePath, HextechAssets.HandOfBaronAuraRuneMultPath, HextechAssets.HandOfBaronOverlayPath, HextechAssets.HandOfBaronAuraSmokePath, HextechAssets.SoftRingEffectPath, HextechAssets.MikaelsBlessingAoeRunePath })
 		{
 			string relative = path[HextechAssets.ImageRoot.Length..];
 			Expect(File.Exists(Path.Combine(AuditRoot, "assets", "images", relative)), "vfx texture missing from assets: " + relative);
 		}
+	}
+
+	/// <summary>
+	/// 男爵纹路接管立绘材质的规矩：只接管空材质和原版色相材质；着色器保留原版色相参数名，
+	/// 原版之后调色相（<c>SetScaleAndHue</c> 直接写当前材质的 <c>h</c>）才不会落空。
+	/// </summary>
+	[HextechTest]
+	private static void HandOfBaronOverlayOnlyTakesOverPlainOrHueMaterials()
+	{
+		Expect(HandOfBaronOverlayVisual.CanTakeOver(hasMaterial: false, shaderPath: null), "a body without a material can be covered");
+		Expect(HandOfBaronOverlayVisual.CanTakeOver(hasMaterial: true, shaderPath: HandOfBaronOverlayVisual.VanillaHueShaderPath), "the vanilla hue material can be covered");
+		Expect(!HandOfBaronOverlayVisual.CanTakeOver(hasMaterial: true, shaderPath: "res://shaders/vfx/potion/vfx_potion_liquid_overlay_shader.gdshader"), "the potion overlay keeps the body while it plays");
+		Expect(!HandOfBaronOverlayVisual.CanTakeOver(hasMaterial: true, shaderPath: null), "a custom material is left alone");
+
+		foreach (string uniform in new[] { "uniform float h:", "uniform float s:", "uniform float v " })
+		{
+			Expect(HandOfBaronOverlayVisual.ShaderCode.Contains(uniform, StringComparison.Ordinal), "overlay shader should keep the vanilla hue uniform: " + uniform);
+		}
+
+		float level = 0f;
+		for (int i = 0; i < 60; i++)
+		{
+			level = HandOfBaronOverlayVisual.StepLevel(level, wanted: true, 1f / 60f);
+		}
+
+		Equal(1f, level, "overlay is fully in after a second");
+		Expect(HandOfBaronOverlayVisual.StepLevel(level, wanted: false, 0.1f) < 1f, "overlay fades once it is no longer wanted");
+		Equal(0f, HandOfBaronOverlayVisual.StepLevel(0.01f, wanted: false, 0.1f), "overlay level stops at zero");
+
+		// 纹路大小只看图集总面积：图集按一半比例导出（面积四分之一），纹路在图集里也只占一半边长，屏幕上大小不变。
+		Equal(HandOfBaronOverlayVisual.AtlasTileSize(1024f * 1024f) / 2f, HandOfBaronOverlayVisual.AtlasTileSize(512f * 512f), "overlay tile follows the atlas export scale");
+		Expect(HandOfBaronOverlayVisual.AtlasTileSize(0f) > 0f, "overlay tile falls back when the atlas cannot be read");
 	}
 
 	/// <summary>原版粒子曲线的取值与积分，以及三维地面坐标到侧视屏幕坐标的换算。</summary>
@@ -263,7 +299,11 @@ internal static partial class Program
 		foreach ((string directory, string rig) in new[]
 		{
 			("circle_of_death", "HextechCircleOfDeathRig.cs"),
-			("mikaels_blessing", "HextechMikaelsBlessingRig.cs")
+			("mikaels_blessing", "HextechMikaelsBlessingRig.cs"),
+			("divine_intervention", "HextechDivineInterventionRig.cs"),
+			("magic_missile", "HextechMagicMissileVfx.cs"),
+			("twin_flames", "HextechTwinFlamesVfx.cs"),
+			("light_em_up", "HextechLightEmUpVfx.cs")
 		})
 		{
 			string source = File.ReadAllText(Path.Combine(AuditRoot, "src", "Hooks", "UI", rig));

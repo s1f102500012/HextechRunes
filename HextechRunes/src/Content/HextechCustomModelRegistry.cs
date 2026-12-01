@@ -89,7 +89,11 @@ internal static class HextechCustomModelRegistry
 		typeof(ScrollOfBitingHex),
 		typeof(SpectralKnightHex),
 		typeof(OwlMagistrateHex),
-		typeof(FeyMagicHex)
+		typeof(FeyMagicHex),
+		typeof(TwilightVeilHex),
+		typeof(PunchConstructHex),
+		typeof(KinPriestHex),
+		typeof(MechaKnightHex)
 	];
 
 	internal static IReadOnlyList<Type> CustomCardTypes { get; } =

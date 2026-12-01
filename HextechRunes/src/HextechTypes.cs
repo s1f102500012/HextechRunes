@@ -167,5 +167,8 @@ internal enum MonsterHexKind
 	OwlMagistrate = 160,      // 升级：猫头鹰法官（黄金）
 	FanTheHammer = 161,       // 连拨击锤（棱彩）；与我方同名符文共用 FanTheHammerRune 作展示遗物
 	BrokenGoldenCrown = 162,  // 破碎金冠（白银）；与我方同名符文共用 BrokenGoldenCrownRune 作展示遗物
-	RedEnvelope = 163         // 红包（黄金）；与我方同名符文共用 RedEnvelopeRune 作展示遗物
+	RedEnvelope = 163,        // 红包（黄金）；与我方同名符文共用 RedEnvelopeRune 作展示遗物
+	PunchConstruct = 164,     // 升级：拳击构装体（黄金）
+	KinPriest = 165,          // 升级：同族神官（棱彩）
+	MechaKnight = 166         // 升级：机甲骑士（黄金）
 }

@@ -18,13 +18,8 @@ internal static partial class HextechCombatVfx
 	internal const float MagicMissileBaseFlightSeconds = 0.28f;
 	internal const float MagicMissileFlightStepSeconds = 0.025f;
 
-	private static readonly Color DivineRingColor = new(1f, 0.9f, 0.55f);
-	private static readonly Color DivineFlashColor = new(1f, 0.97f, 0.82f);
 	// 吞噬灵魂:幽青色亡魂。
 	private static readonly Color SoulColor = new(0.42f, 0.95f, 0.82f);
-	// 神圣干预:天降光柱与光尘。
-	private static readonly Color DivineShaftColor = new(1f, 0.93f, 0.62f);
-	private static readonly Color DivineDustColor = new(1f, 0.95f, 0.75f);
 
 	// 仅表现层随机(路径弧度/粒子错落),不触碰联机决定论。
 	private static readonly Random VisualRng = new();
@@ -176,11 +171,16 @@ internal static partial class HextechCombatVfx
 		Callable.From(() => RunDeathRingLash(source, target)).CallDeferred();
 	}
 
-	/// <summary>神圣干预：为受益玩家播放金色光柱、上升光尘与落地光环。</summary>
+	/// <summary>
+	/// 神圣干预：每个受益玩家身上各落一颗星辰、展开圣域并亮起无敌辉光，画面内容见 <see cref="HextechDivineInterventionRig"/>。
+	/// 发射后不管，不阻塞随后的无实体结算；挂节点由 <see cref="HextechDivineInterventionVfx"/> 延后到主线程。
+	/// </summary>
 	internal static void DivinePulse(IReadOnlyList<Creature> allies)
 	{
-		Creature[] snapshot = [.. allies];
-		Callable.From(() => RunDivinePulse(snapshot)).CallDeferred();
+		foreach (Creature ally in allies)
+		{
+			HextechDivineInterventionVfx.Play(ally);
+		}
 	}
 
 	/// <summary>吞噬灵魂:幽青色亡魂从死亡的敌人身上被抽离、飘向并汇入施法者。</summary>
@@ -190,21 +190,33 @@ internal static partial class HextechCombatVfx
 	}
 
 	/// <summary>
-	/// 红黑飞弹从玩家飞向目标;返回值只表示弹道是否真实抵达。取不到节点时视为已抵达，
-	/// 让 headless/测试和纯逻辑环境继续结算;场景退出导致节点销毁时返回 false，阻止旧战斗补伤害。
+	/// 魔法飞弹：按原版重建的暗红能量拖尾从玩家飞向目标，命中爆开黄色星芒与紫红碎片；画面内容见 <see cref="HextechMagicMissileVfx"/>。
+	/// 返回值只表示弹道是否真实抵达：取不到节点时视为已抵达，让 headless/测试和纯逻辑环境继续结算；
+	/// 场景退出导致节点销毁时返回 false，阻止旧战斗补伤害。
 	/// </summary>
 	internal static Task<bool> PlayMagicMissile(Creature source, Creature target, int missileIndex)
 	{
-		return PlayMissile(source, target, missileIndex, MagicMissilePalette, "Magic missile");
+		return PlayMissile(source, target, missileIndex, HextechMagicMissileVfx.Build, "MagicMissile");
 	}
 
-	/// <summary>蓝黄双生火焰沿相反弧线飞向同一随机目标，结算时序与魔法飞弹一致。</summary>
+	/// <summary>双生火焰：原版蓝色爆竹火箭沿相反弧线飞向同一随机目标，结算时序与魔法飞弹一致；画面内容见 <see cref="HextechTwinFlamesVfx"/>。</summary>
 	internal static Task<bool> PlayTwinFlamesMissile(Creature source, Creature target, int missileIndex)
 	{
-		return PlayMissile(source, target, missileIndex, TwinFlamesPalette, "Twin Flames missile");
+		return PlayMissile(source, target, missileIndex, HextechTwinFlamesVfx.Build, "TwinFlamesMissile");
 	}
 
-	private static Task<bool> PlayMissile(Creature source, Creature target, int missileIndex, MissilePalette palette, string label)
+	/// <summary>点亮他们！：原版借用的爆竹飞弹左右交替飞向目标，结算时序与魔法飞弹一致；画面内容见 <see cref="HextechLightEmUpVfx"/>。</summary>
+	internal static Task<bool> PlayLightEmUpMissile(Creature source, Creature target, int missileIndex)
+	{
+		return PlayMissile(source, target, missileIndex, HextechLightEmUpVfx.Build, "LightEmUpMissile");
+	}
+
+	/// <summary>
+	/// 第 <paramref name="missileIndex"/> 发飞弹：出手延迟 = 序号 × <see cref="MagicMissileLaunchIntervalSeconds"/>，
+	/// 飞行时长 = <see cref="MagicMissileBaseFlightSeconds"/> + 序号 × <see cref="MagicMissileFlightStepSeconds"/>；
+	/// 偶数发向上拱、奇数发向下弯，越靠后的弧越高。整个演出挂在一个不继承父变换的根节点下，画在所有角色之上。
+	/// </summary>
+	private static Task<bool> PlayMissile(Creature source, Creature target, int missileIndex, Action<HextechMissileRig> build, string effectName)
 	{
 		try
 		{
@@ -215,24 +227,56 @@ internal static partial class HextechCombatVfx
 				return Task.FromResult(true);
 			}
 
-			Node? parent = targetNode.GetParent();
-			if (!GodotObject.IsInstanceValid(parent))
+			if (targetNode.GetParent() is not { } parent || !GodotObject.IsInstanceValid(parent))
 			{
 				return Task.FromResult(true);
 			}
 
-			return SpawnMissile(
-				parent!,
-				CreatureCenter(sourceNode),
-				CreatureCenter(targetNode),
-				Mathf.Min(CreatureWidth(sourceNode), CreatureWidth(targetNode)),
-				missileIndex,
-				missileIndex * MagicMissileLaunchIntervalSeconds,
-				palette);
+			Vector2 from = CreatureCenter(sourceNode);
+			Vector2 to = CreatureCenter(targetNode);
+			float direction = missileIndex % 2 == 0 ? -1f : 1f;
+			float arcHeight = Mathf.Clamp((to - from).Length() * (0.16f + missileIndex * 0.025f), 70f, 180f);
+			Vector2 control = (from + to) * 0.5f + new Vector2(0f, direction * arcHeight);
+
+			Node2D root = new()
+			{
+				Name = $"HextechRunes_{effectName}",
+				TopLevel = true
+			};
+			parent.AddChildSafely(root);
+			HextechMissileRig? rig = root.IsInsideTree()
+				? HextechMissileRig.TryCreate(
+					root,
+					from,
+					control,
+					to,
+					missileIndex * MagicMissileLaunchIntervalSeconds,
+					MagicMissileBaseFlightSeconds + missileIndex * MagicMissileFlightStepSeconds,
+					HextechVfxUnits.PixelsPerUnit(sourceNode.Hitbox?.Size.X ?? 180f),
+					HextechVfxUnits.PixelsPerUnit(targetNode.Hitbox?.Size.X ?? 180f),
+					missileIndex,
+					build)
+				: null;
+			if (rig == null)
+			{
+				FreeNode(root);
+				return Task.FromResult(true);
+			}
+
+			PlaceAboveCreatures(parent, root);
+			TaskCompletionSource<bool> arrival = new();
+			root.TreeExiting += () => arrival.TrySetResult(false);
+			rig.Apply(0f);
+			Tween tween = root.CreateTween();
+			tween.SetParallel(true);
+			tween.TweenMethod(Callable.From<float>(rig.Apply), 0f, rig.Duration, rig.Duration);
+			tween.TweenCallback(Callable.From(() => arrival.TrySetResult(true))).SetDelay(rig.Arrival);
+			tween.Chain().TweenCallback(Callable.From(() => FreeNode(root)));
+			return arrival.Task;
 		}
 		catch (Exception ex)
 		{
-			HextechLog.Warn("CombatVfx", $"{label} failed: {ex.Message}");
+			HextechLog.Warn("CombatVfx", $"{effectName} failed: {ex.Message}");
 			return Task.FromResult(true);
 		}
 	}

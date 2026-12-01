@@ -20,6 +20,7 @@ internal static class HextechPlayerBodyScaleHelper
 		scale += player.GetRelic<TankEngineRune>()?.BodyScaleDelta ?? 0f;
 		scale += player.GetRelic<ShrinkEngineRune>()?.BodyScaleDelta ?? 0f;
 		scale += player.GetRelic<NineDragonPowerRune>()?.BodyScaleDelta ?? 0f;
+		scale += player.GetRelic<HandOfBaronRune>() != null ? HandOfBaronRune.BodyScaleDelta : 0f;
 
 		try
 		{

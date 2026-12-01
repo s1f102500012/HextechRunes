@@ -22,6 +22,12 @@ internal abstract class HextechEnemyHexEffect
 		return 1m;
 	}
 
+	/// <summary>玩家一方（含宠物）打向敌人的伤害倍率；只在目标已确定时询问，未选目标的卡牌预览不经过这里。</summary>
+	internal virtual decimal ModifyDamageReceivedMultiplicative(HextechEnemyHexContext context, Creature target, decimal amount, ValueProp props, Creature dealer, CardModel? cardSource)
+	{
+		return 1m;
+	}
+
 	internal virtual decimal ModifyBlockMultiplicative(HextechEnemyHexContext context, Creature target, decimal block, ValueProp props, CardModel? cardSource, CardPlay? cardPlay)
 	{
 		return 1m;

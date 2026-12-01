@@ -1,7 +1,5 @@
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Models.Powers;
 
 namespace HextechRunes.Tests;
 
@@ -31,19 +29,5 @@ internal static partial class Program
 
 		Expect(typeof(OverflowRune).GetMethod(nameof(RelicModel.TryModifyEnergyCostInCombatLate), declared) == null,
 			"Overflow's increase stays in the regular phase");
-	}
-
-	// 薄暮法衣只镜像已核对、可由玩家持有的增益，外部模组或怪物机制类 Power 不镜像。
-	[HextechTest]
-	private static void TwilightVeilMirrorsOnlyWhitelistedBuffs()
-	{
-		// 只按类型判定，不需要注册到 ModelDb 的实例。
-		static PowerModel Power<T>() where T : PowerModel => (PowerModel)RuntimeHelpers.GetUninitializedObject(typeof(T));
-		Expect(TwilightVeilRune.IsMirrorablePower(Power<StrengthPower>()), "Strength is mirrored");
-		Expect(TwilightVeilRune.IsMirrorablePower(Power<ArtifactPower>()), "Artifact is mirrored");
-		Expect(TwilightVeilRune.IsMirrorablePower(Power<PlatingPower>()), "Plating is mirrored");
-		Expect(!TwilightVeilRune.IsMirrorablePower(Power<HardenedShellPower>()), "monster mechanism buffs are not mirrored");
-		Expect(!TwilightVeilRune.IsMirrorablePower(Power<BarricadePower>()), "Barricade has monster-side behaviour and is not mirrored");
-		Expect(!TwilightVeilRune.IsMirrorablePower(Power<ShrinkPower>()), "Shrink is not mirrored");
 	}
 }

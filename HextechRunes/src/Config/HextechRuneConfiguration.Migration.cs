@@ -44,7 +44,6 @@ internal static partial class HextechRuneConfiguration
 		// 只禁用我方；敌方"无本万利"不受影响。
 		new(37, [], [ typeof(SomethingForNothingRune), typeof(SoulCallingRune) ]),
 		new(39, [], [ typeof(GhostFormRune), typeof(DieForYouRune) ]),
-		new(40, [], [ typeof(ScapegoatRune), typeof(TwilightVeilRune) ]),
 		// 大地苏醒重做为"每抽 8 张牌新增一块 5 层滚石"，转为默认启用。
 		new(41, [ typeof(EarthAwakensRune) ], []),
 		// 启动流程敌我双方转为默认禁用。
@@ -69,7 +68,9 @@ internal static partial class HextechRuneConfiguration
 		// 只禁用敌方；我方"潦草急就"不受影响。
 		(49, MonsterHexKind.HastyScribble),
 		// 我方同在 v50 默认禁用。
-		(50, MonsterHexKind.Mystery)
+		(50, MonsterHexKind.Mystery),
+		// 升级：幽灵骑士只有敌方版本。
+		(51, MonsterHexKind.SpectralKnight)
 	];
 
 	// 出厂默认禁用的属性锻造器。百分比最大生命的两档与“生命锻造器”那条线重复，白银、黄金各留一个最大生命锻造器。

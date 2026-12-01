@@ -33,6 +33,51 @@ internal static partial class Program
 		Equal(2, original.Length, "composition does not mutate other consumers' original list");
 	}
 
+	/// <summary>升级：拳击构装体：只在原版意图含格挡时补“获得人工制品”，重掷不累加，逃跑行动不补，和其他升级海克斯的意图互不干扰。</summary>
+	[HextechTest]
+	private static void PunchConstructAddsArtifactIntentOnlyToDefendingMoves()
+	{
+		Creature owner = (Creature)RuntimeHelpers.GetUninitializedObject(typeof(Creature));
+		DefendIntent defend = new();
+		AbstractIntent[] defending = HextechCombatHooks.ComposeMonsterUpgradeIntents([defend], owner, 0, false, artifact: 1);
+		Equal(2, defending.Length, "a defending move gains one artifact intent");
+		Expect(ReferenceEquals(defend, defending[0]), "the native defend intent keeps its place");
+		Equal(1, defending.OfType<PunchConstructArtifactIntent>().Single().Stacks, "artifact amount preview");
+		Equal(2, HextechCombatHooks.ComposeMonsterUpgradeIntents(defending, owner, 0, false, artifact: 1).Length, "reroll does not stack artifact intents");
+		Equal(1, HextechCombatHooks.ComposeMonsterUpgradeIntents(defending, owner, 0, false).Length, "the intent is dropped once the hex is gone");
+		Expect(!HextechCombatHooks.ComposeMonsterUpgradeIntents([new SingleAttackIntent(7)], owner, 0, false, artifact: 1).OfType<PunchConstructArtifactIntent>().Any(), "an attack without block gains nothing");
+		Expect(!HextechCombatHooks.ComposeMonsterUpgradeIntents([new BuffIntent()], owner, 0, false, artifact: 1).OfType<PunchConstructArtifactIntent>().Any(), "a buff without block gains nothing");
+		Expect(!HextechCombatHooks.ComposeMonsterUpgradeIntents([new DefendIntent(), new EscapeIntent()], owner, 0, false, artifact: 1).OfType<PunchConstructArtifactIntent>().Any(), "an escaping move gains nothing");
+
+		AbstractIntent[] mixed = HextechCombatHooks.ComposeMonsterUpgradeIntents([new SingleAttackIntent(7), new DefendIntent()], owner, 2, false, dazed: 1, artifact: 1);
+		Expect(mixed.OfType<CeremonialBeastStrengthIntent>().Any() && mixed.OfType<PunchConstructArtifactIntent>().Any(), "attack plus block gets both strength and artifact");
+		Expect(!mixed.OfType<ChomperDazedIntent>().Any(), "Chomper still skips moves that attack");
+		AbstractIntent[] pureDefend = HextechCombatHooks.ComposeMonsterUpgradeIntents([new DefendIntent()], owner, 2, false, dazed: 1, artifact: 1);
+		Expect(pureDefend.OfType<ChomperDazedIntent>().Any() && pureDefend.OfType<PunchConstructArtifactIntent>().Any(), "a pure defend move gets both dazed and artifact");
+	}
+
+	/// <summary>升级：机甲骑士：只在原版意图含攻击时补“加入灼伤”，重掷不累加，逃跑行动不补，和啃咬机的晕眩互斥。</summary>
+	[HextechTest]
+	private static void MechaKnightAddsBurnIntentOnlyToAttackingMoves()
+	{
+		Creature owner = (Creature)RuntimeHelpers.GetUninitializedObject(typeof(Creature));
+		SingleAttackIntent attack = new(7);
+		AbstractIntent[] attacking = HextechCombatHooks.ComposeMonsterUpgradeIntents([attack], owner, 0, false, burn: 1);
+		Equal(2, attacking.Length, "an attacking move gains one burn intent");
+		Expect(ReferenceEquals(attack, attacking[0]), "the native attack intent keeps its place");
+		Equal(1, attacking.OfType<MechaKnightBurnIntent>().Single().CardCount, "burn count preview");
+		Equal(2, HextechCombatHooks.ComposeMonsterUpgradeIntents(attacking, owner, 0, false, burn: 1).Length, "reroll does not stack burn intents");
+		Equal(1, HextechCombatHooks.ComposeMonsterUpgradeIntents(attacking, owner, 0, false).Length, "the intent is dropped once the hex is gone");
+		Expect(!HextechCombatHooks.ComposeMonsterUpgradeIntents([new DefendIntent()], owner, 0, false, burn: 1).OfType<MechaKnightBurnIntent>().Any(), "a move without attack gains nothing");
+		Expect(!HextechCombatHooks.ComposeMonsterUpgradeIntents([new SingleAttackIntent(7), new EscapeIntent()], owner, 0, false, burn: 1).OfType<MechaKnightBurnIntent>().Any(), "an escaping move gains nothing");
+
+		AbstractIntent[] mixed = HextechCombatHooks.ComposeMonsterUpgradeIntents([new SingleAttackIntent(7), new DefendIntent()], owner, 2, false, dazed: 1, artifact: 1, burn: 1);
+		Expect(mixed.OfType<CeremonialBeastStrengthIntent>().Any() && mixed.OfType<PunchConstructArtifactIntent>().Any() && mixed.OfType<MechaKnightBurnIntent>().Any(), "attack plus block gets strength, artifact and burn");
+		Expect(!mixed.OfType<ChomperDazedIntent>().Any(), "dazed and burn never land on the same move");
+		AbstractIntent[] pureDefend = HextechCombatHooks.ComposeMonsterUpgradeIntents([new DefendIntent()], owner, 2, false, dazed: 1, artifact: 1, burn: 1);
+		Expect(pureDefend.OfType<ChomperDazedIntent>().Any() && !pureDefend.OfType<MechaKnightBurnIntent>().Any(), "a pure defend move gets dazed, not burn");
+	}
+
 	[HextechTest]
 	private static void HopperEscapeSurvivesTheNextNativeMoveRoll()
 	{

@@ -3,7 +3,7 @@ namespace HextechRunes;
 internal static partial class HextechRuneConfiguration
 {
 	private const string ConfigFileName = "rune_config.json";
-	private const int CurrentConfigVersion = 50;
+	private const int CurrentConfigVersion = 51;
 	// v15(0.8.4):一次性强制重置——旧版本配置载入时整体丢弃回默认(含禁用池/数量/权重/重随/价格/总开关)。
 	private const int ForceResetBelowConfigVersion = 15;
 	private const int HexActCount = 3;
@@ -152,7 +152,8 @@ internal static partial class HextechRuneConfiguration
 		{
 			MonsterHexCatalog.GetConfigId(MonsterHexKind.StartupRoutine),
 			MonsterHexCatalog.GetConfigId(MonsterHexKind.HastyScribble),
-			MonsterHexCatalog.GetConfigId(MonsterHexKind.Mystery)
+			MonsterHexCatalog.GetConfigId(MonsterHexKind.Mystery),
+			MonsterHexCatalog.GetConfigId(MonsterHexKind.SpectralKnight)
 		};
 		// 外部登记带 Disabled 的条目只进新配置的默认值；已有配置文件照外部我方符文的口径，新出现的条目保持开启。
 		foreach (ResolvedExternalEnemyHex external in HextechContentRegistry.MonsterHexMetadata.ExternalByKind.Values)

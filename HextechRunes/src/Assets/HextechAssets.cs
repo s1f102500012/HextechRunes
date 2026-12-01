@@ -91,11 +91,24 @@ internal static class HextechAssets
 	/// <summary>男爵符文上缓慢转动的明暗云纹（来源见 hand_of_baron/SOURCE.md）。</summary>
 	public const string HandOfBaronAuraRuneMultPath = EffectImages + "hand_of_baron/base_shield_mult.png";
 
+	/// <summary>男爵之手罩在立绘上的紫色纹路（来源见 hand_of_baron/SOURCE.md）。</summary>
+	public const string HandOfBaronOverlayPath = EffectImages + "hand_of_baron/sru_junglebuff_baron_meleemin_avataroverlay.png";
+
 	/// <summary>死亡之环原版粒子贴图目录，文件名沿用原版（来源见目录内 SOURCE.md）。</summary>
 	public const string CircleOfDeathEffectImages = EffectImages + "circle_of_death/";
 
+	/// <summary>魔法飞弹原版粒子贴图目录，文件名沿用原版（来源见目录内 SOURCE.md）。</summary>
+	internal const string MagicMissileEffectImages = EffectImages + "magic_missile/";
+
+	/// <summary>双生火焰原版粒子贴图目录，文件名沿用原版（来源见目录内 SOURCE.md）。</summary>
+	internal const string TwinFlamesEffectImages = EffectImages + "twin_flames/";
+
+	/// <summary>点亮他们！借用的原版爆竹飞弹粒子贴图目录，文件名沿用原版（来源见目录内 SOURCE.md）。</summary>
+	internal const string LightEmUpEffectImages = EffectImages + "light_em_up/";
+
 	/// <summary>米凯尔的祝福借用的米利欧大招粒子贴图目录，文件名沿用原版（来源见目录内 SOURCE.md）。</summary>
 	public const string MikaelsBlessingEffectImages = EffectImages + "mikaels_blessing/";
+	internal const string DivineInterventionEffectImages = EffectImages + "divine_intervention/";
 
 	public const string MikaelsBlessingAoeRunePath = EffectImages + "milio_base_r_aoe_rune.png";
 

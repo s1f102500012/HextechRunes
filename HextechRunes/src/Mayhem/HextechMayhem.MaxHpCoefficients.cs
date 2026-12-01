@@ -275,11 +275,13 @@ internal sealed partial class HextechMayhemModifier
 	{
 		float baseScale = HasActiveMonsterHex(MonsterHexKind.Goliath) ? GoliathEnemyHex.BodyScale : 1f;
 		float giantSlayerShrink = HasActiveMonsterHex(MonsterHexKind.GiantSlayer) ? GiantSlayerEnemyHex.BodyScaleShrink : 0f;
+		float baronGrowth = HasActiveMonsterHex(MonsterHexKind.HandOfBaron) ? HandOfBaronRune.BodyScaleDelta : 0f;
 		int tankStacks = creature.CombatId == null ? 0 : CombatTracking.TankEngineStacks.GetValueOrDefault(creature.CombatId.Value, 0);
 		int shrinkStacks = creature.CombatId == null ? 0 : CombatTracking.ShrinkEngineStacks.GetValueOrDefault(creature.CombatId.Value, 0);
 		float finalScale = Math.Max(
 			HextechPlayerBodyScaleHelper.MinCreatureBodyScale,
 			baseScale
+				+ baronGrowth
 				+ tankStacks * TankEngineEnemyHex.BodyScalePerStack
 				- shrinkStacks * ShrinkEngineEnemyHex.BodyScalePerStack
 				- giantSlayerShrink);

@@ -570,37 +570,6 @@ internal static partial class Program
 	}
 
 	[HextechTest]
-	private static void ScapegoatIncludesNegativeAttributesButLeavesBuffs()
-	{
-		StrengthPower strength = CreateTestPower<StrengthPower>(-5);
-		DexterityPower dexterity = CreateTestPower<DexterityPower>(-3);
-		WeakPower weak = CreateTestPower<WeakPower>(2);
-		weak.SkipNextDurationTick = true;
-		StrengthPower buff = CreateTestPower<StrengthPower>(4);
-		HexPower hex = CreateTestPower<HexPower>(1);
-		RingingPower ringing = CreateTestPower<RingingPower>(1);
-		ConfusedPower confused = CreateTestPower<ConfusedPower>(1);
-		HextechGalvanicPower galvanic = CreateTestPower<HextechGalvanicPower>(2);
-		List<PowerModel> powers = [strength, hex, buff, weak, ringing, dexterity, confused, galvanic];
-		PowerModel[] snapshot = ScapegoatRune.SnapshotDebuffs(powers);
-		Expect(snapshot.SequenceEqual(new PowerModel[] { strength, hex, weak, ringing, dexterity, confused, galvanic }),
-			"cleanse includes player-only debuffs in native order, but leaves buffs");
-		foreach (PowerModel playerOnly in new PowerModel[] { hex, ringing, confused, galvanic, buff })
-		{
-			Expect(ScapegoatRune.CreateEnemyTransfer(playerOnly) == null,
-				playerOnly.GetType().Name + " must never reach enemy application");
-		}
-		PowerModel[] transfers = snapshot.Select(ScapegoatRune.CreateEnemyTransfer).OfType<PowerModel>().ToArray();
-		Expect(transfers.Select(p => p.GetType()).SequenceEqual(new[] { typeof(StrengthPower), typeof(WeakPower), typeof(DexterityPower) }),
-			"unsafe effects cannot interrupt transfer of the remaining ordinary debuffs");
-		Expect(transfers.Select(p => p.Amount).SequenceEqual(new[] { -5, 2, -3 }), "preserve negative attributes and stacks");
-		Expect(!ReferenceEquals(weak, transfers[1]) && !transfers[1].SkipNextDurationTick && weak.SkipNextDurationTick,
-			"enemy receives an independent copy without the player's duration exemption");
-		powers.Clear();
-		Equal(7, snapshot.Length, "removal cannot mutate the cleanse snapshot");
-	}
-
-	[HextechTest]
 	private static void BloodDebtAccumulatesPerCardAndExpiresAfterCombat()
 	{
 		Player owner = CreateOrdinalTestPlayer(1);
@@ -655,14 +624,10 @@ internal static partial class Program
 	}
 
 	[HextechTest]
-	private static void ThreeNewRuneHooksUseNativeCommandsAndStableTargets()
+	private static void NetherSoulReplayUsesNativeAutoplayOnOwnTurns()
 	{
 		MethodInfo[] Calls(Type type, string method) => PatchProcessor.GetOriginalInstructions(
 			GetAsyncStateMachineMoveNext(type.GetMethod(method)!)).Select(i => i.operand).OfType<MethodInfo>().ToArray();
-		MethodInfo[] transfer = Calls(typeof(ScapegoatRune), nameof(ScapegoatRune.AfterPlayerTurnStart));
-		Expect(transfer.Any(m => m.Name == "ConsumeCombatProcOrdinal"), "transfer uses synchronized proc ordinal");
-		Expect(transfer.Any(m => m.DeclaringType == typeof(HextechRuneTargeting)), "transfer chooses one stable random enemy");
-		Expect(transfer.Any(m => m.DeclaringType == typeof(MegaCrit.Sts2.Core.Commands.PowerCmd) && m.Name == "Apply"), "transfer keeps native application and artifact handling");
 		MethodInfo[] replay = Calls(typeof(NetherSoulRune), nameof(NetherSoulRune.AfterSideTurnEndLate));
 		Expect(replay.Any(m => m.DeclaringType == typeof(HextechAutoPlayHelper)), "exhausted cards use native autoplay");
 		Expect(!replay.Any(m => m.Name == "CanPlay"), "zero energy must not block autoplay");

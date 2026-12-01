@@ -157,7 +157,10 @@ internal static class HextechEnemyHexEffects
 		new OwlMagistrateEnemyHex(),
 		new FanTheHammerEnemyHex(),
 		new BrokenGoldenCrownEnemyHex(),
-		new RedEnvelopeEnemyHex()
+		new RedEnvelopeEnemyHex(),
+		new PunchConstructEnemyHex(),
+		new KinPriestEnemyHex(),
+		new MechaKnightEnemyHex()
 	]);
 
 	private static readonly object OrderedEffectsLock = new();

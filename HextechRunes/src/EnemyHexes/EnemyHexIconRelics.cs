@@ -227,7 +227,27 @@ public sealed class OwlMagistrateHex : EnemyHexIconRelicBase
 {
 }
 
+/// <summary>升级：拳击构装体</summary>
+public sealed class PunchConstructHex : EnemyHexIconRelicBase
+{
+}
+
+/// <summary>升级：同族神官</summary>
+public sealed class KinPriestHex : EnemyHexIconRelicBase
+{
+}
+
+/// <summary>升级：机甲骑士</summary>
+public sealed class MechaKnightHex : EnemyHexIconRelicBase
+{
+}
+
 /// <summary>精怪魔法（我方同名海克斯已移除，敌方保留）</summary>
 public sealed class FeyMagicHex : EnemyHexIconRelicBase
+{
+}
+
+/// <summary>薄暮法衣（我方同名海克斯已移除，敌方保留）</summary>
+public sealed class TwilightVeilHex : EnemyHexIconRelicBase
 {
 }

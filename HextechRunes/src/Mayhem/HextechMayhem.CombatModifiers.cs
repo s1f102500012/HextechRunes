@@ -4,7 +4,13 @@ internal sealed partial class HextechMayhemModifier
 {
 	public override decimal ModifyDamageMultiplicativeCompat(Creature? target, decimal amount, ValueProp props, Creature? dealer, CardModel? cardSource)
 	{
-		if (dealer?.Side != CombatSide.Enemy || dealer.CombatState?.RunState != RunState)
+		if (dealer == null || dealer.CombatState?.RunState != RunState)
+		{
+			return 1m;
+		}
+
+		bool received = dealer.Side == CombatSide.Player && target?.Side == CombatSide.Enemy;
+		if (dealer.Side != CombatSide.Enemy && !received)
 		{
 			return 1m;
 		}
@@ -16,7 +22,9 @@ internal sealed partial class HextechMayhemModifier
 		{
 			product = HextechEnemyCoefficientHelper.MultiplyDistinctHexMultiplier(
 				product,
-				effect.ModifyDamageMultiplicative(context, target, amount, props, dealer, cardSource));
+				received
+					? effect.ModifyDamageReceivedMultiplicative(context, target!, amount, props, dealer, cardSource)
+					: effect.ModifyDamageMultiplicative(context, target, amount, props, dealer, cardSource));
 		}
 
 		return product;

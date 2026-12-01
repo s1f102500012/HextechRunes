@@ -40,7 +40,6 @@ internal static partial class Program
 			string name = power.GetType().Name;
 			Expect(HextechMonsterInteractionPolicy.IsStructuralMonsterBuff(power), $"{name} should be structural");
 			Expect(HextechMonsterInteractionPolicy.ShouldPreserveFromBuffRemoval(power), $"{name} should survive buff removal");
-			Expect(!TwilightVeilRune.IsMirrorablePower(power), $"{name} should not be mirrored to players");
 		}
 
 		PowerModel[] enemyHostedPlayerRelations = [new BackAttackLeftPower(), new BackAttackRightPower()];
@@ -49,7 +48,6 @@ internal static partial class Program
 			string name = power.GetType().Name;
 			Expect(!HextechMonsterInteractionPolicy.IsStructuralMonsterBuff(power), $"{name} should be classified as a player relation rather than structural");
 			Expect(HextechMonsterInteractionPolicy.ShouldPreserveFromBuffRemoval(power), $"{name} should survive enemy buff removal for Surrounded");
-			Expect(!TwilightVeilRune.IsMirrorablePower(power), $"{name} should not be mirrored to players");
 		}
 
 		PowerModel[] removableMonsterMechanisms =
@@ -67,7 +65,6 @@ internal static partial class Program
 			string name = power.GetType().Name;
 			Expect(!HextechMonsterInteractionPolicy.IsStructuralMonsterBuff(power), $"{name} should be removable while its owner is alive");
 			Expect(!HextechMonsterInteractionPolicy.ShouldPreserveFromBuffRemoval(power), $"{name} should be removable by Feel the Burn and upgraded Expose");
-			Expect(!TwilightVeilRune.IsMirrorablePower(power), $"{name} should not be mirrored to players");
 		}
 
 		PowerModel[] nonEnemyPowers =
@@ -99,9 +96,6 @@ internal static partial class Program
 		}
 
 		Expect(!HextechMonsterInteractionPolicy.IsStructuralMonsterBuff(new StrengthPower()), "ordinary strength should not be structural");
-		Expect(!TwilightVeilRune.IsMirrorablePower(new PersonalHivePower()), "personal hive should not be mirrored to players");
-		Expect(!TwilightVeilRune.IsMirrorablePower(new HextechPlayerSlowPower()), "custom Slow should not be mirrored to players");
-		Expect(TwilightVeilRune.IsMirrorablePower(new StrengthPower()), "ordinary strength should remain mirrorable");
 	}
 
 	[HextechTest]
@@ -324,6 +318,40 @@ internal static partial class Program
 	private static void PersonalHiveDazedRecipientAllowsMissingDealer()
 	{
 		Expect(HextechPersonalHiveSafetyHooks.HasDazedRecipient(null), "no dealer: vanilla skips on its own, so the original may run");
+	}
+
+	/// <summary>男爵之手：我方加伤 30%、自己受敌人伤害减 30%；敌方加伤按幕 10/20/30%、受玩家伤害减 30%。队友与无来源伤害不受影响。</summary>
+	[HextechTest]
+	private static void HandOfBaronBoostsDamageDealtAndCutsDamageTakenOnBothSides()
+	{
+		(HextechEnemyHexContext context, Player first, Player second) = CreatePrismaticEnemyFixture();
+		AccessTools.Field(typeof(MegaCrit.Sts2.Core.Runs.RunState), "_currentRooms").SetValue(context.RunState, new List<MegaCrit.Sts2.Core.Rooms.AbstractRoom>());
+		AccessTools.Property(typeof(MegaCrit.Sts2.Core.Runs.RunState), "Acts").SetValue(context.RunState, new MegaCrit.Sts2.Core.Models.ActModel[3]);
+		Creature enemy = CreatePrismaticTestCreature(CombatSide.Enemy, (CombatState)first.Creature.CombatState!);
+		HandOfBaronRune rune = CreateMutableTestModel<HandOfBaronRune>(); rune.Owner = first;
+		Equal(1.3m, rune.ModifyDamageMultiplicativeCompat(enemy, 10m, ValueProp.Move, first.Creature, null), "owner deals 30% more to enemies");
+		Equal(1.3m, rune.ModifyDamageMultiplicativeCompat(null, 10m, ValueProp.Move, first.Creature, null), "untargeted preview shows the bonus");
+		Equal(0.7m, rune.ModifyDamageMultiplicativeCompat(first.Creature, 10m, ValueProp.Move, enemy, null), "owner takes 30% less from enemies");
+		Equal(1m, rune.ModifyDamageMultiplicativeCompat(second.Creature, 10m, ValueProp.Move, enemy, null), "a teammate is not protected");
+		Equal(1m, rune.ModifyDamageMultiplicativeCompat(first.Creature, 10m, ValueProp.Unpowered, null, null), "damage without an enemy dealer is not reduced");
+		Equal(1m, rune.ModifyDamageMultiplicativeCompat(enemy, 10m, ValueProp.Move, second.Creature, null), "a teammate's damage is not boosted");
+		Expect(!HandOfBaronRune.IsOstyOf(first, second.Creature), "another player's creature is not the owner's Osty");
+
+		HandOfBaronEnemyHex effect = new();
+		decimal dealt = effect.ModifyDamageMultiplicative(context, first.Creature, 10m, ValueProp.Move, enemy, null);
+		Expect(dealt is 1.10m or 1.20m or 1.30m, "enemy bonus follows the 10/20/30% tiers");
+		Equal(0.7m, effect.ModifyDamageReceivedMultiplicative(context, enemy, 10m, ValueProp.Move, first.Creature, null), "enemies take 30% less from players");
+		Equal(1m, new GoliathEnemyHex().ModifyDamageReceivedMultiplicative(context, enemy, 10m, ValueProp.Move, first.Creature, null), "other hexes leave damage taken alone");
+
+		HextechMayhemModifier modifier = context.Modifier;
+		Equal(1m, modifier.ModifyDamageMultiplicativeCompat(enemy, 10m, ValueProp.Move, first.Creature, null), "no active hex: player damage is untouched");
+		modifier.SetMonsterHexesForAct(0, [ MonsterHexKind.HandOfBaron ]);
+		modifier.SetStageResolved(0, true);
+		Expect(modifier.HasActiveMonsterHex(MonsterHexKind.HandOfBaron), "Hand of Baron is active");
+		Equal(0.7m, modifier.ModifyDamageMultiplicativeCompat(enemy, 10m, ValueProp.Move, first.Creature, null), "player damage into an enemy is cut");
+		Equal(dealt, modifier.ModifyDamageMultiplicativeCompat(first.Creature, 10m, ValueProp.Move, enemy, null), "enemy damage into a player is boosted, not cut");
+		Equal(1m, modifier.ModifyDamageMultiplicativeCompat(second.Creature, 10m, ValueProp.Move, first.Creature, null), "player damage into a player is untouched");
+		Equal(1m, modifier.ModifyDamageMultiplicativeCompat(null, 10m, ValueProp.Move, first.Creature, null), "untargeted player preview is untouched");
 	}
 
 	[HextechTest]
