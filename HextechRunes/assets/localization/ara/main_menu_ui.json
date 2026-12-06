@@ -1,0 +1,10 @@
+{
+  "HEXTECH_CONFIG_BUTTON": "إعداد نقوش هيكستك",
+  "HEXTECH_CONFIG_BUTTON_TOOLTIP": "اضبط قواعد هيكستك ولعنات الأعداء وصائغ الإحصاءات عند اللعب الفردي أو استضافة اللعب الجماعي.",
+  "HEXTECH_UPDATE_CHECKING": "جارٍ التحقق من إصدار مود ARAM: Mayhem...",
+  "HEXTECH_UPDATE_UNAVAILABLE": "التحقق من تحديث ARAM: Mayhem غير متاح حاليًا",
+  "HEXTECH_UPDATE_AVAILABLE": "إصدار ARAM: Mayhem {Latest} متاح (الإصدار الحالي: {Current})",
+  "HEXTECH_UPDATE_LATEST": "ARAM: Mayhem محدّث ({Current})",
+  "HEXTECH_MOD_NAME": "ARAM: Mayhem",
+  "HEXTECH_MOD_DESCRIPTION": "في بداية كل فصل، اختر نقش هيكستك ليعيد تشكيل بنائك، ويكتسب أعداء ذلك الفصل لعنة هيكستك من الندرة نفسها. يضيف أيضًا صائغي إحصاءات وهيكستكات خاصة بالشخصيات وبطاقات جديدة. يدعم اللعب الجماعي؛ عدّل القواعد من «إعداد نقوش هيكستك» في القائمة الرئيسية."
+}
