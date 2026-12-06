@@ -70,7 +70,9 @@ internal static partial class HextechRuneConfiguration
 		// 我方同在 v50 默认禁用。
 		(50, MonsterHexKind.Mystery),
 		// 升级：幽灵骑士只有敌方版本。
-		(51, MonsterHexKind.SpectralKnight)
+		(51, MonsterHexKind.SpectralKnight),
+		// 只禁用敌方；亡灵契约师专属的我方“代偿”不受影响。
+		(52, MonsterHexKind.Compensation)
 	];
 
 	// 出厂默认禁用的属性锻造器。百分比最大生命的两档与“生命锻造器”那条线重复，白银、黄金各留一个最大生命锻造器。

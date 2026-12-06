@@ -373,12 +373,12 @@ public sealed class SilverRecoveryForge : HextechForgeBase
 	}
 }
 
-/// <summary>冲势锻造器（白银，通用）：描述写结果“每当你获得格挡时，对随机敌人造成2点伤害”，实现是战斗开始时给持有者2层原版势不可当。</summary>
+/// <summary>冲势锻造器（白银，通用）：描述写结果“每当你获得格挡时，对随机敌人造成1点伤害”，实现是战斗开始时给持有者1层原版势不可当。</summary>
 public sealed class JuggernautForge : HextechForgeBase
 {
 	protected override IEnumerable<DynamicVar> CanonicalVars =>
 	[
-		new PowerVar<JuggernautPower>(2m)
+		new PowerVar<JuggernautPower>(1m)
 	];
 
 	protected override IEnumerable<IHoverTip> ExtraHoverTips =>

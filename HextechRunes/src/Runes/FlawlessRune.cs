@@ -4,7 +4,7 @@ public sealed class FlawlessRune : HextechRelicBase
 {
 	protected override IEnumerable<DynamicVar> CanonicalVars =>
 	[
-		new BlockVar(3m, ValueProp.Unpowered)
+		new BlockVar(4m, ValueProp.Unpowered)
 	];
 
 	public override bool IsAvailableForPlayer(Player player)

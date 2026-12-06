@@ -119,6 +119,20 @@ public sealed class HextechLethalTempoTemporaryStrengthPower : TemporaryStrength
 	protected override bool IsVisibleInternal => false;
 }
 
+public sealed class HextechKillerHunterTemporaryStrengthPower : TemporaryStrengthPower
+{
+	public override AbstractModel OriginModel => ModelDb.Relic<KillerHunterRune>();
+
+	protected override bool IsVisibleInternal => false;
+}
+
+public sealed class HextechKillerHunterTemporaryDexterityPower : TemporaryDexterityPower
+{
+	public override AbstractModel OriginModel => ModelDb.Relic<KillerHunterRune>();
+
+	protected override bool IsVisibleInternal => false;
+}
+
 public sealed class HextechBloodPactTemporaryStrengthPower : TemporaryStrengthPower
 {
 	public override AbstractModel OriginModel => ModelDb.Relic<BloodPactRune>();

@@ -4,7 +4,7 @@ public sealed class KillerHunterRune : HextechRelicBase
 {
 	protected override IEnumerable<DynamicVar> CanonicalVars =>
 	[
-		new DynamicVar("TemporaryStatLoss", 1m)
+		new DynamicVar("TemporaryStat", 1m)
 	];
 
 	protected override IEnumerable<IHoverTip> ExtraHoverTips =>
@@ -25,14 +25,8 @@ public sealed class KillerHunterRune : HextechRelicBase
 			return;
 		}
 
-		IReadOnlyList<Creature> enemies = Owner.Creature.CombatState.HittableEnemies.ToList();
-		if (enemies.Count == 0)
-		{
-			return;
-		}
-
-		Flash(enemies);
-		await PowerCmd.Apply<HextechTemporaryStrengthLossPower>(enemies, DynamicVars["TemporaryStatLoss"].BaseValue, Owner.Creature, cardPlay.Card);
-		await PowerCmd.Apply<HextechTemporaryDexterityLossPower>(enemies, DynamicVars["TemporaryStatLoss"].BaseValue, Owner.Creature, cardPlay.Card);
+		Flash();
+		await PowerCmd.Apply<HextechKillerHunterTemporaryStrengthPower>(Owner.Creature, DynamicVars["TemporaryStat"].BaseValue, Owner.Creature, cardPlay.Card);
+		await PowerCmd.Apply<HextechKillerHunterTemporaryDexterityPower>(Owner.Creature, DynamicVars["TemporaryStat"].BaseValue, Owner.Creature, cardPlay.Card);
 	}
 }

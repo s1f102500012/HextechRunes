@@ -1,6 +1,6 @@
 namespace HextechRunes;
 
-public sealed class MakeItMineRune : HextechSharedCombatVictoryRuneBase
+public sealed class MakeItMineRune : HextechRelicBase
 {
 	private int _stacks;
 
@@ -21,7 +21,7 @@ public sealed class MakeItMineRune : HextechSharedCombatVictoryRuneBase
 
 	protected override IEnumerable<DynamicVar> CanonicalVars =>
 	[
-		new SummonVar(4m)
+		new SummonVar(1m)
 	];
 
 	public override bool IsAvailableForPlayer(Player player)
@@ -29,9 +29,15 @@ public sealed class MakeItMineRune : HextechSharedCombatVictoryRuneBase
 		return IsNecrobinderPlayer(player);
 	}
 
-	public override Task ApplySharedCombatVictory(CombatRoom room)
+	// “任何生物死亡”的口径同升级：死者苏生：敌人、爪牙、奥斯提与其他玩家都算，只排除被阻止的死亡。
+	// 每场战斗最后一个敌人死亡时战斗已在收尾，这里不看战斗是否结束，否则那一次不叠层。
+#if STS2_113_OR_NEWER
+	public override Task AfterDeath(PlayerChoiceContext choiceContext, Creature target, CardModel? source, bool wasRemovalPrevented, float deathAnimLength)
+#else
+	public override Task AfterDeath(PlayerChoiceContext choiceContext, Creature target, bool wasRemovalPrevented, float deathAnimLength)
+#endif
 	{
-		if (Owner.Creature.IsDead)
+		if (wasRemovalPrevented || Owner.Creature.IsDead)
 		{
 			return Task.CompletedTask;
 		}

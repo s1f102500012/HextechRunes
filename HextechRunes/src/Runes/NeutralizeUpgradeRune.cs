@@ -2,19 +2,14 @@ namespace HextechRunes;
 
 public sealed class NeutralizeUpgradeRune : CardUpgradeRuneBase<Neutralize>
 {
-	private bool _isAutoPlayingDiscardedCard;
-
 	internal override bool GrantsCardOnPickup => false;
-
-	protected override IEnumerable<DynamicVar> CanonicalVars =>
-	[
-		new DynamicVar("Repeats", 2m)
-	];
 
 	protected override IEnumerable<IHoverTip> ExtraHoverTips =>
 	[
 		.. base.ExtraHoverTips,
-		HoverTipFactory.FromCard<Suppress>()
+		HoverTipFactory.FromCard<Suppress>(),
+		HoverTipFactory.FromPower<WeakPower>(),
+		HoverTipFactory.FromPower<StrengthPower>()
 	];
 
 	internal override bool MeetsCardAvailabilityRequirement(IEnumerable<CardModel> deckCards)
@@ -27,48 +22,25 @@ public sealed class NeutralizeUpgradeRune : CardUpgradeRuneBase<Neutralize>
 		return IsSilentPlayer(player);
 	}
 
-	public override async Task AfterCardDiscarded(PlayerChoiceContext choiceContext, CardModel card)
+	// 按这张牌实际给上的虚弱层数扣力量：被人工制品挡掉的虚弱不触发，被其他效果放大的虚弱按放大后的层数算。
+	// 扣的是非临时力量，本身也是负面效果，照常会被人工制品抵消。
+	public override async Task AfterPowerAmountChanged(PlayerChoiceContext choiceContext, PowerModel power, decimal amount, Creature? applier, CardModel? cardSource)
 	{
-		if (_isAutoPlayingDiscardedCard
-			|| !IsOwnedCard(card)
+		if (power is not WeakPower
+			|| amount <= 0m
+			|| cardSource == null
+			|| !IsOwnedCard(cardSource)
+			|| !IsSupportedCard(cardSource)
 			|| Owner.Creature.IsDead
-			|| !IsSupportedCard(card)
-			|| Owner.Creature.CombatState == null
-			|| CombatManager.Instance.IsOverOrEnding)
+			|| power.Owner.IsDead
+			|| power.Owner.Side == Owner.Creature.Side)
 		{
 			return;
 		}
 
-		List<Creature> enemies = Owner.Creature.CombatState.HittableEnemies.ToList();
-		if (enemies.Count == 0)
-		{
-			return;
-		}
-
-		_isAutoPlayingDiscardedCard = true;
-		try
-		{
-			Flash(enemies);
-			for (int repeat = 0; repeat < DynamicVars["Repeats"].IntValue; repeat++)
-			{
-				foreach (Creature enemy in enemies.Where(static enemy => !enemy.IsDead).ToList())
-				{
-					CardModel copy = card.CreateClone();
-					copy.SetToFreeThisTurn();
-					copy.ExhaustOnNextPlay = true;
-					await CardPileCmd.Add(copy, PileType.Hand, CardPilePosition.Top, this, skipVisuals: true);
-					await HextechAutoPlayHelper.AutoPlayTransientCardAndCleanup(
-						choiceContext,
-						copy,
-						enemy,
-						skipCardPileVisuals: true);
-				}
-			}
-		}
-		finally
-		{
-			_isAutoPlayingDiscardedCard = false;
-		}
+		Creature enemy = power.Owner;
+		Flash([enemy]);
+		await PowerCmd.Apply<StrengthPower>(enemy, -Math.Floor(amount), Owner.Creature, cardSource);
 	}
 
 	private static bool IsSupportedCard(CardModel card)
