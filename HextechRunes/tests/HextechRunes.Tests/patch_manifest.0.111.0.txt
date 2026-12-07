@@ -40,7 +40,7 @@ combat.jeweled-gauntlet.update-intent | MegaCrit.Sts2.Core.Nodes.Combat.NCreatur
 combat.lose-max-hp | MegaCrit.Sts2.Core.Commands.CreatureCmd.LoseMaxHp(PlayerChoiceContext,Creature,Decimal,Boolean) | finalizer(400) postfix(400) prefix?(200)
 combat.max-cards-in-hand | MegaCrit.Sts2.Core.Entities.Cards.CardPile.MaxCardsInHand(*) [Getter] | postfix(400)
 combat.monster-upgrades.immediate-intents | MegaCrit.Sts2.Core.Models.MonsterModel.SetMoveImmediate(MoveState,Boolean) | prefix(400)
-combat.monster-upgrades.perform-move | MegaCrit.Sts2.Core.MonsterMoves.MonsterMoveStateMachine.MoveState.PerformMove(IEnumerable`1) | postfix(400)
+combat.monster-upgrades.perform-move | MegaCrit.Sts2.Core.MonsterMoves.MonsterMoveStateMachine.MoveState.PerformMove(IEnumerable`1) | postfix(400) prefix(400)
 combat.monster-upgrades.roll-intents | MegaCrit.Sts2.Core.Models.MonsterModel.RollMove(IEnumerable`1) | postfix(400)
 combat.near-death-feast.current-hp | MegaCrit.Sts2.Core.Entities.Creatures.Creature.CurrentHp(*) [Setter] | prefix?(200)
 combat.near-death-feast.gain-block | MegaCrit.Sts2.Core.Commands.CreatureCmd.GainBlock(Creature,Decimal,ValueProp,CardPlay,Boolean) | prefix?(200)

@@ -170,5 +170,10 @@ internal enum MonsterHexKind
 	RedEnvelope = 163,        // 红包（黄金）；与我方同名符文共用 RedEnvelopeRune 作展示遗物
 	PunchConstruct = 164,     // 升级：拳击构装体（黄金）
 	KinPriest = 165,          // 升级：同族神官（棱彩）
-	MechaKnight = 166         // 升级：机甲骑士（黄金）
+	MechaKnight = 166,        // 升级：机甲骑士（黄金）
+	ChargeUp = 167,           // 蓄能（黄金）；与我方同名符文共用 ChargeUpRune 作展示遗物
+	RecycleBin = 168,         // 回收站（黄金，RecycleBinHex）；我方同名符文是白银 RecycleBinRune
+	DeathWarrant = 169,       // 催命符（黄金）；与我方同名符文共用 DeathWarrantRune 作展示遗物
+	AttackDefenseUnity = 170, // 攻防一体（棱彩，AttackDefenseUnityHex）；我方同名符文是白银 AttackDefenseUnityRune
+	GoldCardCustomer = 171    // 金牌顾客（黄金）；与我方同名符文共用 GoldCardCustomerRune 作展示遗物
 }

@@ -1692,5 +1692,16 @@
   "ECHO_FORGE.description": "การ์ดใบแรกที่เล่นในแต่ละเทิร์นจะถูกเล่นเพิ่มอีกครั้ง",
   "ECHO_FORGE.flavor": "เสียงแรกที่ดังในเตา ย่อมดังซ้ำอีกครั้งเสมอ",
   "brokenGoldenCrownRune.enemyDescription": "รางวัลการ์ดหลังการต่อสู้เสนอการ์ดน้อยลง [blue]1[/blue] ใบ",
-  "redEnvelopeRune.enemyDescription": "ผู้เล่นจะไม่ได้รับรางวัลทองตามปกติหลังการต่อสู้อีกต่อไป"
+  "redEnvelopeRune.enemyDescription": "ผู้เล่นจะไม่ได้รับรางวัลทองตามปกติหลังการต่อสู้อีกต่อไป",
+  "chargeUpRune.enemyDescription": "เมื่อศัตรูได้รับดีบัฟ จะได้รับ [blue]1[/blue] [gold]ความกำยำ[/gold]",
+  "RECYCLE_BIN_HEX.title": "ถังรีไซเคิล",
+  "RECYCLE_BIN_HEX.description": "เมื่อกองจั่วของผู้เล่นถูกสับ การ์ดสถานะทั้งหมดจะถูกวางไว้บนสุดของกองจั่ว",
+  "RECYCLE_BIN_HEX.flavor": "ขยะบางอย่างควรถูกลบทิ้งให้สนิท",
+  "recycleBinHex.enemyDescription": "เมื่อกองจั่วของผู้เล่นถูกสับ การ์ดสถานะทั้งหมดจะถูกวางไว้บนสุดของกองจั่ว",
+  "deathWarrantRune.enemyDescription": "ทุก ๆ ดีบัฟ [blue]1[/blue] ชนิดที่ศัตรูมี จะสร้างความเสียหายเพิ่มขึ้น [blue]10%[/blue]",
+  "ATTACK_DEFENSE_UNITY_HEX.title": "รุกรับเป็นหนึ่ง",
+  "ATTACK_DEFENSE_UNITY_HEX.description": "เมื่อเจตนาของศัตรูมีการโจมตี จะเพิ่มเจตนารับบล็อกเท่ากับความเสียหายของการโจมตี",
+  "ATTACK_DEFENSE_UNITY_HEX.flavor": "การรุกและการป้องกันกลายเป็นรอยฟันเดียวกัน",
+  "attackDefenseUnityHex.enemyDescription": "เมื่อเจตนาของศัตรูมีการโจมตี จะเพิ่มเจตนารับบล็อกเท่ากับความเสียหายของการโจมตี",
+  "goldCardCustomerRune.enemyDescription": "ราคาสินค้าในร้านค้าเพิ่มขึ้น [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] ทอง"
 }

@@ -1692,5 +1692,16 @@
   "ECHO_FORGE.description": "毎ターン、最初にプレイするカードをもう一度プレイする。",
   "ECHO_FORGE.flavor": "炉で鳴った最初の一音は、必ずもう一度響く。",
   "brokenGoldenCrownRune.enemyDescription": "戦闘後のカード報酬で提示されるカードが[blue]1[/blue]枚減ります。",
-  "redEnvelopeRune.enemyDescription": "プレイヤーは戦闘後に通常のゴールド報酬を獲得しなくなります。"
+  "redEnvelopeRune.enemyDescription": "プレイヤーは戦闘後に通常のゴールド報酬を獲得しなくなります。",
+  "chargeUpRune.enemyDescription": "敵がデバフを受けるたび、[gold]活力[/gold]を[blue]1[/blue]得る。",
+  "RECYCLE_BIN_HEX.title": "ごみ箱",
+  "RECYCLE_BIN_HEX.description": "プレイヤーの山札がシャッフルされるとき、すべての状態異常カードを山札の一番上に置く。",
+  "RECYCLE_BIN_HEX.flavor": "一部のジャンクは削除したままにする必要があります。",
+  "recycleBinHex.enemyDescription": "プレイヤーの山札がシャッフルされるとき、すべての状態異常カードを山札の一番上に置く。",
+  "deathWarrantRune.enemyDescription": "敵が持つデバフ[blue]1[/blue]種類につき、与えるダメージが[blue]10%[/blue]増加する。",
+  "ATTACK_DEFENSE_UNITY_HEX.title": "攻撃と防御の一体化",
+  "ATTACK_DEFENSE_UNITY_HEX.description": "敵のインテントに攻撃が含まれるとき、攻撃ダメージと同じ量のブロックを得るインテントを追加する。",
+  "ATTACK_DEFENSE_UNITY_HEX.flavor": "アドバンスとガードが同じカットになります。",
+  "attackDefenseUnityHex.enemyDescription": "敵のインテントに攻撃が含まれるとき、攻撃ダメージと同じ量のブロックを得るインテントを追加する。",
+  "goldCardCustomerRune.enemyDescription": "ショップの商品価格が[blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue]ゴールド増加する。"
 }

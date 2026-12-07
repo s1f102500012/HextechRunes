@@ -2,5 +2,7 @@
   "HEXTECH_STRENGTH.label": "+{Amount}",
   "HEXTECH_STRENGTH.description": "После действия враг получит [blue]{Amount}[/blue] [gold]силы[/gold].",
   "HEXTECH_ARTIFACT.label": "+{Amount}",
-  "HEXTECH_ARTIFACT.description": "После действия враг получит [blue]{Amount}[/blue] [gold]Артефакт[/gold]."
+  "HEXTECH_ARTIFACT.description": "После действия враг получит [blue]{Amount}[/blue] [gold]Артефакт[/gold].",
+  "HEXTECH_BLOCK.label": "{Amount}",
+  "HEXTECH_BLOCK.description": "После действия враг получит [blue]{Amount}[/blue] [gold]блока[/gold]."
 }

@@ -711,7 +711,12 @@
     "RedEnvelope": "红包",
     "PunchConstruct": "升级：拳击构装体",
     "KinPriest": "升级：同族神官",
-    "MechaKnight": "升级：机甲骑士"
+    "MechaKnight": "升级：机甲骑士",
+    "ChargeUp": "蓄能",
+    "RecycleBin": "回收站",
+    "DeathWarrant": "催命符",
+    "AttackDefenseUnity": "攻防一体",
+    "GoldCardCustomer": "金牌顾客"
   },
   "characters": {
     "IRONCLAD": "战士",

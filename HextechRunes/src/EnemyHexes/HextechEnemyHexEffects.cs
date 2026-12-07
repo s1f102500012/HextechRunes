@@ -160,7 +160,12 @@ internal static class HextechEnemyHexEffects
 		new RedEnvelopeEnemyHex(),
 		new PunchConstructEnemyHex(),
 		new KinPriestEnemyHex(),
-		new MechaKnightEnemyHex()
+		new MechaKnightEnemyHex(),
+		new ChargeUpEnemyHex(),
+		new RecycleBinEnemyHex(),
+		new DeathWarrantEnemyHex(),
+		new AttackDefenseUnityEnemyHex(),
+		new GoldCardCustomerEnemyHex()
 	]);
 
 	private static readonly object OrderedEffectsLock = new();

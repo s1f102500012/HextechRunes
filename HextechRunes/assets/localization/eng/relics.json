@@ -1692,5 +1692,16 @@
   "ECHO_FORGE.description": "The first card you play each turn is played an extra time.",
   "ECHO_FORGE.flavor": "The first note struck in the furnace always rings twice.",
   "brokenGoldenCrownRune.enemyDescription": "Card rewards after combat offer [blue]1[/blue] fewer card.",
-  "redEnvelopeRune.enemyDescription": "Players no longer receive the normal gold reward after combat."
+  "redEnvelopeRune.enemyDescription": "Players no longer receive the normal gold reward after combat.",
+  "chargeUpRune.enemyDescription": "Whenever an enemy receives a debuff, it gains [blue]1[/blue] [gold]Vigor[/gold].",
+  "RECYCLE_BIN_HEX.title": "Recycle Bin",
+  "RECYCLE_BIN_HEX.description": "Whenever a player's draw pile is shuffled, all Status cards are placed on top of it.",
+  "RECYCLE_BIN_HEX.flavor": "Some junk should stay deleted.",
+  "recycleBinHex.enemyDescription": "Whenever a player's draw pile is shuffled, all Status cards are placed on top of it.",
+  "deathWarrantRune.enemyDescription": "For each type of debuff an enemy has, it deals [blue]10%[/blue] more damage.",
+  "ATTACK_DEFENSE_UNITY_HEX.title": "Attack-Defense Unity",
+  "ATTACK_DEFENSE_UNITY_HEX.description": "When an enemy's intent contains an attack, it also intends to gain Block equal to the attack damage.",
+  "ATTACK_DEFENSE_UNITY_HEX.flavor": "Advance and guard become the same cut.",
+  "attackDefenseUnityHex.enemyDescription": "When an enemy's intent contains an attack, it also intends to gain Block equal to the attack damage.",
+  "goldCardCustomerRune.enemyDescription": "Shop prices increase by [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] Gold."
 }

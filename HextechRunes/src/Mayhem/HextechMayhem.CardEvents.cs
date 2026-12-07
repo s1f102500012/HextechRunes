@@ -37,6 +37,21 @@ internal sealed partial class HextechMayhemModifier
 			(effect, context) => effect.AfterShuffle(context, choiceContext, shuffler));
 	}
 
+	// 同步钩子：原版 CardPileCmd.Shuffle 在稳定洗乱之后、放回抽牌堆之前调用；各端用同一份洗乱结果，改顺序不消耗随机数。
+	public override void ModifyShuffleOrder(Player player, List<CardModel> cards, bool isInitialShuffle)
+	{
+		if (player.Creature.Side != CombatSide.Player
+			|| player.Creature.IsDead
+			|| player.Creature.CombatState?.RunState != RunState)
+		{
+			return;
+		}
+
+		HextechEnemyHexDispatcher.AnyModified(
+			this,
+			(effect, context) => effect.ModifyShuffleOrder(context, player, cards, isInitialShuffle));
+	}
+
 	public override Task AfterCardDrawn(PlayerChoiceContext choiceContext, CardModel card, bool fromHandDraw)
 	{
 		if (card.Owner?.Creature.Side != CombatSide.Player

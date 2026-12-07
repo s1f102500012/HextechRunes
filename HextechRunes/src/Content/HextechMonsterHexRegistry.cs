@@ -163,7 +163,12 @@ internal static class HextechMonsterHexRegistry
 		Monster<RedEnvelopeRune>(MonsterHexKind.RedEnvelope, HextechRarityTier.Gold),
 		Monster<PunchConstructHex>(MonsterHexKind.PunchConstruct, HextechRarityTier.Gold),
 		Monster<KinPriestHex>(MonsterHexKind.KinPriest, HextechRarityTier.Prismatic),
-		Monster<MechaKnightHex>(MonsterHexKind.MechaKnight, HextechRarityTier.Gold)
+		Monster<MechaKnightHex>(MonsterHexKind.MechaKnight, HextechRarityTier.Gold),
+		Monster<ChargeUpRune>(MonsterHexKind.ChargeUp, HextechRarityTier.Gold),
+		Monster<RecycleBinHex>(MonsterHexKind.RecycleBin, HextechRarityTier.Gold),
+		Monster<DeathWarrantRune>(MonsterHexKind.DeathWarrant, HextechRarityTier.Gold),
+		Monster<AttackDefenseUnityHex>(MonsterHexKind.AttackDefenseUnity, HextechRarityTier.Prismatic),
+		Monster<GoldCardCustomerRune>(MonsterHexKind.GoldCardCustomer, HextechRarityTier.Gold)
 	];
 
 	private static MonsterHexRegistration Monster<TRelic>(

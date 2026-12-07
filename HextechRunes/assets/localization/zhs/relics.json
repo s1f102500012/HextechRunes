@@ -1692,5 +1692,16 @@
   "ECHO_FORGE.description": "你每回合打出的第一张牌会多打出一次。",
   "ECHO_FORGE.flavor": "炉膛里的第一声，总要再响一遍。",
   "brokenGoldenCrownRune.enemyDescription": "玩家的战后卡牌奖励少出现[blue]1[/blue]张牌。",
-  "redEnvelopeRune.enemyDescription": "玩家战后不再自然掉落金币。"
+  "redEnvelopeRune.enemyDescription": "玩家战后不再自然掉落金币。",
+  "chargeUpRune.enemyDescription": "每当敌人受到负面效果时，获得[blue]1[/blue]点[gold]活力[/gold]。",
+  "RECYCLE_BIN_HEX.title": "回收站",
+  "RECYCLE_BIN_HEX.description": "玩家抽牌堆打乱洗牌时，所有状态牌放到抽牌堆顶部。",
+  "RECYCLE_BIN_HEX.flavor": "该回收的东西，就别再抽出来。",
+  "recycleBinHex.enemyDescription": "玩家抽牌堆打乱洗牌时，所有状态牌放到抽牌堆顶部。",
+  "deathWarrantRune.enemyDescription": "敌人每有[blue]1[/blue]种负面效果，就获得[blue]10%[/blue]的伤害加成。",
+  "ATTACK_DEFENSE_UNITY_HEX.title": "攻防一体",
+  "ATTACK_DEFENSE_UNITY_HEX.description": "当敌人的意图包含攻击时，额外添加获得等量格挡的意图。",
+  "ATTACK_DEFENSE_UNITY_HEX.flavor": "一进一退，合成同一刀。",
+  "attackDefenseUnityHex.enemyDescription": "当敌人的意图包含攻击时，额外添加获得等量格挡的意图。",
+  "goldCardCustomerRune.enemyDescription": "商店商品价格增加[blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue]金币。"
 }

@@ -1692,5 +1692,16 @@
   "ECHO_FORGE.description": "Первая в ходу карта разыгрывается дополнительный раз.",
   "ECHO_FORGE.flavor": "Первый звук в горне всегда раздаётся дважды.",
   "brokenGoldenCrownRune.enemyDescription": "Карты-награды после боя предлагают на [blue]1[/blue] карту меньше.",
-  "redEnvelopeRune.enemyDescription": "Игроки больше не получают обычную награду золотом после боя."
+  "redEnvelopeRune.enemyDescription": "Игроки больше не получают обычную награду золотом после боя.",
+  "chargeUpRune.enemyDescription": "Когда враг получает отрицательный эффект, он получает [blue]1[/blue] [gold]Бодрость[/gold].",
+  "RECYCLE_BIN_HEX.title": "Мусорная корзина",
+  "RECYCLE_BIN_HEX.description": "Когда стопка добора игрока перемешивается, все карты Статуса кладутся на её верх.",
+  "RECYCLE_BIN_HEX.flavor": "Кое-какой мусор должен оставаться удалённым.",
+  "recycleBinHex.enemyDescription": "Когда стопка добора игрока перемешивается, все карты Статуса кладутся на её верх.",
+  "deathWarrantRune.enemyDescription": "За каждый вид отрицательного эффекта на враге его урон увеличивается на [blue]10%[/blue].",
+  "ATTACK_DEFENSE_UNITY_HEX.title": "Единство атаки и защиты",
+  "ATTACK_DEFENSE_UNITY_HEX.description": "Если намерение врага содержит атаку, он также намеревается получить блок, равный урону атаки.",
+  "ATTACK_DEFENSE_UNITY_HEX.flavor": "Наступление и защита становятся одним и тем же разрезом.",
+  "attackDefenseUnityHex.enemyDescription": "Если намерение врага содержит атаку, он также намеревается получить блок, равный урону атаки.",
+  "goldCardCustomerRune.enemyDescription": "Цены в магазине увеличиваются на [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] золота."
 }

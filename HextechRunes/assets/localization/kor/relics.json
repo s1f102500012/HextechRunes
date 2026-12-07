@@ -1692,5 +1692,16 @@
   "ECHO_FORGE.description": "매 턴마다 처음으로 사용하는 카드가 1번 추가로 사용됩니다.",
   "ECHO_FORGE.flavor": "화로에서 울린 첫 소리는 반드시 한 번 더 울립니다.",
   "brokenGoldenCrownRune.enemyDescription": "전투 후 카드 보상의 선택지가 [blue]1[/blue]장 줄어듭니다.",
-  "redEnvelopeRune.enemyDescription": "플레이어는 전투 후 기본 골드 보상을 더 이상 받지 않습니다."
+  "redEnvelopeRune.enemyDescription": "플레이어는 전투 후 기본 골드 보상을 더 이상 받지 않습니다.",
+  "chargeUpRune.enemyDescription": "적이 디버프를 받을 때마다 [gold]활력[/gold]을 [blue]1[/blue] 얻습니다.",
+  "RECYCLE_BIN_HEX.title": "휴지통",
+  "RECYCLE_BIN_HEX.description": "플레이어의 뽑을 카드 더미가 섞일 때, 모든 상태이상 카드를 뽑을 카드 더미 맨 위에 놓습니다.",
+  "RECYCLE_BIN_HEX.flavor": "버린 것은 다시 꺼내지 않는 편이 좋습니다.",
+  "recycleBinHex.enemyDescription": "플레이어의 뽑을 카드 더미가 섞일 때, 모든 상태이상 카드를 뽑을 카드 더미 맨 위에 놓습니다.",
+  "deathWarrantRune.enemyDescription": "적이 가진 디버프 [blue]1[/blue]종류마다 주는 피해가 [blue]10%[/blue] 증가합니다.",
+  "ATTACK_DEFENSE_UNITY_HEX.title": "공방일체",
+  "ATTACK_DEFENSE_UNITY_HEX.description": "적의 의도에 공격이 있으면, 공격 피해와 같은 양의 방어도를 얻는 의도를 추가합니다.",
+  "ATTACK_DEFENSE_UNITY_HEX.flavor": "전진과 방어가 같은 베기가 됩니다.",
+  "attackDefenseUnityHex.enemyDescription": "적의 의도에 공격이 있으면, 공격 피해와 같은 양의 방어도를 얻는 의도를 추가합니다.",
+  "goldCardCustomerRune.enemyDescription": "상점 상품 가격이 [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] 골드 증가합니다."
 }

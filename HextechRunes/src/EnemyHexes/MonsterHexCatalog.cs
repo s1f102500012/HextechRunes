@@ -55,6 +55,7 @@ internal static class MonsterHexCatalog
 			[MonsterHexKind.Omega] = [typeof(DisintegrationPower)],
 			[MonsterHexKind.OminousPact] = [typeof(DoomPower)],
 			[MonsterHexKind.Cerberus] = [typeof(VigorPower)],
+			[MonsterHexKind.ChargeUp] = [typeof(VigorPower)],
 			[MonsterHexKind.OmniDragonSoul] = [typeof(WeakPower), typeof(FrailPower), typeof(VulnerablePower)],
 			[MonsterHexKind.SkulkingColony] = [typeof(HardenedShellPower)],
 			[MonsterHexKind.PhantasmalGardener] = [typeof(SkittishPower)],

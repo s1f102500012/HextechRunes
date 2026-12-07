@@ -1692,5 +1692,16 @@
   "ECHO_FORGE.description": "A primeira carta que você jogar a cada turno será jogada uma vez adicional.",
   "ECHO_FORGE.flavor": "A primeira nota que soa na fornalha sempre soa duas vezes.",
   "brokenGoldenCrownRune.enemyDescription": "As recompensas de cartas após o combate oferecem [blue]1[/blue] carta a menos.",
-  "redEnvelopeRune.enemyDescription": "Os jogadores não recebem mais a recompensa normal de ouro após o combate."
+  "redEnvelopeRune.enemyDescription": "Os jogadores não recebem mais a recompensa normal de ouro após o combate.",
+  "chargeUpRune.enemyDescription": "Sempre que um inimigo recebe um efeito negativo, ganha [blue]1[/blue] de [gold]Vigor[/gold].",
+  "RECYCLE_BIN_HEX.title": "Lixeira de Reciclagem",
+  "RECYCLE_BIN_HEX.description": "Quando a pilha de compra de um jogador é embaralhada, todas as cartas de Status são colocadas no topo.",
+  "RECYCLE_BIN_HEX.flavor": "Certos lixos deveriam continuar deletados.",
+  "recycleBinHex.enemyDescription": "Quando a pilha de compra de um jogador é embaralhada, todas as cartas de Status são colocadas no topo.",
+  "deathWarrantRune.enemyDescription": "Para cada tipo de efeito negativo que um inimigo tiver, ele causa [blue]10%[/blue] a mais de dano.",
+  "ATTACK_DEFENSE_UNITY_HEX.title": "Unidade Ataque-Defesa",
+  "ATTACK_DEFENSE_UNITY_HEX.description": "Quando a intenção de um inimigo inclui ataque, ele também pretende ganhar Bloqueio igual ao dano do ataque.",
+  "ATTACK_DEFENSE_UNITY_HEX.flavor": "Avanço e guarda tornam-se o mesmo corte.",
+  "attackDefenseUnityHex.enemyDescription": "Quando a intenção de um inimigo inclui ataque, ele também pretende ganhar Bloqueio igual ao dano do ataque.",
+  "goldCardCustomerRune.enemyDescription": "Os preços da loja aumentam em [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] de Ouro."
 }
