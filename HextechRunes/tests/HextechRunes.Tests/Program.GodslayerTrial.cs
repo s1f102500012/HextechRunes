@@ -4,7 +4,7 @@ namespace HextechRunes.Tests;
 
 internal static partial class Program
 {
-	private static readonly string[] AncientsLocLanguages = [ "zhs", "eng", "esp", "jpn", "kor", "ptb", "rus", "spa", "tha" ];
+	private static readonly string[] AncientsLocLanguages = [ "zhs", "eng", "esp", "jpn", "kor", "ptb", "rus", "spa", "tha", "fra" ];
 
 	[HextechTest]
 	private static void GodslayerRuneStaysOutOfPoolsConfigAndCollection()

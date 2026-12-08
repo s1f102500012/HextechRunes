@@ -52,7 +52,7 @@
 
 ## 5. 文案与资源
 
-- `assets/localization` 当前有九种语言：`zhs/eng/jpn/kor/esp/spa/ptb/rus/tha`。集合以磁盘为准，不能把 esp/spa 当重复而删掉。
+- `assets/localization` 当前有十种语言：`zhs/eng/jpn/kor/esp/spa/ptb/rus/tha/fra`。集合以磁盘为准，不能把 esp/spa 当重复而删掉。
 - 模型标题/描述通常为 `SNAKE_CASE.title/.description`；敌方选择与悬浮读取 camelCase `.enemyDescription`。后者可能与我方效果不同，或者含动态变量，不能全量强行对齐。
 - 数字用现有蓝色、关键词用现有金色标签；保留 SmartFormat 变量名及分支，金额/百分比/层数按实际语义译。HoverTip 给玩家必要关键词说明，避免在主描述塞实现过程。
 - 改数值同时核对实际计算、预览、两条适用描述、TXT。仅修字句不改战斗代码。中文批准文案是翻译基准；技术例外不自行扩写进玩家描述。
