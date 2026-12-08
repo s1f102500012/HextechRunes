@@ -378,7 +378,7 @@ public sealed class JuggernautForge : HextechForgeBase
 {
 	protected override IEnumerable<DynamicVar> CanonicalVars =>
 	[
-		new PowerVar<JuggernautPower>(1m)
+		new PowerVar<JuggernautPower>(2m)
 	];
 
 	protected override IEnumerable<IHoverTip> ExtraHoverTips =>

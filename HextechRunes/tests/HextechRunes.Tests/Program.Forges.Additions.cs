@@ -23,6 +23,10 @@ internal static partial class Program
 		Expect(byRarity[HextechRarityTier.Silver].Contains(typeof(JuggernautForge)), "Juggernaut forge is silver");
 		Expect(byRarity[HextechRarityTier.Gold].Contains(typeof(DarkEmbraceForge)), "Dark Embrace forge is gold");
 		Expect(byRarity[HextechRarityTier.Prismatic].Contains(typeof(EchoForge)), "Echo forge is prismatic");
+		foreach (Type enchantForge in new[] { typeof(VigorousForge), typeof(AdroitForge), typeof(SlumberingEssenceForge) })
+		{
+			Expect(byRarity[HextechRarityTier.Silver].Contains(enchantForge), $"{enchantForge.Name} is silver");
+		}
 
 		bool gameHasFool = HextechFoolCompat.IsFoolCharacterAvailable;
 		Player ironclad = CreateCharacterTestPlayer(typeof(Ironclad));
@@ -36,7 +40,7 @@ internal static partial class Program
 		Expect(new NoxiousFumesForge().IsAvailableForPlayer(ironclad), "Noxious Fumes forge is generic");
 		Expect(HextechCatalog.IsForgeTypeShownInUi(typeof(NoxiousFumesForge)) && HextechCatalog.IsForgeTypeShownInUi(typeof(StarsForge)), "other forges stay listed");
 		Equal(2m, new NoxiousFumesForge().DynamicVars["NoxiousFumesPower"].BaseValue, "Noxious Fumes stacks per forge");
-		Equal(1m, new JuggernautForge().DynamicVars["JuggernautPower"].BaseValue, "Juggernaut stacks per forge");
+		Equal(2m, new JuggernautForge().DynamicVars["JuggernautPower"].BaseValue, "Juggernaut stacks per forge");
 		Equal(1m, new DarkEmbraceForge().DynamicVars["DarkEmbracePower"].BaseValue, "Dark Embrace stacks per forge");
 		Equal(1m, new EchoForge().DynamicVars["EchoFormPower"].BaseValue, "Echo Form stacks per forge");
 		foreach (HextechForgeBase generic in new HextechForgeBase[] { new JuggernautForge(), new DarkEmbraceForge(), new EchoForge() })

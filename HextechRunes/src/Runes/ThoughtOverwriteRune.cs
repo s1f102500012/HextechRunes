@@ -1,5 +1,3 @@
-using MegaCrit.Sts2.Core.CardSelection;
-
 namespace HextechRunes;
 
 public sealed class ThoughtOverwriteRune : HextechRelicBase
@@ -31,40 +29,29 @@ public sealed class ThoughtOverwriteRune : HextechRelicBase
 		return IsNecrobinderPlayer(player);
 	}
 
-	public override async Task AfterObtained()
+	public override Task AfterObtained()
 	{
 		// 发放闸门之外，外部接口(RelicBundleGrantHelper)、控制台或其他模组可把本符文直接给任意角色，触发时再判角色。
 		if (!IsNecrobinderPlayer(Owner))
 		{
-			return;
+			return Task.CompletedTask;
 		}
 
-		List<CardModel> selectable = Owner.Deck.Cards.ToList();
-		if (selectable.Count == 0)
+		// 牌组全部牌添加虚无，不再选牌。
+		List<CardModel> deckCards = Owner.Deck.Cards.ToList();
+		if (deckCards.Count == 0)
 		{
-			return;
-		}
-
-		IEnumerable<CardModel> selected = await CardSelectCmd.FromDeckGeneric(
-			Owner,
-			new CardSelectorPrefs(CardSelectorPrefs.EnchantSelectionPrompt, 0, selectable.Count)
-			{
-				Cancelable = true,
-				RequireManualConfirmation = true
-			});
-
-		List<CardModel> selectedCards = selected.ToList();
-		if (selectedCards.Count == 0)
-		{
-			return;
+			return Task.CompletedTask;
 		}
 
 		Flash();
-		foreach (CardModel card in selectedCards)
+		foreach (CardModel card in deckCards)
 		{
 			KeywordPersistenceTrackers.ThoughtOverwrite.Track(card);
 			CardCmd.ApplyKeyword(card, CardKeyword.Ethereal);
 		}
+
+		return Task.CompletedTask;
 	}
 
 	public override Task AfterCardEnteredCombat(CardModel card)
