@@ -16,6 +16,7 @@ internal sealed partial class HextechRuneSelectionScreen
 	private const string UndoButtonHoverTexturePath = "res://HextechRunes/images/ui/hextechUndoButtonHover.png";
 	private const string UndoButtonPressedTexturePath = "res://HextechRunes/images/ui/hextechUndoButtonPressed.png";
 	private const string UndoButtonDisabledTexturePath = "res://HextechRunes/images/ui/hextechUndoButtonDisabled.png";
+	private const string AppearSfxPath = "res://HextechRunes/audio/hextechAppear.wav";
 	private const string RerollButtonSfxPath = "res://HextechRunes/audio/hextechReroll.wav";
 	private const string SelectSilverSfxPath = "res://HextechRunes/audio/hextechSelectSilver.wav";
 	private const string SelectGoldSfxPath = "res://HextechRunes/audio/hextechSelectGold.wav";
@@ -39,7 +40,12 @@ internal sealed partial class HextechRuneSelectionScreen
 	private static readonly float KiwiVfxCardPixelsPerUnit = PlayerRuneCardSize.Y / 374f;
 	private const float KiwiVfxButtonPixelsPerUnit = PlayerRerollButtonHeight * 1.575f / 48f;
 	private const float PlayerRerollButtonBottomInset = 38f;
-	private const float RerollButtonSfxVolumeScale = 0.42f;
-	private const float SelectSfxVolumeScale = 0.40f;
+	// 各音效之间的相对响度照原版音频库里各自容器的增益（分贝）还原；SfxVolumeScale 是 0 分贝对应的音量比例。
+	private const float SfxVolumeScale = 0.565f;
+	private const float AppearSfxGainDb = 0f;
+	private const float SelectSfxGainDb = -3f;
+	private const float RerollSfxGainDb = -3.5f;
+	// 原版“出现”与“选中”两个音效互相打断时的淡出时长（Stop 动作的过渡时间 500 毫秒）。
+	private const double SfxCrossFadeSeconds = 0.5;
 	private const ulong SelectionConfirmGuardDurationMsec = 1000;
 }

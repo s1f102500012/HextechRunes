@@ -357,7 +357,7 @@ internal static partial class Program
 				Expect(defaults.Contains(MonsterHexKind.StartupRoutine.ToString()) && defaults.Contains(MonsterHexKind.HastyScribble.ToString()), "built-in defaults are kept");
 			});
 		SetEqual(
-			new[] { MonsterHexKind.StartupRoutine.ToString(), MonsterHexKind.HastyScribble.ToString(), MonsterHexKind.Mystery.ToString() },
+			new[] { MonsterHexKind.StartupRoutine.ToString(), MonsterHexKind.HastyScribble.ToString(), MonsterHexKind.Mystery.ToString(), MonsterHexKind.SpectralKnight.ToString(), MonsterHexKind.Compensation.ToString() },
 			HextechRuneConfiguration.GetDefaultDisabledMonsterHexIds(),
 			"built-in defaults alone once the entry is gone");
 	}

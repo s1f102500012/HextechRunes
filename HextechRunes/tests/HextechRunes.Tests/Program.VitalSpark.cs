@@ -80,7 +80,6 @@ internal static partial class Program
 			power.AfterCardPlayed(null!, CreateCardPlay(teammate)).GetAwaiter().GetResult();
 			Equal(1, VitalSparkApplications.Count, "only owner's play adds pollution");
 			Equal((first.Creature, 1m), VitalSparkApplications[0], "pollution targets owner using current stacks");
-			Expect(ScapegoatRune.CreateEnemyTransfer(power) == null, "player-only debuff cannot transfer to an enemy");
 			power.AfterRemoved(first.Creature).GetAwaiter().GetResult();
 			Expect(skill.Affliction == null && exhausted.Affliction == null && generated.Affliction == null, "cleansing removes owner's skill afflictions");
 			Equal(7, teammate.Affliction!.Amount, "cleansing does not remove teammate's pollution");

@@ -1,4 +1,8 @@
 {
   "HEXTECH_STRENGTH.label": "+{Amount}",
-  "HEXTECH_STRENGTH.description": "이 적은 행동 후 [gold]힘[/gold]을 [blue]{Amount}[/blue] 얻습니다."
+  "HEXTECH_STRENGTH.description": "이 적은 행동 후 [gold]힘[/gold]을 [blue]{Amount}[/blue] 얻습니다.",
+  "HEXTECH_ARTIFACT.label": "+{Amount}",
+  "HEXTECH_ARTIFACT.description": "이 적은 행동 후 [gold]인공물[/gold]을 [blue]{Amount}[/blue] 얻습니다.",
+  "HEXTECH_BLOCK.label": "{Amount}",
+  "HEXTECH_BLOCK.description": "이 적은 행동 후 [gold]방어도[/gold]를 [blue]{Amount}[/blue] 얻습니다."
 }

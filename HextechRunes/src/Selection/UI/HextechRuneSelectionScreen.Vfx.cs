@@ -89,6 +89,11 @@ internal sealed partial class HextechRuneSelectionScreen
 			_cardFlashInPlayed = true;
 
 			int count = Math.Min(_relics.Count, _cardsRow.GetChildCount());
+			if (count > 0)
+			{
+				PlayAppearSfx();
+			}
+
 			for (int i = 0; i < count; i++)
 			{
 				if (_cardsRow.GetChild(i) is Control slot && !IsNoiseSlot(i))

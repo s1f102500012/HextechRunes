@@ -54,7 +54,7 @@ internal sealed class HextechKiwiVfxWarmData
 			{
 				byte[] bytes = readTexture(texture);
 				Image image = new();
-				if (bytes.Length > 0 && image.LoadPngFromBuffer(bytes) == Godot.Error.Ok)
+				if (bytes.Length > 0 && HextechTextures.TryDecodeRawImage(image, bytes))
 				{
 					images[texture] = image;
 				}

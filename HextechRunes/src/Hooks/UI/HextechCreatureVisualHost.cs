@@ -11,7 +11,7 @@ namespace HextechRunes;
 /// 各附件自身不补丁这几个原版方法。
 /// </summary>
 /// <remarks>
-/// 顺序即语义:光环类附件先挂,再重建节点注册表,最后挂依赖注册表的灼烧/玻璃大炮。
+/// 顺序即语义:光环类附件先挂,再重建节点注册表,最后挂依赖注册表的灼烧/玻璃大炮,以及不依赖顺序的男爵纹路。
 /// 附件的 <c>TryAttach</c> 必须自行容忍重复调用与失效节点。
 /// </remarks>
 internal static class HextechCreatureVisualHost
@@ -36,11 +36,12 @@ internal static class HextechCreatureVisualHost
 		HextechNearDeathFeastVisual.TryAttach(node);
 	}
 
-	/// <summary>在 entity → 节点映射重建之后挂的附件,按灼烧、玻璃大炮的顺序。</summary>
+	/// <summary>在 entity → 节点映射重建之后挂的附件,按灼烧、玻璃大炮、男爵纹路的顺序。</summary>
 	private static void AttachPostRegistry(NCreature node)
 	{
 		HextechBurnVisual.TryAttach(node);
 		HextechGlassCannonHealthBarVisual.TryAttach(node);
+		HandOfBaronOverlayVisual.TryAttach(node);
 	}
 
 	[HarmonyPatch(typeof(NCombatRoom), "_Ready", new Type[0])]

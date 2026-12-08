@@ -70,7 +70,10 @@ public sealed class HextechBurnPower : HextechPowerBase
 	/// <summary>一次灼烧结算的失去生命:层数与当前生命值的层数%(至少 1)取大。结算与血条预测共用。</summary>
 	internal static int CalculateHpLoss(int currentHp, int stacks)
 	{
-		int percentHpLoss = Math.Max(1, (int)Math.Floor(currentHp * stacks / 100m));
+		// 先转 decimal 再乘：两个 int 直接相乘在“生命 × 层数”超过约 21 亿时会回绕成错误的小值或负值；
+		// 结果再截到原版失血上限，层数超过 100 时乘积可以超出 int 范围。
+		decimal percentOfCurrentHp = Math.Floor((decimal)currentHp * stacks / 100m);
+		int percentHpLoss = Math.Max(1, (int)Math.Min(percentOfCurrentHp, HextechCreatureStatLimits.StatHardCap));
 		return Math.Max(stacks, percentHpLoss);
 	}
 
@@ -115,6 +118,20 @@ public sealed class HextechTemporaryDexterityLossPower : TemporaryDexterityPower
 public sealed class HextechLethalTempoTemporaryStrengthPower : TemporaryStrengthPower
 {
 	public override AbstractModel OriginModel => ModelDb.Relic<LethalTempoRune>();
+
+	protected override bool IsVisibleInternal => false;
+}
+
+public sealed class HextechKillerHunterTemporaryStrengthPower : TemporaryStrengthPower
+{
+	public override AbstractModel OriginModel => ModelDb.Relic<KillerHunterRune>();
+
+	protected override bool IsVisibleInternal => false;
+}
+
+public sealed class HextechKillerHunterTemporaryDexterityPower : TemporaryDexterityPower
+{
+	public override AbstractModel OriginModel => ModelDb.Relic<KillerHunterRune>();
 
 	protected override bool IsVisibleInternal => false;
 }

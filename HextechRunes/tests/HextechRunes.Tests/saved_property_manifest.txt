@@ -39,7 +39,6 @@ SavedInitialForgeGrantCompletedCount
 SavedInitialForgeGrantPending
 SavedInitialPowerAppliedThisCombat
 SavedLastRecordedRound
-SavedLingeringBuff
 SavedMapLengthReducedActs
 SavedMaxHpGainCapThisCombat
 SavedModActiveForRun

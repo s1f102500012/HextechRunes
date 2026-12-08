@@ -29,6 +29,9 @@ internal static class HextechForgeRegistry
 		Forge<AimForge>(HextechRarityTier.Silver),
 		Forge<StretchForge>(HextechRarityTier.Silver),
 		Forge<JuggernautForge>(HextechRarityTier.Silver),
+		Forge<VigorousForge>(HextechRarityTier.Silver),
+		Forge<AdroitForge>(HextechRarityTier.Silver),
+		Forge<SlumberingEssenceForge>(HextechRarityTier.Silver),
 
 		Forge<ConstitutionForge>(HextechRarityTier.Gold),
 		Forge<DisasterForge>(HextechRarityTier.Gold),

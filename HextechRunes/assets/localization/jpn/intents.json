@@ -1,4 +1,8 @@
 {
   "HEXTECH_STRENGTH.label": "+{Amount}",
-  "HEXTECH_STRENGTH.description": "この敵は行動後に[gold]筋力[/gold]を[blue]{Amount}[/blue]得る。"
+  "HEXTECH_STRENGTH.description": "この敵は行動後に[gold]筋力[/gold]を[blue]{Amount}[/blue]得る。",
+  "HEXTECH_ARTIFACT.label": "+{Amount}",
+  "HEXTECH_ARTIFACT.description": "この敵は行動後に[gold]アーティファクト[/gold]を[blue]{Amount}[/blue]得る。",
+  "HEXTECH_BLOCK.label": "{Amount}",
+  "HEXTECH_BLOCK.description": "この敵は行動後に[gold]ブロック[/gold]を[blue]{Amount}[/blue]得る。"
 }

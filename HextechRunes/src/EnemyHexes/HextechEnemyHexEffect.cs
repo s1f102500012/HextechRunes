@@ -1,3 +1,5 @@
+using MegaCrit.Sts2.Core.Entities.Merchant;
+
 namespace HextechRunes;
 
 internal abstract class HextechEnemyHexEffect
@@ -18,6 +20,12 @@ internal abstract class HextechEnemyHexEffect
 	}
 
 	internal virtual decimal ModifyDamageMultiplicative(HextechEnemyHexContext context, Creature? target, decimal amount, ValueProp props, Creature? dealer, CardModel? cardSource)
+	{
+		return 1m;
+	}
+
+	/// <summary>玩家一方（含宠物）打向敌人的伤害倍率；只在目标已确定时询问，未选目标的卡牌预览不经过这里。</summary>
+	internal virtual decimal ModifyDamageReceivedMultiplicative(HextechEnemyHexContext context, Creature target, decimal amount, ValueProp props, Creature dealer, CardModel? cardSource)
 	{
 		return 1m;
 	}
@@ -183,6 +191,15 @@ internal abstract class HextechEnemyHexEffect
 		return Task.CompletedTask;
 	}
 
+	/// <summary>
+	/// 原版 Hook.ModifyShuffleOrder：cards 是本次洗牌后即将放进抽牌堆的完整顺序，下标 0 是牌堆顶。
+	/// 只在本局战斗中玩家一方的洗牌里分发（见 HextechMayhemModifier.ModifyShuffleOrder）；返回 true 表示改动了顺序。
+	/// </summary>
+	internal virtual bool ModifyShuffleOrder(HextechEnemyHexContext context, Player player, List<CardModel> cards, bool isInitialShuffle)
+	{
+		return false;
+	}
+
 	internal virtual Task AfterCardExhausted(HextechEnemyHexContext context, PlayerChoiceContext choiceContext, CardModel card, bool causedByEthereal)
 	{
 		return Task.CompletedTask;
@@ -281,6 +298,15 @@ internal abstract class HextechEnemyHexEffect
 	internal virtual Task AfterGoldGained(HextechEnemyHexContext context, Player player)
 	{
 		return Task.CompletedTask;
+	}
+
+	/// <summary>
+	/// 商店条目进入原版 Hook.ModifyMerchantPrice 分发之前的基准价（各种折扣遗物都在之后作用于这里的结果）。
+	/// 由 HextechShopForgeHooks.PricePatch 前缀调用，每次读取条目价格都会询问：只计算，不得有副作用。
+	/// </summary>
+	internal virtual decimal ModifyMerchantBasePrice(HextechEnemyHexContext context, Player player, MerchantEntry entry, decimal price)
+	{
+		return price;
 	}
 
 	internal virtual CardCreationOptions ModifyCardRewardCreationOptions(HextechEnemyHexContext context, Player player, CardCreationOptions options)

@@ -165,4 +165,168 @@ internal static partial class Program
 			!HextechFormAutoPlayHooks.IsCombinedEffectSafeEnchantment(new UniversalSpiral()),
 			"forms with replay enchantments should keep the per-card path");
 	}
+
+	/// <summary>
+	/// 按原版重建的死亡之环与米凯尔的祝福：骨架里按文件名引用的贴图都要在各自目录里，目录里也不留无人引用的贴图。
+	/// </summary>
+	[HextechTest]
+	private static void RebuiltLeagueVfxTexturesMatchTheirRigs()
+	{
+		string effects = Path.Combine(AuditRoot, "assets", "images", "effects");
+		foreach ((string directory, string rig) in new[]
+		{
+			("circle_of_death", "HextechCircleOfDeathRig.cs"),
+			("mikaels_blessing", "HextechMikaelsBlessingRig.cs"),
+			("divine_intervention", "HextechDivineInterventionRig.cs"),
+			("magic_missile", "HextechMagicMissileVfx.cs"),
+			("twin_flames", "HextechTwinFlamesVfx.cs"),
+			("light_em_up", "HextechLightEmUpVfx.cs")
+		})
+		{
+			string source = File.ReadAllText(Path.Combine(AuditRoot, "src", "Hooks", "UI", rig));
+			string[] referenced = System.Text.RegularExpressions.Regex.Matches(source, "\"([a-z0-9]+(?:[_-][a-z0-9]+)+)\"")
+				.Select(match => match.Groups[1].Value)
+				.Distinct(StringComparer.Ordinal)
+				.ToArray();
+			string[] onDisk = Directory.EnumerateFiles(Path.Combine(effects, directory), "*.png")
+				.Select(file => Path.GetFileNameWithoutExtension(file))
+				.ToArray();
+			Expect(referenced.Length > 0, $"{rig} should reference textures by file name");
+			string[] missing = referenced.Except(onDisk, StringComparer.Ordinal).ToArray();
+			Expect(missing.Length == 0, $"{rig} textures missing from effects/{directory}: " + string.Join(", ", missing));
+			string[] unused = onDisk.Except(referenced, StringComparer.Ordinal).ToArray();
+			Expect(unused.Length == 0, $"unreferenced effects/{directory} textures: " + string.Join(", ", unused));
+		}
+
+		foreach (string path in new[] { HextechAssets.HandOfBaronAuraRunePath, HextechAssets.HandOfBaronAuraRuneMultPath, HextechAssets.HandOfBaronOverlayPath, HextechAssets.HandOfBaronAuraSmokePath, HextechAssets.SoftRingEffectPath, HextechAssets.MikaelsBlessingAoeRunePath })
+		{
+			string relative = path[HextechAssets.ImageRoot.Length..];
+			Expect(File.Exists(Path.Combine(AuditRoot, "assets", "images", relative)), "vfx texture missing from assets: " + relative);
+		}
+	}
+
+	/// <summary>
+	/// 男爵纹路接管立绘材质的规矩：只接管空材质和原版色相材质；着色器保留原版色相参数名，
+	/// 原版之后调色相（<c>SetScaleAndHue</c> 直接写当前材质的 <c>h</c>）才不会落空。
+	/// </summary>
+	[HextechTest]
+	private static void HandOfBaronOverlayOnlyTakesOverPlainOrHueMaterials()
+	{
+		Expect(HandOfBaronOverlayVisual.CanTakeOver(hasMaterial: false, shaderPath: null), "a body without a material can be covered");
+		Expect(HandOfBaronOverlayVisual.CanTakeOver(hasMaterial: true, shaderPath: HandOfBaronOverlayVisual.VanillaHueShaderPath), "the vanilla hue material can be covered");
+		Expect(!HandOfBaronOverlayVisual.CanTakeOver(hasMaterial: true, shaderPath: "res://shaders/vfx/potion/vfx_potion_liquid_overlay_shader.gdshader"), "the potion overlay keeps the body while it plays");
+		Expect(!HandOfBaronOverlayVisual.CanTakeOver(hasMaterial: true, shaderPath: null), "a custom material is left alone");
+
+		foreach (string uniform in new[] { "uniform float h:", "uniform float s:", "uniform float v " })
+		{
+			Expect(HandOfBaronOverlayVisual.ShaderCode.Contains(uniform, StringComparison.Ordinal), "overlay shader should keep the vanilla hue uniform: " + uniform);
+		}
+
+		float level = 0f;
+		for (int i = 0; i < 60; i++)
+		{
+			level = HandOfBaronOverlayVisual.StepLevel(level, wanted: true, 1f / 60f);
+		}
+
+		Equal(1f, level, "overlay is fully in after a second");
+		Expect(HandOfBaronOverlayVisual.StepLevel(level, wanted: false, 0.1f) < 1f, "overlay fades once it is no longer wanted");
+		Equal(0f, HandOfBaronOverlayVisual.StepLevel(0.01f, wanted: false, 0.1f), "overlay level stops at zero");
+
+		// 纹路大小只看图集总面积：图集按一半比例导出（面积四分之一），纹路在图集里也只占一半边长，屏幕上大小不变。
+		Equal(HandOfBaronOverlayVisual.AtlasTileSize(1024f * 1024f) / 2f, HandOfBaronOverlayVisual.AtlasTileSize(512f * 512f), "overlay tile follows the atlas export scale");
+		Expect(HandOfBaronOverlayVisual.AtlasTileSize(0f) > 0f, "overlay tile falls back when the atlas cannot be read");
+	}
+
+	/// <summary>原版粒子曲线的取值与积分，以及三维地面坐标到侧视屏幕坐标的换算。</summary>
+	[HextechTest]
+	private static void VfxCurvesAndGroundProjectionFollowTheSourceData()
+	{
+		(float, float)[] keys = [(0.2f, 1f), (0.6f, 3f), (1f, 0f)];
+		Equal(1f, HextechVfxCurve.At(keys, 0f), "curve before the first key holds its value");
+		Equal(2f, HextechVfxCurve.At(keys, 0.4f), "curve interpolates between keys");
+		Equal(0f, HextechVfxCurve.At(keys, 2f), "curve after the last key holds its value");
+		// 0~0.2 按首值 1 → 0.2；0.2~0.6 梯形 (1+3)/2*0.4 = 0.8；0.6~1 梯形 (3+0)/2*0.4 = 0.6。
+		Expect(Math.Abs(HextechVfxCurve.Integral(keys, 1f) - 1.6f) < 1e-5f, "curve integral covers the whole range");
+		Expect(Math.Abs(HextechVfxCurve.Integral(keys, 0.4f) - 0.5f) < 1e-5f, "curve integral stops mid-segment");
+
+		// 地面上朝镜头的 100 单位只占屏幕纵向的一小段，离地高度原样向上。
+		Vector2 projected = HextechVfxUnits.Project(new Vector2(40f, 100f), 30f);
+		Expect(Math.Abs(projected.X - 40f) < 1e-5f, "ground x maps straight to screen x");
+		Expect(Math.Abs(projected.Y - (100f * HextechVfxUnits.GroundSquash - 30f)) < 1e-5f, "ground depth is squashed and height goes up");
+		Expect(Math.Abs(HextechVfxUnits.PixelsPerUnit(260f) - 2f) < 1e-5f, "a 260px hitbox is one champion width (130 units)");
+		Expect(Math.Abs(HextechVfxUnits.PixelsPerUnit(10000f) - 360f / HextechVfxUnits.ChampionWidth) < 1e-5f, "oversized hitboxes are clamped");
+	}
+
+	/// <summary>原始图片按文件头识别编码：打包后特效贴图的路径仍是 .png，内容可能是 WebP。</summary>
+	[HextechTest]
+	private static void RawImageFormatIsDetectedFromTheFileHeader()
+	{
+		byte[] png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D];
+		byte[] jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10];
+		byte[] webp = [.. "RIFF"u8, 0x24, 0, 0, 0, .. "WEBPVP8 "u8];
+		byte[] wave = [.. "RIFF"u8, 0x24, 0, 0, 0, .. "WAVEfmt "u8];
+		Equal(HextechTextures.RawImageFormat.Png, HextechTextures.DetectRawImageFormat(png), "png header");
+		Equal(HextechTextures.RawImageFormat.Jpeg, HextechTextures.DetectRawImageFormat(jpeg), "jpeg header");
+		Equal(HextechTextures.RawImageFormat.WebP, HextechTextures.DetectRawImageFormat(webp), "webp header");
+		Equal(HextechTextures.RawImageFormat.Png, HextechTextures.DetectRawImageFormat(wave), "other RIFF containers are not webp");
+		Equal(HextechTextures.RawImageFormat.Png, HextechTextures.DetectRawImageFormat([]), "empty input falls back to png");
+	}
+
+	/// <summary>
+	/// 打包时特效目录的 PNG 会换成有损 WebP，被着色器当数据读的贴图除外：选择界面粒子数据里的溶解图与颜色查找图、
+	/// 特效骨架里按 erosion / palette 传入的贴图。打包脚本里的无损清单必须正好是这些文件。
+	/// </summary>
+	[HextechTest]
+	private static void PackedEffectDataTexturesStayLossless()
+	{
+		string images = Path.Combine(AuditRoot, "assets", "images");
+		HextechKiwiVfxLibrary library = HextechKiwiVfxLibrary.Parse(
+			File.ReadAllText(Path.Combine(images, "effects", "kiwi_selection", "kiwi_selection_vfx.json")));
+		HashSet<string> expected = new(StringComparer.Ordinal);
+		foreach (HextechKiwiVfxEmitter emitter in library.Systems.Values.SelectMany(static emitters => emitters))
+		{
+			if (emitter.Erosion != null)
+			{
+				expected.Add($"images/{emitter.Erosion.Texture}.png");
+			}
+
+			if (emitter.ColorTexture != null)
+			{
+				expected.Add($"images/{emitter.ColorTexture}.png");
+			}
+		}
+
+		foreach ((string directory, string rig) in new[]
+		{
+			("circle_of_death", "HextechCircleOfDeathRig.cs"),
+			("mikaels_blessing", "HextechMikaelsBlessingRig.cs"),
+			("divine_intervention", "HextechDivineInterventionRig.cs"),
+			("magic_missile", "HextechMagicMissileVfx.cs"),
+			("twin_flames", "HextechTwinFlamesVfx.cs"),
+			("light_em_up", "HextechLightEmUpVfx.cs")
+		})
+		{
+			string source = File.ReadAllText(Path.Combine(AuditRoot, "src", "Hooks", "UI", rig));
+			foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(source, "(?:erosion|palette): \"([a-z0-9_-]+)\""))
+			{
+				expected.Add($"images/effects/{directory}/{match.Groups[1].Value}.png");
+			}
+		}
+
+		string packScript = File.ReadAllText(Path.Combine(AuditRoot, "tools", "pack_mod.gd"));
+		System.Text.RegularExpressions.Match list = System.Text.RegularExpressions.Regex.Match(
+			packScript,
+			@"const LOSSLESS_FILES: Array\[String\] = \[(.*?)\]",
+			System.Text.RegularExpressions.RegexOptions.Singleline);
+		Expect(list.Success, "pack_mod.gd should declare LOSSLESS_FILES");
+		string[] listed = System.Text.RegularExpressions.Regex.Matches(list.Groups[1].Value, "\"([^\"]+)\"")
+			.Select(match => match.Groups[1].Value)
+			.ToArray();
+		string[] unlisted = expected.Except(listed, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
+		Expect(unlisted.Length == 0, "data textures that would be packed as lossy WebP: " + string.Join(", ", unlisted));
+		string[] stale = listed.Except(expected, StringComparer.Ordinal).ToArray();
+		Expect(stale.Length == 0, "LOSSLESS_FILES entries no longer read as data: " + string.Join(", ", stale));
+		string[] missing = listed.Where(path => !File.Exists(Path.Combine(AuditRoot, "assets", path))).ToArray();
+		Expect(missing.Length == 0, "LOSSLESS_FILES entries missing from assets: " + string.Join(", ", missing));
+	}
 }

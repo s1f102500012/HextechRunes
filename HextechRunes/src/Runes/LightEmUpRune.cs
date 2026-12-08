@@ -71,7 +71,7 @@ public sealed class LightEmUpRune : HextechRelicBase
 
 		Flash(targets);
 		Creature source = Owner.Creature;
-		_ = TaskHelper.RunSafely(HextechMissileVolley.PlayVfxAsync(source, targets, MissileCount, HextechCombatVfx.PlayTwinFlamesMissile));
+		_ = TaskHelper.RunSafely(HextechMissileVolley.PlayVfxAsync(source, targets, MissileCount, HextechCombatVfx.PlayLightEmUpMissile));
 		return HextechMissileVolley.ResolveVolleyDamageInLockstepAsync(choiceContext, source, combatState, targets, MissileCount, _ => damage);
 	}
 

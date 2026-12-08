@@ -1,35 +1,20 @@
 namespace HextechRunes;
 
-public sealed class LifeFlowRune : TurnScopedRelicBase
+public sealed class LifeFlowRune : HextechRelicBase
 {
+	// 文案写的是字面值（5%），改数值要同步九语言。
 	private const decimal HealPercentValue = 0.05m;
-
-	private int _procsThisTurn;
 
 	[SavedProperty(SerializationCondition.SaveIfNotTypeDefault)]
 	public int SavedProcsThisTurn
 	{
-		get
-		{
-			EnsureTurnScopedStateCurrent();
-			return _procsThisTurn;
-		}
-		set
-		{
-			_procsThisTurn = Math.Max(0, value);
-			InvokeDisplayAmountChanged();
-			UpdateTurnScopedStateIdentity();
-		}
+		get => 0;
+		set { } // 旧存档仍可能包含该字段；新版不再限制每回合触发次数。
 	}
-
-	public override bool ShowCounter => IsInLiveCombat;
-
-	public override int DisplayAmount => !IsCanonical ? Math.Max(0, DynamicVars["MaxProcsPerTurn"].IntValue - _procsThisTurn) : 0;
 
 	protected override IEnumerable<DynamicVar> CanonicalVars =>
 	[
-		new DynamicVar("HealPercent", HealPercentValue),
-		new DynamicVar("MaxProcsPerTurn", 3m)
+		new DynamicVar("HealPercent", HealPercentValue)
 	];
 
 	public override bool IsAvailableForPlayer(Player player)
@@ -39,10 +24,7 @@ public sealed class LifeFlowRune : TurnScopedRelicBase
 
 	public override Task AfterCardExhausted(PlayerChoiceContext choiceContext, CardModel card, bool causedByEthereal)
 	{
-		EnsureTurnScopedStateCurrent();
-		if (!IsOwnedCard(card)
-			|| Owner.Creature.IsDead
-			|| !TryConsumeTurnProc(ref _procsThisTurn, DynamicVars["MaxProcsPerTurn"].IntValue))
+		if (!IsOwnedCard(card) || Owner.Creature.IsDead)
 		{
 			return Task.CompletedTask;
 		}
@@ -50,11 +32,5 @@ public sealed class LifeFlowRune : TurnScopedRelicBase
 		int healAmount = Math.Max(1, FloorToInt(Owner.Creature.MaxHp * DynamicVars["HealPercent"].BaseValue));
 		Flash();
 		return CreatureCmd.Heal(Owner.Creature, healAmount);
-	}
-
-	protected override void ResetTurnScopedState()
-	{
-		_procsThisTurn = 0;
-		InvokeDisplayAmountChanged();
 	}
 }

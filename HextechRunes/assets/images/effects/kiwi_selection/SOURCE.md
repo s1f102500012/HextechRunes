@@ -117,6 +117,37 @@ plays later. Two deliberate differences from the original:
   original only ever shows one selection at a time, so there is no reference for
   this case. The exit is also dropped at once when the run scene exits.
 
+## Sounds
+
+The selection screen's sounds are Wwise events named by the particle systems and
+buttons above. They live in `ASSETS/Sounds/Wwise2016/SFX/Shared/MODE_Kiwi_SFX_events.bnk`
+/ `_audio.bnk` (`Game/DATA/FINAL/Maps/Shipping/Map12.wad.client`, checked on 16.23).
+Each event plays one random container holding a single embedded Vorbis `.wem`,
+decoded to 16-bit PCM with `vgmstream-cli`:
+
+| Event (`Play_sfx_Cherry_Gameplay_HUD_Augment_…`) | Attached to | `.wem` id | Length | Container gain | Mod file (`assets/audio/`) |
+| --- | --- | --- | --- | --- | --- |
+| `appear` | `Augment_<tier>_FlashInVFX` | 737817763 | 3.185 s | 0 dB | `hextechAppear.wav` |
+| `silver_select` | `Augment_Silver_SelectedVFX` | 850009868 | 4.752 s | −3.0 dB | `hextechSelectSilver.wav` |
+| `gold_select` | `Augment_Gold_SelectedVFX` | 640238962 | 4.557 s | −3.0 dB | `hextechSelectGold.wav` |
+| `prismatic_select` | `Augment_Prismatic_SelectedVFX` | 465641878 | 5.918 s | −3.0 dB | `hextechSelectPrismatic.wav` |
+| `refresh` | reroll | 101038438 | 1.750 s | −3.5 dB | `hextechReroll.wav` |
+
+The decoded files are not loudness-matched on their own (integrated loudness
+−14.0 / −13.1 / −13.3 / −11.2 / −13.5 LUFS in table order); the original mix comes
+from the gain set on each event's random container (property 6 of its initial
+parameters). The sound objects set no properties of their own and all five share
+the same actor-mixers and output bus, so the mod reproduces the relative mix by
+applying the same gains (`*SfxGainDb` in `HextechRuneSelectionScreen.Metrics.cs`).
+RTPC curves and bus volumes were not read.
+
+All three cards carry the `appear` event; the mod plays it once per screen open.
+The `appear` event also stops the three `*_select` containers and each
+`*_select` event stops `appear`, both with a 500 ms transition; the mod fades the
+other player out over the same 0.5 s. The event id is the 32-bit FNV-1 hash of
+the lower-cased event name; the embedded audio is looked up through the event's
+Play action → container → sound → `DIDX` entry of the audio bank.
+
 ## Re-exporting
 
 `tools/kiwi_vfx/export_selection_vfx.py --wad <Game/DATA/FINAL/UI.wad.client>`

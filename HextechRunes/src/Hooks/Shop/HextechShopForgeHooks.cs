@@ -227,27 +227,42 @@ internal static partial class HextechShopForgeHooks
 		}
 	}
 
-	// Hook.ModifyMerchantPrice 分发的非跳过前缀（已裁决保留，见 architecture.md）：只把本模组随机锻造器条目的
-	// 基准价换成本局设定价，其余条目与所有监听器照常执行。原版 AbstractModel.ModifyMerchantPrice 虚方法无法等价替代：
+	// Hook.ModifyMerchantPrice 分发的非跳过前缀（已裁决保留，见 architecture.md）：只改进入监听器之前的基准价，
+	// 其余条目与所有监听器照常执行。先把本模组随机锻造器条目的基准价换成本局设定价，再加上敌方海克斯的加价（金牌顾客），
+	// 之后才轮到原版分发里的折扣。原版 AbstractModel.ModifyMerchantPrice 虚方法无法等价替代：
 	// 分发按"牌组 → 遗物/药水 → Modifier → 模组订阅者"迭代，会员卡/信使等折扣遗物排在 Modifier 之前，
 	// 由 Modifier 覆写只能改折后价；条目模型 RandomForgeShopRelic 从未被获得、不在监听列表里；
 	// 基准价 _cost 由 CalcCost 按商店 RNG 浮动生成，改它要么动 RNG 消耗、要么反射写保护字段并失去随配置实时刷新。
 	[HarmonyPatch(typeof(CoreHook), nameof(CoreHook.ModifyMerchantPrice), typeof(IRunState), typeof(Player), typeof(MerchantEntry), typeof(decimal))]
-	[HextechPatch("shop.random-forge.price", "商店随机锻造器")]
+	[HextechPatch("shop.random-forge.price", "商店随机锻造器、敌方金牌顾客")]
 	private static class PricePatch
 	{
+		// 只依赖分发方法本身；锻造器条目缺少其他原版方法时根本不会进商店，前半段自然不生效，加价照常。
 		[HarmonyPrepare]
-		private static bool Prepare() => RandomForgeShopHooksAvailable;
+		private static bool Prepare() => TryGetMethod(typeof(CoreHook), nameof(CoreHook.ModifyMerchantPrice), BindingFlags.Static | BindingFlags.Public, typeof(IRunState), typeof(Player), typeof(MerchantEntry), typeof(decimal)) != null;
 
 		[HarmonyPrefix]
-		private static void Prefix(MerchantEntry entry, ref decimal result)
+		private static void Prefix(IRunState runState, Player player, MerchantEntry entry, ref decimal result)
 		{
 			if (TryGetRandomForgeShopRelic(entry, out RandomForgeShopRelic? shopRelic))
 			{
 				HextechForgeShopPriceHelper.RefreshRandomForgeShopRelic(shopRelic, shopRelic.Owner?.RunState as RunState);
 				result = HextechForgeShopPriceHelper.GetRandomForgeShopPriceFor(shopRelic.Owner?.RunState as RunState);
 			}
+
+			result = ApplyEnemyHexMerchantBasePrice(runState, player, entry, result);
 		}
+	}
+
+	/// <summary>敌方海克斯对商店基准价的修改（折扣之前）；没有本模组修饰器或没有相关海克斯时原样返回。</summary>
+	internal static decimal ApplyEnemyHexMerchantBasePrice(IRunState runState, Player player, MerchantEntry entry, decimal price)
+	{
+		return HextechMayhemModifier.FindIn(runState) is { } modifier
+			? HextechEnemyHexDispatcher.Transform(
+				modifier,
+				price,
+				(effect, context, current) => effect.ModifyMerchantBasePrice(context, player, entry, current))
+			: price;
 	}
 
 	// 购买后保留条目：原版 OnTryPurchaseWrapper（0.113.0 为 OnTryPurchaseUnsynchronized）在 Hook.ShouldRefillMerchantEntry 为假时调用 ClearAfterPurchase 清空槽位。

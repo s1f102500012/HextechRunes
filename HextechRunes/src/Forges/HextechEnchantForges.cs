@@ -71,3 +71,17 @@ public sealed class SpiralForge : EnchantmentForgeBase<UniversalSpiral>
 public sealed class SteadyForge : EnchantmentForgeBase<Steady>
 {
 }
+
+public sealed class VigorousForge : EnchantmentForgeBase<Vigorous>
+{
+	protected override int EnchantmentAmount => 5;
+}
+
+public sealed class AdroitForge : EnchantmentForgeBase<Adroit>
+{
+	protected override int EnchantmentAmount => 4;
+}
+
+public sealed class SlumberingEssenceForge : EnchantmentForgeBase<SlumberingEssence>
+{
+}

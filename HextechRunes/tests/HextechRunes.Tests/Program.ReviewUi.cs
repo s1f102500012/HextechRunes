@@ -58,6 +58,9 @@ internal static partial class Program
 		Equal(3, HextechBurnPower.CalculateHpLoss(50, 3), "low hp: stacks dominate");
 		Equal(15, HextechBurnPower.CalculateHpLoss(500, 3), "high hp: percent dominates");
 		Equal(1, HextechBurnPower.CalculateHpLoss(10, 1), "minimum loss is one stack");
+		// 生命 × 层数超过 int 范围时不回绕：500 万 × 500 = 25 亿。
+		Equal(25_000_000, HextechBurnPower.CalculateHpLoss(5_000_000, 500), "large hp times stacks must not wrap");
+		Equal(HextechCreatureStatLimits.StatHardCap, HextechBurnPower.CalculateHpLoss(900_000_000, 1_000), "percent loss is capped at the stat hard cap");
 	}
 
 	/// <summary>图鉴子分类标题套用原版「初始」标题的富文本骨架,只换标题与正文,各语言通用。</summary>

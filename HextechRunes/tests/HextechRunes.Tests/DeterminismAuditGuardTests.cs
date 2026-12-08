@@ -23,6 +23,9 @@ internal static partial class Program
 			["src/Hooks/UI/HextechRelicVisibilityHooks.ToggleUi.cs"] = ("Godot.Timer", "只重定位隐藏遗物按钮，不改模型或共享RNG。"),
 			["src/Hooks/UI/HextechBurnVisual.cs"] = ("RandomVisualRng=new(", "只抖动燃烧特效的粒子位置，不改模型或共享RNG。"),
 			["src/Hooks/Combat/HextechCombatVfx.cs"] = ("RandomVisualRng=new(", "只决定战斗特效的表现参数，不改模型或共享RNG。"),
+			["src/Hooks/UI/HextechCircleOfDeathRig.cs"] = ("Random_random=new(", "只决定死亡之环特效里光点的位置、朝向与贴图偏移，不改模型或共享RNG。"),
+			["src/Hooks/UI/HextechMikaelsBlessingRig.cs"] = ("Random_random=new(", "只决定米凯尔的祝福特效里光斑、碎片与闪粉的位置和大小，不改模型或共享RNG。"),
+			["src/Hooks/UI/HextechDivineInterventionRig.cs"] = ("Random_random=new(", "只决定神圣干预特效里星辰转速、火花方向、寿命抖动与出生位置，不改模型或共享RNG。"),
 			["src/Selection/HextechGodslayerFinale.cs"] = ("RandomLocalRandom=new(", "只排布弑神结尾动画的乱码字形，不改模型或共享RNG。"),
 			["src/Selection/HextechSignalNoise.cs"] = ("RandomLocalRandom=new(", "只决定本机是否播放信号故障彩蛋文案，不改模型或共享RNG。")
 		};

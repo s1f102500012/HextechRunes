@@ -121,6 +121,9 @@
     "SCISSORS_FORGE": "剪刀锻造器",
     "GOLD_SCISSORS_FORGE": "剪刀锻造器",
     "STEADY_FORGE": "沉石锻造器",
+    "VIGOROUS_FORGE": "先声锻造器",
+    "ADROIT_FORGE": "伶俐锻造器",
+    "SLUMBERING_ESSENCE_FORGE": "沉眠锻造器",
     "SILVER_RECOVERY_FORGE": "恢复锻造器",
     "PRISMATIC_LIFE_FORGE": "生命锻造器",
     "ATTACK_FORGE": "攻击锻造器",
@@ -708,7 +711,15 @@
     "OwlMagistrate": "升级：猫头鹰法官",
     "FanTheHammer": "连拨击锤",
     "BrokenGoldenCrown": "破碎金冠",
-    "RedEnvelope": "红包"
+    "RedEnvelope": "红包",
+    "PunchConstruct": "升级：拳击构装体",
+    "KinPriest": "升级：同族神官",
+    "MechaKnight": "升级：机甲骑士",
+    "ChargeUp": "蓄能",
+    "RecycleBin": "回收站",
+    "DeathWarrant": "催命符",
+    "AttackDefenseUnity": "攻防一体",
+    "GoldCardCustomer": "金牌顾客"
   },
   "characters": {
     "IRONCLAD": "战士",

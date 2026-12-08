@@ -158,4 +158,3 @@ HextechRunes.MoreTheMerrierRune.ReplacingPlayers : HashSet`1 [readonly]
 HextechRunes.PiercingThreadRune.RunesWithPendingDamage : HashSet`1 [readonly]
 HextechRunes.SlowCookAuraVisual._flowShader : Shader
 HextechRunes.StokeRestSiteOption._icon : Texture2D
-HextechRunes.TwilightVeilRune.WarnedMissingMirroredPowerIds : HashSet`1 [readonly]

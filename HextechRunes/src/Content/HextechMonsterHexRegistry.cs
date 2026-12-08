@@ -127,7 +127,7 @@ internal static class HextechMonsterHexRegistry
 		Monster<ByrdonisHex>(MonsterHexKind.Byrdonis, HextechRarityTier.Prismatic),
 		Monster<InspectHex>(MonsterHexKind.IInspect, HextechRarityTier.Prismatic),
 		Monster<GripHex>(MonsterHexKind.IGrip, HextechRarityTier.Prismatic),
-		Monster<TwilightVeilRune>(MonsterHexKind.TwilightVeil, HextechRarityTier.Gold),
+		Monster<TwilightVeilHex>(MonsterHexKind.TwilightVeil, HextechRarityTier.Gold),
 		Monster<StatsRune>(MonsterHexKind.Stats, HextechRarityTier.Silver),
 		Monster<StatsOnStatsRune>(MonsterHexKind.StatsOnStats, HextechRarityTier.Gold),
 		Monster<StatsOnStatsOnStatsRune>(MonsterHexKind.StatsOnStatsOnStats, HextechRarityTier.Prismatic),
@@ -160,7 +160,15 @@ internal static class HextechMonsterHexRegistry
 		Monster<OwlMagistrateHex>(MonsterHexKind.OwlMagistrate, HextechRarityTier.Gold),
 		Monster<FanTheHammerRune>(MonsterHexKind.FanTheHammer, HextechRarityTier.Prismatic),
 		Monster<BrokenGoldenCrownRune>(MonsterHexKind.BrokenGoldenCrown, HextechRarityTier.Silver),
-		Monster<RedEnvelopeRune>(MonsterHexKind.RedEnvelope, HextechRarityTier.Gold)
+		Monster<RedEnvelopeRune>(MonsterHexKind.RedEnvelope, HextechRarityTier.Gold),
+		Monster<PunchConstructHex>(MonsterHexKind.PunchConstruct, HextechRarityTier.Gold),
+		Monster<KinPriestHex>(MonsterHexKind.KinPriest, HextechRarityTier.Prismatic),
+		Monster<MechaKnightHex>(MonsterHexKind.MechaKnight, HextechRarityTier.Gold),
+		Monster<ChargeUpRune>(MonsterHexKind.ChargeUp, HextechRarityTier.Gold),
+		Monster<RecycleBinHex>(MonsterHexKind.RecycleBin, HextechRarityTier.Gold),
+		Monster<DeathWarrantRune>(MonsterHexKind.DeathWarrant, HextechRarityTier.Gold),
+		Monster<AttackDefenseUnityHex>(MonsterHexKind.AttackDefenseUnity, HextechRarityTier.Prismatic),
+		Monster<GoldCardCustomerRune>(MonsterHexKind.GoldCardCustomer, HextechRarityTier.Gold)
 	];
 
 	private static MonsterHexRegistration Monster<TRelic>(

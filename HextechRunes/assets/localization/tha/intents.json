@@ -1,4 +1,8 @@
 {
   "HEXTECH_STRENGTH.label": "+{Amount}",
-  "HEXTECH_STRENGTH.description": "ศัตรูตัวนี้จะได้รับ [gold]พละกำลัง[/gold] [blue]{Amount}[/blue] หน่วยหลังการกระทำ"
+  "HEXTECH_STRENGTH.description": "ศัตรูตัวนี้จะได้รับ [gold]พละกำลัง[/gold] [blue]{Amount}[/blue] หน่วยหลังการกระทำ",
+  "HEXTECH_ARTIFACT.label": "+{Amount}",
+  "HEXTECH_ARTIFACT.description": "ศัตรูตัวนี้จะได้รับ [gold]อาคม[/gold] [blue]{Amount}[/blue] ชั้นหลังการกระทำ",
+  "HEXTECH_BLOCK.label": "{Amount}",
+  "HEXTECH_BLOCK.description": "ศัตรูตัวนี้จะได้รับ [gold]บล็อก[/gold] [blue]{Amount}[/blue] หน่วยหลังการกระทำ"
 }

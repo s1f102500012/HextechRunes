@@ -1,5 +1,4 @@
 [我方 / 通用]
-#我方	ScapegoatRune	祸水东引	标签=综合
 我方	VakuuMockeryRune	瓦库的嘲弄	标签=随机
 #我方	DiveBomberRune	俯冲轰炸	标签=联机
 我方	AllForYouRune	全心为你	标签=联机
@@ -111,8 +110,6 @@
 我方	WhiteHoleRune	白洞	标签=运转
 我方	TanksShieldRune	坦克斯之盾	标签=生存
 我方	DeathHarvestRune	吸血习性	标签=生存
-#我方	TwilightVeilRune	薄暮法衣	标签=综合
-我方	LingeringMightRune	余威	标签=综合
 我方	HundredRefinementsRune	百炼成钢	标签=随机
 我方	SpinToWinRune	转出胜利	标签=运转
 我方	MagicMissileRune	魔法飞弹	标签=输出

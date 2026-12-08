@@ -227,7 +227,37 @@ public sealed class OwlMagistrateHex : EnemyHexIconRelicBase
 {
 }
 
+/// <summary>升级：拳击构装体</summary>
+public sealed class PunchConstructHex : EnemyHexIconRelicBase
+{
+}
+
+/// <summary>升级：同族神官</summary>
+public sealed class KinPriestHex : EnemyHexIconRelicBase
+{
+}
+
+/// <summary>升级：机甲骑士</summary>
+public sealed class MechaKnightHex : EnemyHexIconRelicBase
+{
+}
+
+/// <summary>回收站（敌方，黄金）；我方同名符文是白银、仅故障机器人可选的 RecycleBinRune，品级不同，另设载体</summary>
+public sealed class RecycleBinHex : EnemyHexIconRelicBase
+{
+}
+
+/// <summary>攻防一体（敌方，棱彩）；我方同名符文是白银的 AttackDefenseUnityRune，品级不同，另设载体</summary>
+public sealed class AttackDefenseUnityHex : EnemyHexIconRelicBase
+{
+}
+
 /// <summary>精怪魔法（我方同名海克斯已移除，敌方保留）</summary>
 public sealed class FeyMagicHex : EnemyHexIconRelicBase
+{
+}
+
+/// <summary>薄暮法衣（我方同名海克斯已移除，敌方保留）</summary>
+public sealed class TwilightVeilHex : EnemyHexIconRelicBase
 {
 }

@@ -52,7 +52,8 @@ public sealed class CompensationRune : HextechRelicBase
 			return amount;
 		}
 
-		int doom = Math.Min((int)Math.Floor(amount), HextechCreatureStatLimits.StatHardCap);
+		// 先截上限再转 int：超出 int 范围的 decimal 直接强转会抛 OverflowException（敌方代偿同一写法）。
+		int doom = (int)Math.Min(Math.Floor(amount), HextechCreatureStatLimits.StatHardCap);
 		if (doom <= 0)
 		{
 			return amount;

@@ -23,6 +23,10 @@ internal static partial class Program
 		Expect(byRarity[HextechRarityTier.Silver].Contains(typeof(JuggernautForge)), "Juggernaut forge is silver");
 		Expect(byRarity[HextechRarityTier.Gold].Contains(typeof(DarkEmbraceForge)), "Dark Embrace forge is gold");
 		Expect(byRarity[HextechRarityTier.Prismatic].Contains(typeof(EchoForge)), "Echo forge is prismatic");
+		foreach (Type enchantForge in new[] { typeof(VigorousForge), typeof(AdroitForge), typeof(SlumberingEssenceForge) })
+		{
+			Expect(byRarity[HextechRarityTier.Silver].Contains(enchantForge), $"{enchantForge.Name} is silver");
+		}
 
 		bool gameHasFool = HextechFoolCompat.IsFoolCharacterAvailable;
 		Player ironclad = CreateCharacterTestPlayer(typeof(Ironclad));

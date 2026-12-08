@@ -443,148 +443,44 @@ internal static partial class HextechCombatVfx
 	{
 		try
 		{
-			NCreature? targetNode = HextechCreatureNodeRegistry.TryGet(target);
-			if (targetNode == null)
-			{
-				return;
-			}
-
-			Node? parent = targetNode.GetParent();
-			if (!GodotObject.IsInstanceValid(parent))
-			{
-				return;
-			}
-
-			Vector2 targetPos = CreatureCenter(targetNode);
-			float width = CreatureWidth(targetNode);
-			// 敌人受击爆发刻意做得比我方(施法侧)的环更小一点 —— 它只是被动触发的命中,不该盖过你自身的攻击表现。
-			SpawnFlash(parent!, targetPos, width * 0.75f, DeathFlashColor, 0.40f, 0.40f);
-			SpawnRing(parent!, targetPos, width * 0.3f, width * 0.8f, 0.45f, 0.95f, DeathRingColor);
-
 			NCreature? sourceNode = HextechCreatureNodeRegistry.TryGet(source);
-			if (sourceNode != null)
+			NCreature? targetNode = HextechCreatureNodeRegistry.TryGet(target);
+			if (sourceNode == null || targetNode == null || targetNode.GetParent() is not { } parent || !GodotObject.IsInstanceValid(parent))
 			{
-				Vector2 sourcePos = CreatureCenter(sourceNode);
-				SpawnBeam(parent!, sourcePos, targetPos, DeathRingColor, 0.30f);
-				SpawnRing(parent!, sourcePos, width * 0.25f, width * 0.95f, 0.30f, 0.55f, DeathRingColor);
+				return;
 			}
+
+			// 整个演出挂在一个不继承父变换的根节点下，内部直接用全局坐标；画在所有角色之上。
+			Node2D root = new()
+			{
+				Name = "HextechRunes_CircleOfDeath",
+				TopLevel = true
+			};
+			parent.AddChildSafely(root);
+			HextechCircleOfDeathRig? rig = root.IsInsideTree()
+				? HextechCircleOfDeathRig.TryCreate(
+					root,
+					CreatureCenter(sourceNode),
+					CreatureCenter(targetNode),
+					HextechVfxUnits.PixelsPerUnit(sourceNode.Hitbox?.Size.X ?? 180f),
+					HextechVfxUnits.PixelsPerUnit(targetNode.Hitbox?.Size.X ?? 180f))
+				: null;
+			if (rig == null)
+			{
+				FreeNode(root);
+				return;
+			}
+
+			PlaceAboveCreatures(parent, root);
+			rig.Apply(0f);
+			Tween tween = root.CreateTween();
+			tween.TweenMethod(Callable.From<float>(rig.Apply), 0f, rig.Duration, rig.Duration);
+			tween.TweenCallback(Callable.From(() => FreeNode(root)));
 		}
 		catch (Exception ex)
 		{
 			HextechLog.Warn("CombatVfx", $"Death ring lash failed: {ex.Message}");
 		}
-	}
-
-	private static void RunDivinePulse(Creature[] allies)
-	{
-		try
-		{
-			foreach (Creature ally in allies)
-			{
-				NCreature? node = HextechCreatureNodeRegistry.TryGet(ally);
-				if (node == null)
-				{
-					continue;
-				}
-
-				Node? parent = node.GetParent();
-				if (!GodotObject.IsInstanceValid(parent))
-				{
-					continue;
-				}
-
-				Vector2 pos = CreatureCenter(node);
-				float width = CreatureWidth(node);
-				Vector2 bottom = node.GetBottomOfHitbox();
-				float height = Mathf.Max(bottom.Y - node.GetTopOfHitbox().Y, width);
-
-				// 主角是从天而降的光柱;柔光与单环收敛为落地反馈,光尘自身体升起。
-				Texture2D? rayTexture = HextechTextures.LoadVanillaTexture("res://images/vfx/missile/missile_sky_ray.png");
-				if (rayTexture != null)
-				{
-					SpawnLightShaft(parent!, bottom, width, height, rayTexture);
-				}
-
-				SpawnSparkleRise(parent!, bottom, width, height);
-				SpawnFlash(parent!, pos, width * 1.5f, DivineFlashColor, 0.4f, 0.4f);
-				SpawnRing(parent!, pos, width * 0.4f, width * 1.5f, 0.6f, 0.7f, DivineRingColor);
-			}
-		}
-		catch (Exception ex)
-		{
-			HextechLog.Warn("CombatVfx", $"Divine pulse failed: {ex.Message}");
-		}
-	}
-
-	/// <summary>神圣干预:金色光柱自天顶罩下(横向展开淡入、驻留、淡出)。</summary>
-	private static void SpawnLightShaft(Node parent, Vector2 bottom, float width, float height, Texture2D rayTexture)
-	{
-		float shaftHeight = height * 2.1f;
-		float shaftWidth = width * 1.45f;
-		Sprite2D shaft = new()
-		{
-			Name = "HextechRunes_DivineShaft",
-			Texture = rayTexture,
-			Centered = true,
-			TopLevel = true,
-			Modulate = DivineShaftColor with { A = 0f },
-			Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add }
-		};
-		parent.AddChildSafely(shaft);
-		// 光柱底沿落在脚底:贴图光锥自顶向下渐散,顶亮端悬在头顶上空。
-		shaft.GlobalPosition = new Vector2(bottom.X, bottom.Y - shaftHeight * 0.5f);
-		Vector2 fullScale = new(shaftWidth / Math.Max(rayTexture.GetWidth(), 1), shaftHeight / Math.Max(rayTexture.GetHeight(), 1));
-		shaft.Scale = new Vector2(fullScale.X * 0.55f, fullScale.Y);
-
-		Tween tween = shaft.CreateTween();
-		tween.SetParallel(true);
-		tween.TweenProperty(shaft, "modulate:a", 0.8f, 0.16f).SetEase(Tween.EaseType.Out);
-		tween.TweenProperty(shaft, "scale:x", fullScale.X, 0.24f)
-			.SetEase(Tween.EaseType.Out)
-			.SetTrans(Tween.TransitionType.Cubic);
-		tween.Chain().TweenInterval(0.26f);
-		tween.Chain().TweenProperty(shaft, "modulate:a", 0f, 0.5f).SetEase(Tween.EaseType.In);
-		tween.Chain().TweenCallback(Callable.From(() => FreeNode(shaft)));
-	}
-
-	/// <summary>神圣干预:金色星光尘自身体缓缓升起(一次性粒子,规定时限后自毁)。</summary>
-	private static void SpawnSparkleRise(Node parent, Vector2 bottom, float width, float height)
-	{
-		CpuParticles2D dust = new()
-		{
-			Name = "HextechRunes_DivineDust",
-			TopLevel = true,
-			OneShot = true,
-			Emitting = true,
-			Amount = 12,
-			Lifetime = 1.05f,
-			Explosiveness = 0.2f,
-			Randomness = 0.6f,
-			LocalCoords = false,
-			Texture = HextechTextures.LoadVanillaTexture("res://images/vfx/characters/regent_sparkle.png") ?? GetGlowTexture(),
-			EmissionShape = CpuParticles2D.EmissionShapeEnum.Rectangle,
-			EmissionRectExtents = new Vector2(width * 0.45f, height * 0.35f),
-			Direction = new Vector2(0f, -1f),
-			Spread = 12f,
-			InitialVelocityMin = height * 0.22f,
-			InitialVelocityMax = height * 0.45f,
-			Gravity = new Vector2(0f, -height * 0.1f),
-			ScaleAmountMin = 0.5f,
-			ScaleAmountMax = 1.1f,
-			Modulate = DivineDustColor,
-			Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add },
-			ColorRamp = new Gradient
-			{
-				Offsets = [0f, 0.2f, 0.75f, 1f],
-				Colors = [Colors.White with { A = 0f }, Colors.White, Colors.White, Colors.White with { A = 0f }]
-			}
-		};
-		parent.AddChildSafely(dust);
-		dust.GlobalPosition = new Vector2(bottom.X, bottom.Y - height * 0.45f);
-
-		Tween tween = dust.CreateTween();
-		tween.TweenInterval(2.2f);
-		tween.TweenCallback(Callable.From(() => FreeNode(dust)));
 	}
 
 	private static void RunSoulDrain(Creature source, Creature destination, int wispCount)

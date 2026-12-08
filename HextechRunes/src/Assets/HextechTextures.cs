@@ -162,10 +162,42 @@ internal static class HextechTextures
 		}
 	}
 
+	/// <summary>图片文件头对应的编码；认不出时按 PNG 处理（解码失败自会报错）。</summary>
+	internal enum RawImageFormat
+	{
+		Png,
+		Jpeg,
+		WebP
+	}
+
+	/// <summary>
+	/// 按文件头而不是扩展名判断编码：打包时特效目录的 PNG 会原路径换成有损 WebP 以压缩包体（见 tools/pack_mod.gd），
+	/// 源码与资源路径仍写 .png。
+	/// </summary>
+	internal static RawImageFormat DetectRawImageFormat(ReadOnlySpan<byte> bytes)
+	{
+		if (bytes.Length >= 12 && bytes[..4].SequenceEqual("RIFF"u8) && bytes[8..12].SequenceEqual("WEBP"u8))
+		{
+			return RawImageFormat.WebP;
+		}
+
+		return bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xD8 ? RawImageFormat.Jpeg : RawImageFormat.Png;
+	}
+
+	/// <summary>把原始图片字节解码进 <paramref name="image"/>；可在后台线程调用。</summary>
+	internal static bool TryDecodeRawImage(Image image, byte[] bytes)
+	{
+		Error err = DetectRawImageFormat(bytes) switch
+		{
+			RawImageFormat.WebP => image.LoadWebpFromBuffer(bytes),
+			RawImageFormat.Jpeg => image.LoadJpgFromBuffer(bytes),
+			_ => image.LoadPngFromBuffer(bytes)
+		};
+		return err == Error.Ok;
+	}
+
 	private static Texture2D? LoadRawImageTexture(string path)
 	{
-		bool isPng = path.EndsWith(".png", StringComparison.OrdinalIgnoreCase);
-
 		// 解码与建纹理整体兜底:LoadUiTexture 链上没有别的护栏。
 		try
 		{
@@ -176,10 +208,7 @@ internal static class HextechTextures
 			}
 
 			Image image = new();
-			Error err = isPng
-				? image.LoadPngFromBuffer(bytes)
-				: image.LoadJpgFromBuffer(bytes);
-			if (err != Error.Ok)
+			if (!TryDecodeRawImage(image, bytes))
 			{
 				return null;
 			}
