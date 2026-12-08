@@ -1,4 +1,8 @@
 {
   "HEXTECH_STRENGTH.label": "+{Amount}",
-  "HEXTECH_STRENGTH.description": "Cet ennemi gagnera [blue]{Amount}[/blue] de [gold]Force[/gold] après son action."
+  "HEXTECH_STRENGTH.description": "Cet ennemi gagnera [blue]{Amount}[/blue] de [gold]Force[/gold] après son action.",
+  "HEXTECH_ARTIFACT.label": "+{Amount}",
+  "HEXTECH_ARTIFACT.description": "Cet ennemi gagnera [blue]{Amount}[/blue] d'[gold]Artéfact[/gold] après son action.",
+  "HEXTECH_BLOCK.label": "{Amount}",
+  "HEXTECH_BLOCK.description": "Cet ennemi gagnera [blue]{Amount}[/blue] d'[gold]Armure[/gold] après son action."
 }
