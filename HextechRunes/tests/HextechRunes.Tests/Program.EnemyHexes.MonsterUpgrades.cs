@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Cards;
@@ -195,6 +196,20 @@ internal static partial class Program
 		Equal(1, BadTasteEnemyHex.HealAmountFor(40), "one percent never rounds a small enemy down to zero");
 		Equal(10, BadTasteEnemyHex.HealAmountFor(1000), "one percent of max HP");
 		Equal(0, BadTasteEnemyHex.HealAmountFor(0), "no max HP, no heal");
+	}
+
+	[HextechTest]
+	private static void EnemyBadTasteIgnoresDeferredDamageButStillHealsFromWeak()
+	{
+		var (context, player, _) = CreatePrismaticEnemyFixture();
+		Creature enemy = CreatePrismaticTestCreature(CombatSide.Enemy, (CombatState)player.Creature.CombatState!);
+		HextechNextTurnDamagePower deferredDamage = CreateTestPower<HextechNextTurnDamagePower>(owner: enemy);
+		WeakPower weak = CreateTestPower<WeakPower>(owner: enemy);
+
+		Expect(HextechEnemyPowerTriggerHelper.IsEnemyDebuffReceived(deferredDamage, 3, player.Creature, null), "deferred damage still counts as a debuff for other enemy hexes");
+		Expect(!BadTasteEnemyHex.ShouldHealFrom(context, deferredDamage, 3, player.Creature, null), "recording deferred damage must not heal");
+		Expect(BadTasteEnemyHex.ShouldHealFrom(context, weak, 1, player.Creature, null), "Weak still heals after the deferred damage was recorded");
+		Expect(!BadTasteEnemyHex.ShouldHealFrom(context, weak, -1, player.Creature, null), "removing Weak does not heal");
 	}
 
 	[HextechTest]
