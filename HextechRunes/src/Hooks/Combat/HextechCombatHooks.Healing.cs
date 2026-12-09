@@ -13,7 +13,8 @@ internal static partial class HextechCombatHooks
 			return amount;
 		}
 
-		int healCap = (int)Math.Floor(maxHp * capPercent);
+		// 上限至少 1 点，与玻璃大炮获得时的截断一致；否则最大生命为 1 时上限取整为 0，什么治疗都进不来。
+		int healCap = Math.Max(1, (int)Math.Floor(maxHp * capPercent));
 		return Math.Min(amount, Math.Max(0m, healCap - currentHp));
 	}
 
@@ -49,6 +50,13 @@ internal static partial class HextechCombatHooks
 	private static bool IsEnemyReviveHeal(Creature creature, decimal amount)
 	{
 		return creature.Side == CombatSide.Enemy && creature.IsDead && amount > 0m;
+	}
+
+	// 原版战斗结束时用 1 点治疗复活阵亡的玩家（Player.ReviveBeforeCombatEnd）。这次治疗被任何修正吃掉，
+	// 玩家就一直处于死亡状态：拿不到奖励、投不了进下一幕的票，联机整局卡死（#67）。
+	internal static bool IsPlayerReviveHeal(Creature creature, decimal amount)
+	{
+		return creature.IsPlayer && creature.IsDead && amount > 0m;
 	}
 
 	private static bool TryQueueEnemyHealAsDelayedBlock(
@@ -101,6 +109,12 @@ internal static partial class HextechCombatHooks
 			__state = default;
 			// 进入本前缀时治疗量已不大于 0（原版或其他模组的前缀给的），不由我们跳过，照原版执行。
 			if (amount <= 0m)
+			{
+				return true;
+			}
+
+			// 玩家复活治疗不做任何修正，照原版执行。
+			if (IsPlayerReviveHeal(creature, amount))
 			{
 				return true;
 			}
@@ -176,7 +190,7 @@ internal static partial class HextechCombatHooks
 		[HarmonyAfter(EndlessModeHarmonyId, RitsuLibCoreHarmonyId, BaseLibHarmonyId)]
 		private static void FinalCapPrefix(Creature creature, ref decimal amount)
 		{
-			if (amount <= 0m || IsEnemyReviveHeal(creature, amount))
+			if (amount <= 0m || IsEnemyReviveHeal(creature, amount) || IsPlayerReviveHeal(creature, amount))
 			{
 				return;
 			}

@@ -1,8 +1,11 @@
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using HextechRunes;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Monsters;
 
@@ -79,6 +82,30 @@ internal static partial class Program
 		{
 			harmony.UnpatchAll(harmony.Id);
 		}
+	}
+
+	[HextechTest]
+	private static void GlassCannonDoesNotBlockPlayerReviveAtOneMaxHp()
+	{
+		// #67：最大生命为 1 时 70% 上限取整为 0，原版战后 1 点复活治疗被吃掉，玩家一直阵亡导致联机卡死。
+		Equal(
+			1m,
+			HextechCombatHooks.ClampHealAmountToCap(0, 1, 1m, 0.7m),
+			"Glass Cannon heal cap should never drop below 1 HP");
+
+		Player player = CreateOrdinalTestPlayer(1);
+		Creature creature = (Creature)RuntimeHelpers.GetUninitializedObject(typeof(Creature));
+		SetAutoProperty(creature, nameof(Creature.Player), player);
+		AccessTools.Field(typeof(Creature), "_currentHp").SetValue(creature, 0);
+		Expect(HextechCombatHooks.IsPlayerReviveHeal(creature, 1m), "healing a dead player is the vanilla revive");
+		Expect(!HextechCombatHooks.IsPlayerReviveHeal(creature, 0m), "a zero heal is not a revive");
+		AccessTools.Field(typeof(Creature), "_currentHp").SetValue(creature, 1);
+		Expect(!HextechCombatHooks.IsPlayerReviveHeal(creature, 1m), "healing a living player is not a revive");
+
+		Creature enemy = (Creature)RuntimeHelpers.GetUninitializedObject(typeof(Creature));
+		SetAutoProperty(enemy, nameof(Creature.Side), CombatSide.Enemy);
+		AccessTools.Field(typeof(Creature), "_currentHp").SetValue(enemy, 0);
+		Expect(!HextechCombatHooks.IsPlayerReviveHeal(enemy, 1m), "enemy revives are handled separately");
 	}
 
 	[HextechTest]
