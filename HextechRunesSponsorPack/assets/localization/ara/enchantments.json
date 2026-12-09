@@ -1,0 +1,10 @@
+{
+  "EVOLUTION.title": "التطور",
+  "EVOLUTION.description": "تكتسب هذه البطاقة [gold]استهلاك[/gold]. بعد لعب بطاقة هجوم، زد ضررها بشكل دائم بمقدار [blue]2[/blue]. بعد لعب بطاقة مهارة، زد درعها بشكل دائم بمقدار [blue]2[/blue]. بعد لعب بطاقة قوة، أنقص كلفة الطاقة لها بشكل دائم بمقدار [blue]1[/blue].",
+  "ENTROPY_INCREASE.title": "تزايد الإنتروبيا",
+  "ENTROPY_INCREASE.description": "بعد أن تحصل على بطاقة في المرة القادمة، حوّل هذه البطاقة إلى نسخة منها.",
+  "ENTROPY_DECREASE.title": "تناقص الإنتروبيا",
+  "ENTROPY_DECREASE.description": "بعد لعب هذه البطاقة [blue]1[/blue] مرة، أزلها من مجموعتك في نهاية المعركة.",
+  "SPONSOR_COMPOSITE_ENCHANTMENT.title": "تعويذات متراكبة",
+  "SPONSOR_COMPOSITE_ENCHANTMENT.description": "تحمل هذه البطاقة عدة تعويذات. راجع التلميحات أدناه لكل تأثير على حدة."
+}
