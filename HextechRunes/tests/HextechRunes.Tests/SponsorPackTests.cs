@@ -66,7 +66,7 @@ internal static partial class Program
 				"pack content is grouped under the expansion-pack title");
 
 			string repoRoot = Path.GetFullPath(Path.Combine(FindTestsSourceDirectory(), "..", "..", ".."));
-			foreach (string language in new[] { "zhs", "eng", "jpn", "kor", "esp", "spa", "ptb", "rus", "tha", "fra" })
+			foreach (string language in new[] { "zhs", "eng", "jpn", "kor", "esp", "spa", "ptb", "rus", "tha", "fra", "ara" })
 			{
 				string table = File.ReadAllText(Path.Combine(repoRoot, "HextechRunes", "assets", "localization", language, "relic_collection.json"));
 				Expect(table.Contains($"\"HEXTECH_POOL.{SponsorCatalog.PoolLabelKey}\"", StringComparison.Ordinal), $"{language}: pool label text exists in the main mod");

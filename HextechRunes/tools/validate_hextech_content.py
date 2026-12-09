@@ -556,9 +556,9 @@ def localization_format(text: str) -> tuple[set[str], Counter, list[str]]:
 
 
 def validate_localization_format_parity(errors: list[str], root: Path | None = None, pack: str = MOD_ID) -> None:
-    """十语逐键：占位符集合一致，BBCode 嵌套配平。"""
+    """十一语逐键：占位符集合一致，BBCode 嵌套配平。"""
     root = LOCALIZATION if root is None else root
-    languages = ("zhs", "eng", "esp", "spa", "jpn", "kor", "ptb", "rus", "tha", "fra")
+    languages = ("zhs", "eng", "esp", "spa", "jpn", "kor", "ptb", "rus", "tha", "fra", "ara")
     for language in languages:
         if not (root / language).is_dir():
             errors.append(localization_label(pack, f"required localization directory missing: {language}"))
