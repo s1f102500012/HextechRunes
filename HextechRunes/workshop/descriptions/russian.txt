@@ -1,12 +1,5 @@
 [h1] Поддерживаемые языки [/h1]
-English
-简体中文
-한국어 (перевод: 我有幸福症, oatone, Nark)
-Español
-日本語 (перевод: RainBreath7th)
-Português do Brasil (перевод: floca)
-ภาษาไทย
-Русский (перевод: Dragon enjoyer)
+[img]https://i.mji.rip/2026/12/11/bb2b884ac31e1760f29291ae953bb6f4.png[/img]
 
 [h1] Описание [/h1]
 Этот мод добавляет в Slay the Spire 2 систему Хекстековых рун, вдохновлённую League of Legends. Это популярный масштабный мод-расширение для Slay the Spire 2.

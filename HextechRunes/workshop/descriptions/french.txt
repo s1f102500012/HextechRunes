@@ -1,13 +1,5 @@
 [h1] Langues prises en charge [/h1]
-English
-简体中文
-한국어 (Contributeurs : 我有幸福症, oatone, Nark)
-Español
-日本語 (Contributeur : RainBreath7th)
-Português do Brasil (Contributeur : floca)
-ภาษาไทย
-Русский (Contributeur : Dragon enjoyer)
-Français (Contributeur : Exanders)
+[img]https://i.mji.rip/2026/12/11/bb2b884ac31e1760f29291ae953bb6f4.png[/img]
 
 [h1] Présentation [/h1]
 Ce mod ajoute à Slay the Spire 2 un système de runes Hextech inspiré de League of Legends. C'est un mod d'extension majeur et populaire pour Slay the Spire 2.

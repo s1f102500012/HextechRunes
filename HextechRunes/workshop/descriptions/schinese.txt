@@ -1,12 +1,5 @@
 [h1] Supported Languages / 支持语言 [/h1]
-English
-简体中文
-한국어（贡献者：我有幸福症、oatone、Nark）
-Español
-日本語（贡献者：RainBreath7th）
-Português do Brasil（贡献者：floca）
-ภาษาไทย
-Русский（贡献者：Dragon enjoyer）
+[img]https://i.mji.rip/2026/12/11/bb2b884ac31e1760f29291ae953bb6f4.png[/img]
 
 [h1] 简介 [/h1]
 本模组为《杀戮尖塔2》加入了灵感来源于《英雄联盟》的海克斯符文系统，是《杀戮尖塔2》的热门大型拓展模组。

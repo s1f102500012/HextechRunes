@@ -1,14 +1,37 @@
 {
   "title": "海克斯大乱斗",
   "updateTitle": false,
-  "description": "[h1] Supported Languages [/h1]\nEnglish\n简体中文\n한국어 (Contributors: 我有幸福症, oatone, Nark)\nEspañol\n日本語 (Contributor: RainBreath7th)\nPortuguês do Brasil (Contributor: floca)\nภาษาไทย\nРусский (Contributor: Dragon enjoyer)\n\n[h1] Introduction [/h1]\nThis mod adds a Hextech Rune system inspired by League of Legends to Slay the Spire 2. It is a popular large-scale expansion mod for Slay the Spire 2.\n\nAt the start of each act, you choose one Hextech Rune from a random selection, while the enemies of that act gain enemy Hextechs of the same rarity. Both sides then fight under ever-changing rules.\n\n[h1] Features [/h1]\n[list]\n[*]350+ player Hextechs, including character-specific Hextechs for all six characters: Ironclad, Silent, Regent, Defect, Necrobinder and The Fool;\n[*]140+ enemy Hextechs;\n[*]Stat Forgers and brand-new cards;\n[*]Multiplayer support;\n[*]In-game configuration: how many Hextechs each side gains per act, reroll limits, enabling or disabling any Hextech or Forger, rarity weights and more. Configs can be exported as a code to share with friends, and community configs can be applied directly;\n[*]Run statistics feedback, used for future balance adjustments.\n[/list]\n\n[h1] About Balance [/h1]\nAll Hextech balance adjustments are based on the default configuration: each act, players choose 1 Hextech (1-1-1) and enemies gain 2 Hextechs (2-2-2).\n\nCustom configuration exists so that you can freely combine this mod with other mods and build different play environments. If you raise the number of player Hextechs, lower the number of enemy Hextechs, or disable a large number of enemy Hextechs, runs will naturally become much easier — that is the result of the chosen configuration and does not reflect the mod's strength in its default environment.\n\nWhen judging the mod's difficulty or reporting balance issues, please go by your experience on the default configuration, or mention the configuration you used.\n\n[h1] Notes [/h1]\nARAM: Mayhem does not require any prerequisite mods.\nIn multiplayer, make sure every player has exactly the same mods and versions enabled (including library mods such as RitsuLib and BaseLib — either everyone enables them or no one does). Otherwise you may fail to connect or run into desyncs.\n\n[img]https://i.mji.rip/2026/06/19/7459c0449d26c3e1a35bd5b020bd3961.png[/img]\n[img]https://i.mji.rip/2026/06/19/a7431d3a5ca25b7c5fa80026a0ba2496.webp[/img]\n\nIf you enjoy my mod, you can support me on Afdian: https://ifdian.net/a/Lu-Ran\nGitHub: https://github.com/s1f102500012/HextechRunes\nQQ Group: 1077728669",
+  "description": "[h1] Supported Languages [/h1]\n[img]https://i.mji.rip/2026/12/11/bb2b884ac31e1760f29291ae953bb6f4.png[/img]\n\n[h1] Introduction [/h1]\nThis mod adds a Hextech Rune system inspired by League of Legends to Slay the Spire 2. It is a popular large-scale expansion mod for Slay the Spire 2.\n\nAt the start of each act, you choose one Hextech Rune from a random selection, while the enemies of that act gain enemy Hextechs of the same rarity. Both sides then fight under ever-changing rules.\n\n[h1] Features [/h1]\n[list]\n[*]350+ player Hextechs, including character-specific Hextechs for all six characters: Ironclad, Silent, Regent, Defect, Necrobinder and The Fool;\n[*]140+ enemy Hextechs;\n[*]Stat Forgers and brand-new cards;\n[*]Multiplayer support;\n[*]In-game configuration: how many Hextechs each side gains per act, reroll limits, enabling or disabling any Hextech or Forger, rarity weights and more. Configs can be exported as a code to share with friends, and community configs can be applied directly;\n[*]Run statistics feedback, used for future balance adjustments.\n[/list]\n\n[h1] About Balance [/h1]\nAll Hextech balance adjustments are based on the default configuration: each act, players choose 1 Hextech (1-1-1) and enemies gain 2 Hextechs (2-2-2).\n\nCustom configuration exists so that you can freely combine this mod with other mods and build different play environments. If you raise the number of player Hextechs, lower the number of enemy Hextechs, or disable a large number of enemy Hextechs, runs will naturally become much easier — that is the result of the chosen configuration and does not reflect the mod's strength in its default environment.\n\nWhen judging the mod's difficulty or reporting balance issues, please go by your experience on the default configuration, or mention the configuration you used.\n\n[h1] Notes [/h1]\nARAM: Mayhem does not require any prerequisite mods.\nIn multiplayer, make sure every player has exactly the same mods and versions enabled (including library mods such as RitsuLib and BaseLib — either everyone enables them or no one does). Otherwise you may fail to connect or run into desyncs.\n\n[img]https://i.mji.rip/2026/06/19/7459c0449d26c3e1a35bd5b020bd3961.png[/img]\n[img]https://i.mji.rip/2026/06/19/a7431d3a5ca25b7c5fa80026a0ba2496.webp[/img]\n\nIf you enjoy my mod, you can support me on Afdian: https://ifdian.net/a/Lu-Ran\nGitHub: https://github.com/s1f102500012/HextechRunes\nQQ Group: 1077728669\n",
   "updateDescription": false,
   "visibility": "public",
-  "changeNote": "海斗0.10.4更新日志：\n适配游戏版本0.111，0.113和0.114；\n\n【新增属性锻造器】\n白银“先声锻造器”：拾起时，从牌组中选择一张牌，为其附魔：活力5；\n白银“伶俐锻造器”：拾起时，从牌组中选择一张牌，为其附魔：伶俐4；\n白银“沉眠锻造器”：拾起时，从牌组中选择一张牌，为其附魔：沉眠精华；\n\n【新增敌方海克斯】\n黄金“升级：拳击构装体”：当敌人的意图包含格挡时，额外添加获得1层人工制品的意图；\n黄金“升级：机甲骑士”：当敌人的意图包含攻击时，额外添加将1张灼伤加入玩家弃牌堆的意图；\n棱彩“升级：同族神官”：战斗开始时，所有玩家获得2/3/4层虚弱和脆弱；\n黄金“蓄能”：每当敌人受到负面效果时，获得1点活力；\n黄金“回收站”：玩家抽牌堆打乱洗牌时，所有状态牌放到抽牌堆顶部；\n黄金“催命符”：敌人每有1种负面效果，就获得10%的伤害加成；\n黄金“金牌顾客”：商店商品价格增加50/75/100金币；\n棱彩“攻防一体”：当敌人的意图包含攻击时，额外添加获得等量格挡的意图；\n\n【我方海克斯调整】\n棱彩“男爵之手”改为：获得30%伤害加成。你受到敌人的伤害减少30%；\n棱彩“杀手猎人”改为：你每打出1张牌，就在本回合获得1点力量和敏捷（仅猎人）；\n棱彩“思维覆写”改为：获得时，为你的所有卡牌添加虚无词条，不再需要选牌（仅亡灵契约师）；\n黄金“升级：中和”改为：打出中和或压制时，使敌人失去等同于获得虚弱层数的力量（仅猎人）；\n黄金“归为己用”改为：每当有任何生物死亡时，获得1层叠层。每层叠层使你在战斗开始时召唤1（仅亡灵契约师）；\n黄金“生命回流”不再有每回合最多触发3次的限制（战士专属）；\n白银“血小板”每失去1点生命值获得的格挡由3点提高到4点（战士专属）；\n白银“无暇”每次获得的格挡由3点提高到4点（储君专属）；\n\n【敌方海克斯调整】\n棱彩“男爵之手”改为：敌人获得10/20/30%伤害加成，受到玩家的伤害减少30%；\n默认禁用“升级：幽灵骑士”“代偿”；\n\n【移除】\n移除了我方海克斯“余威”“薄暮法衣”“祸水东引”；\n\n【特效与音效】\n“男爵之手”“米凯尔的祝福”“死亡之环”“神圣干预”“魔法飞弹”“双生火焰”“点亮他们！”的特效按英雄联盟原版重做；\n“男爵之手”的持有者现在会带上头顶光环与身上的紫色纹路，体型略微变大；\n海克斯选择界面新增弹出音效，弹出、选中、重随三种音效的相对音量按英雄联盟原版调整；\n\n【优化】\n优化了模组体积；\n\n【修复】\n修复灼烧层数极高时，伤害数值溢出导致结算错误的问题；\n修复我方“代偿”在受到极高伤害时报错的问题；\n修复敌方“升级：花园幽灵鳗”在敌人生命值极高时，胆小层数计算错误的问题；\n修复“升级：预借时间”在连续自动打出卡牌时，耗能增加有时没有被正确取消的问题；",
+  "changeNote": "海斗0.10.5更新日志：\n适配游戏版本0.111，0.114和0.115；\n\n【注意】\n添加了对游戏版本0.115的适配；\n移除了对游戏版本0.113的适配；\n\n【新增语言】\n新增法语本地化（感谢exandersfr）；\n新增阿拉伯语本地化（感谢UPdullah895）；\n\n【修复】\n修复敌方“恶趣味”会因我方“代偿”的延期伤害而回复生命的问题（感谢molchanovsv）；\n修复棱彩“玻璃大炮”在最大生命值为1时，阵亡后无法在战斗结束时复活，导致联机卡住的问题；\n修复地狱狂徒自动打出黄金“回力OK镖”生成的牌时游戏卡死的问题；",
   "tags": [
     "Gameplay",
     "Modifiers",
     "Relics"
   ],
-  "dependencies": []
+  "dependencies": [],
+  "localizedTitles": {
+    "brazilian": "ARAM: Desordem",
+    "english": "ARAM: Mayhem",
+    "french": "ARAM: Mayhem",
+    "japanese": "ランダムミッド：メイヘム",
+    "koreana": "무작위 총력전: 아수라장",
+    "russian": "ARAM: Mayhem",
+    "schinese": "海克斯大乱斗",
+    "spanish": "ARAM: Caos",
+    "thai": "ARAM: Mayhem"
+  },
+  "localizedDescriptionFiles": {
+    "brazilian": "descriptions/brazilian.txt",
+    "english": "descriptions/english.txt",
+    "french": "descriptions/french.txt",
+    "japanese": "descriptions/japanese.txt",
+    "koreana": "descriptions/koreana.txt",
+    "russian": "descriptions/russian.txt",
+    "schinese": "descriptions/schinese.txt",
+    "spanish": "descriptions/spanish.txt",
+    "thai": "descriptions/thai.txt"
+  },
+  "updatePreview": false
 }

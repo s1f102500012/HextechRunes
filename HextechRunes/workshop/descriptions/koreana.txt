@@ -1,12 +1,5 @@
 [h1] 지원 언어 [/h1]
-English
-简体中文
-한국어 (기여자: 我有幸福症, oatone, Nark)
-Español
-日本語 (기여자: RainBreath7th)
-Português do Brasil (기여자: floca)
-ภาษาไทย
-Русский (기여자: Dragon enjoyer)
+[img]https://i.mji.rip/2026/12/11/bb2b884ac31e1760f29291ae953bb6f4.png[/img]
 
 [h1] 소개 [/h1]
 이 모드는 《리그 오브 레전드》에서 영감을 받은 헥스테크 룬 시스템을 《Slay the Spire 2》에 추가합니다. 《Slay the Spire 2》의 인기 대형 확장 모드입니다.
