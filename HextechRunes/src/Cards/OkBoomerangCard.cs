@@ -54,9 +54,11 @@ public sealed class OkBoomerangCard : HextechOwnerPoolTokenCard
 
 		// FromCard 默认会给每次结算挂 Attack 动画+等待,这里全部取消:
 		// 起手动画只在 OnPlay 掷镖时播一次,伤害严格跟随镖的到达节拍瞬时结算。
+		// 用 WithNoAttackerAnim 关掉播放而不是把动画名清空：地狱狂徒自动打出时会在 BeforeAttack 里
+		// 再调 WithAttackerAnim，原版要求动画名非空，清空会抛异常卡死回合（#64）。
 		await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
 			.FromCardCompat(this, cardPlay)
-			.WithAttackerAnim(null, 0f)
+			.WithNoAttackerAnim()
 			.Targeting(enemy)
 			.Execute(choiceContext);
 	}

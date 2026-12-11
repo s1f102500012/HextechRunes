@@ -43,6 +43,7 @@
 - **属性转换类符文（敏捷转力量、力量转敏捷、亮出你的剑、敏捷力量转集中）只认原版施加管线登记过的那次施加。** 原版 `PowerCmd.Apply` / `ModifyAmount` 先调 `BeforePowerAmountChanged` 再问接收修正，传同一个能力实例，随机数预测不调本模组的 Before 钩子；登记按后进先出存放（施加可能嵌套），接收修正遇到登记过的实例就消费掉——即使前面的修正器（如人工制品）已把接收量改成 0；原版在 After 回调前那段 0.1–0.25 秒的等待里，模拟调用改写不了已记下的待转换量。查询本身照常返回 0，预览结果不变。`AttributeConversionRelicBase`
 
 - **吸血习性（`DeathHarvestRune`，类名与配置 ID 沿用重做前的“死亡收割”）禁止持有者的其他回血，但放行当前生命为 0 的复活类回血。** 复活效果（原版 `LizardTail`、`FairyInABottle` 一类）靠治疗把角色拉回；把这次治疗吞掉会留下消耗了复活、0 生命却存活的状态。本符文自己的回血用调用期间的静态标记放行（`Heal` 前缀在调用时同步执行，调用返回即复位）；队友与宠物的回血不受影响。`DeathHarvestRune.BlocksHeal`、`HextechCombatHooks.HealPatch`
+- **原版战后复活玩家的 1 点治疗不经过任何本模组治疗修正；玻璃大炮的治疗上限至少 1 点。** `Player.ReviveBeforeCombatEnd` 对阵亡玩家调 `CreatureCmd.Heal(creature, 1)`；这次治疗被倍率、上限或禁疗吃掉，玩家就一直阵亡，拿不到奖励也投不了进下一幕的票，联机整局卡死（#67：最大生命被耗到 1 时 70% 上限取整为 0）。复活治疗同样不触发死亡之环、我们的治疗等"受到治疗后"效果。`HextechCombatHooks.IsPlayerReviveHeal`、`ClampHealAmountToCap`
 
 - **大地苏醒每次新增一块初始 5 层的滚石（原版 Instanced），回合开始时所有滚石一起滚。** 原版每块滚石各自播放动画并等它结束，Hook 逐个等待，几块就依次滚几遍。持有本符文且有两块以上滚石时，第一块被调用时一起滚全部（彼此错开 0.08 秒，最多错开 8 块），同一次分发（原版对所有监听者传同一个 choiceContext）里其余滚石跳过。伤害不按各块动画各自碰撞结算：每个敌人第一次被任意一块碰到时，按滚石顺序依次结算全部滚石对它的伤害，顺序只取决于滚石顺序和敌人站位，不受各端帧时间影响。`EarthAwakensRune.RollTogetherPatch`
 
