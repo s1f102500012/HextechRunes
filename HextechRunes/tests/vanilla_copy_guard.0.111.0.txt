@@ -139,3 +139,4 @@ MegaCrit.Sts2.Core.Runs.RunManager::WinRun()=1a489c46a87f9f294d86b57c825cd6fb246
 MegaCrit.Sts2.Core.Models.PowerModel::get_Icon()=bf86596de867beba2de0baeec20ee85dc2a8887f
 MegaCrit.Sts2.Core.Models.Relics.TouchOfOrobas::AfterObtained()=df2dd6333a51e5cd7cd07cbb31cad64ff0a168ad
 MegaCrit.Sts2.Core.Models.Relics.TouchOfOrobas+<AfterObtained>d__24::MoveNext()=597e9faf9c116105de3e80579923e02ae4f3a56d
+MegaCrit.Sts2.Core.Models.Powers.PoisonPower::CalculateTotalDamageNextTurn()=3d2483e5276370327e45f0cb89a7c14a432aa5a4

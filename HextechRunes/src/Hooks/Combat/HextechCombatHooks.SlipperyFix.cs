@@ -41,7 +41,11 @@ internal static partial class HextechCombatHooks
 		OstyRedirectSlipperyByCommand.Remove(commandId);
 	}
 
+#if STS2_115_OR_NEWER
+	[HarmonyPatch(typeof(SlipperyPower), nameof(SlipperyPower.ModifyHpLostAfterOsty), typeof(Creature), typeof(decimal), typeof(ValueProp), typeof(Creature), typeof(CardModel), typeof(DamagePreviewTiming))]
+#else
 	[HarmonyPatch(typeof(SlipperyPower), nameof(SlipperyPower.ModifyHpLostAfterOsty), typeof(Creature), typeof(decimal), typeof(ValueProp), typeof(Creature), typeof(CardModel))]
+#endif
 	[HextechPatch("combat.slippery.hp-lost", "滑溜能力兼容")]
 	private static class SlipperyHpLostPatch
 	{

@@ -8,15 +8,17 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.Models.Characters;
 using MegaCrit.Sts2.Core.Models.Powers;
+using MegaCrit.Sts2.Core.Models.Relics;
+using MegaCrit.Sts2.Core.ValueProps;
 
 namespace HextechRunes.Tests;
 
 // 旋律组：开嗓（直接拥有旋律）、弦外之音、三重唱、呱？（换成哇 啾 叽）。
-// 原版旋律判定走真实的 MelodyCmd + 战斗历史 + 本模组的 PlayedThisTurn 后缀；获得能量 / 抽牌只记录调用（见 FoolMelodyTestScope）。
+// 原版旋律判定走真实的 MelodyCmd + 战斗历史 + 本模组的直接拥有旋律补丁（0.114.0 挂 PlayedThisTurn，0.115.0 挂 Walk）；获得能量 / 抽牌只记录调用（见 FoolMelodyTestScope）。
 internal static partial class Program
 {
 	/// <summary>
-	/// 开嗓：持有者第一回合的己方回合里三种旋律都算拥有（含 MelodiesThisTurn），敌方回合、第二回合、队友、非愚者持有者都不算；
+	/// 开嗓：持有者第一回合的己方回合里三种旋律都算拥有（含旋律种类数），敌方回合、第二回合、队友、非愚者持有者都不算；
 	/// 直接拥有不产生出牌记录（按出牌计数的"获得旋律时"不会触发）。
 	/// </summary>
 	[HextechTest]
@@ -26,24 +28,33 @@ internal static partial class Program
 		(CombatState combat, Player fool, Player teammate) = CreateFoolMelodyCombatFixture();
 		AttachFoolTestRune<OpeningNoteRune>(fool);
 
+#if STS2_115_OR_NEWER
+		Expect(HextechGrantedMelodies.MelodyTags.All(tag => MelodyCmd.HasMelody(fool, tag)), "first turn grants every melody");
+		Equal(0, MelodyCmd.AllMelodiesCompletion(fool), "granted melodies complete the set without any reset");
+#else
 		Expect(HextechGrantedMelodies.MelodyTags.All(tag => MelodyCmd.PlayedThisTurn(fool, tag)), "first turn grants every melody");
-		Equal(3, MelodyCmd.MelodiesThisTurn(fool), "melody count includes granted melodies");
-#if !STS2_114_OR_NEWER
-		// 0.114.0 删掉了 MelodyCmd.MelodyCardsPlayedThisTurn（原版不再按旋律牌张数计数）。
-		Equal(0, MelodyCmd.MelodyCardsPlayedThisTurn(fool), "granted melodies leave no card plays behind");
 #endif
-		Equal(0, MelodyCmd.MelodiesThisTurn(teammate), "teammate without the rune has no melodies");
+		Equal(3, HextechMelodyCompat.MelodyCount(fool), "melody count includes granted melodies");
+		Equal(0, HextechMelodyCompat.MelodyCount(teammate), "teammate without the rune has no melodies");
+
+#if STS2_115_OR_NEWER
+		// 0.115.0 起失去全部旋律（原版稳定节奏）也会失去开嗓给的旋律；之后只按真实出牌重新累计。
+		MelodyCmd.LoseAll(fool);
+		Equal(0, HextechMelodyCompat.MelodyCount(fool), "losing all melodies also loses the granted ones");
+		Expect(!MelodyCmd.HasMelody(fool, CardTag.Wah), "granted wah is gone after losing all melodies");
+		Equal<int?>(null, MelodyCmd.AllMelodiesCompletion(fool), "no completed set after losing all melodies");
+#endif
 
 		combat.CurrentSide = CombatSide.Enemy;
-		Equal(0, MelodyCmd.MelodiesThisTurn(fool), "enemy turn has no melodies");
+		Equal(0, HextechMelodyCompat.MelodyCount(fool), "enemy turn has no melodies");
 
 		AdvanceFoolTestRound(combat, fool, teammate);
-		Equal(0, MelodyCmd.MelodiesThisTurn(fool), "second turn no longer grants melodies");
+		Equal(0, HextechMelodyCompat.MelodyCount(fool), "second turn no longer grants melodies");
 
 		(CombatState _, Player ironclad, Player _) = CreateFoolMelodyCombatFixture();
 		SetAutoProperty(ironclad, nameof(Player.Character), CreateCharacterTestPlayer(typeof(Ironclad)).Character);
 		AttachFoolTestRune<OpeningNoteRune>(ironclad);
-		Equal(0, MelodyCmd.MelodiesThisTurn(ironclad), "non-Fool holders are not granted melodies");
+		Equal(0, HextechMelodyCompat.MelodyCount(ironclad), "non-Fool holders are not granted melodies");
 	}
 
 	/// <summary>
@@ -107,6 +118,123 @@ internal static partial class Program
 		Equal(1, FoolMelodyTestScope.EnergyGains.Count, "Opening Note no longer grants on the second turn");
 		rune.AfterCardPlayed(null!, RecordFoolTestCardPlay(combat, CreateFoolTestCard<KiVerse>(fool))).GetAwaiter().GetResult();
 		SequenceEqual(new[] { (fool, energy * 3), (fool, energy) }, FoolMelodyTestScope.EnergyGains, "the second turn rewards played melodies again");
+	}
+
+#if STS2_115_OR_NEWER
+	/// <summary>
+	/// 弦外之音按音节记账（0.115.0 失去全部旋律）：失去后再获得同一种旋律不再给，本回合还没奖励过的音节照给；
+	/// 开嗓回合开始时三种都已奖励，失去后再打出旋律牌也不给。失去全部旋律只发生在稳定节奏的结算里，结算完照常检查。
+	/// </summary>
+	[HextechTest]
+	private static void FoolOvertoneRewardsEachMelodyOncePerTurnAcrossLosingAll()
+	{
+		using FoolMelodyTestScope scope = new();
+		(CombatState combat, Player fool, Player teammate) = CreateFoolMelodyCombatFixture();
+		OvertoneRune rune = AttachFoolTestRune<OvertoneRune>(fool);
+		decimal energy = rune.DynamicVars.Energy.BaseValue;
+		void Play(CardModel card) => rune.AfterCardPlayed(null!, RecordFoolTestCardPlay(combat, card)).GetAwaiter().GetResult();
+		void PlaySteadyCadence(CombatState state, Player player, OvertoneRune holder)
+		{
+			CardPlay play = RecordFoolTestCardPlay(state, CreateFoolTestCard<SteadyCadence>(player));
+			MelodyCmd.LoseAll(player);
+			holder.AfterCardPlayed(null!, play).GetAwaiter().GetResult();
+		}
+
+		rune.AfterPlayerTurnStart(null!, fool).GetAwaiter().GetResult();
+		Play(CreateFoolTestCard<WahTouch>(fool));
+		PlaySteadyCadence(combat, fool, rune);
+		Equal(0, HextechMelodyCompat.MelodyCount(fool), "Steady Cadence lost every melody");
+		Play(CreateFoolTestCard<WahTouch>(fool));
+		SequenceEqual(new[] { (fool, energy) }, FoolMelodyTestScope.EnergyGains, "regaining Wah after losing it is not a first gain this turn");
+		Play(CreateFoolTestCard<WahChoKi>(fool));
+		SequenceEqual(new[] { (fool, energy), (fool, energy * 2) }, FoolMelodyTestScope.EnergyGains, "Cho and Ki are still first gains: two at once");
+
+		AdvanceFoolTestRound(combat, fool, teammate);
+		Play(CreateFoolTestCard<WahTouch>(fool));
+		Equal((fool, energy), FoolMelodyTestScope.EnergyGains[^1], "next turn resets the per-melody bookkeeping");
+
+		FoolMelodyTestScope.EnergyGains.Clear();
+		(CombatState openerCombat, Player opener, Player _) = CreateFoolMelodyCombatFixture();
+		AttachFoolTestRune<OpeningNoteRune>(opener);
+		OvertoneRune withOpening = AttachFoolTestRune<OvertoneRune>(opener);
+		withOpening.AfterPlayerTurnStart(null!, opener).GetAwaiter().GetResult();
+		PlaySteadyCadence(openerCombat, opener, withOpening);
+		withOpening.AfterCardPlayed(null!, RecordFoolTestCardPlay(openerCombat, CreateFoolTestCard<WahChoKi>(opener))).GetAwaiter().GetResult();
+		SequenceEqual(new[] { (opener, energy * 3) }, FoolMelodyTestScope.EnergyGains, "Opening Note rewards all three at turn start; regaining them after Steady Cadence gives nothing");
+	}
+#endif
+
+	/// <summary>
+	/// 开嗓回合视为已完成全部旋律一次（0.114.0 原版指挥棒 MelodiesThisTurn &gt;= 3、摇篮曲 PlayedWah/Cho/KiThisTurn 都经被并入的 PlayedThisTurn；
+	/// 0.115.0 补 AllMelodiesCompletion(CardPlay) 后缀恢复同口径）。用真实的原版指挥棒与摇篮曲能力验证：
+	/// 回合开始前就有的摇篮曲与指挥棒在第一张牌（哪怕不是旋律牌）结算完就触发，同回合真打满三种不再触发；
+	/// 开嗓回合才施加的摇篮曲在施加时预记这次完成，当回合不给格挡（与 0.114.0 AfterApplied 置 ProccdThisTurn 一致）；
+	/// 第二回合开嗓失效，照常按真实出牌凑齐。0.115.0 下失去全部旋律后重新凑齐是第 1 次完成，两者照原版再触发一次。
+	/// </summary>
+	[HextechTest]
+	private static void FoolOpeningNoteCompletesAllMelodiesForBatonAndLullaby()
+	{
+		using FoolMelodyTestScope scope = new();
+		using IDisposable models = InjectMissingModels(typeof(ConductorsBatonPower), typeof(LullabyPower));
+		(CombatState combat, Player fool, Player teammate) = CreateFoolMelodyCombatFixture();
+		AddFoolMelodyTestEnemy(combat);
+		using IDisposable inProgress = ForceFoolTestCombatInProgress(combat);
+		AttachFoolTestRune<OpeningNoteRune>(fool);
+		ConductorsBaton baton = AttachFoolTestRune<ConductorsBaton>(fool);
+		LullabyPower lullaby = AddFoolTestPower<LullabyPower>(fool, 16);
+		int BatonTriggers() => FoolMelodyTestScope.PowerApplications.Count(entry => entry.Power is ConductorsBatonPower && entry.Target == fool.Creature);
+		void Play(CardModel card)
+		{
+			CardPlay play = RecordFoolTestCardPlay(combat, card);
+			baton.AfterCardPlayed(null!, play).GetAwaiter().GetResult();
+			lullaby.AfterCardPlayed(null!, play).GetAwaiter().GetResult();
+		}
+
+#if STS2_115_OR_NEWER
+		CardPlay probe = RecordFoolTestCardPlay(combat, CreateFoolTestCard<StrikeIronclad>(fool));
+		Equal<int?>(0, MelodyCmd.AllMelodiesCompletion(probe), "Opening Note turn: any card counts as the first completion");
+		Expect(MelodyCmd.IsFirstPlayOfMelody(RecordFoolTestCardPlay(combat, CreateFoolTestCard<WahTouch>(fool)), CardTag.Wah),
+			"IsFirstPlayOfMelody still ignores granted melodies (the first real Wah gains it)");
+		CombatManager.Instance.History.Clear();
+#endif
+		Play(CreateFoolTestCard<StrikeIronclad>(fool));
+		Equal(1, BatonTriggers(), "baton: the first card of the Opening Note turn completes the set");
+		SequenceEqual(new[] { (fool.Creature, 16m, ValueProp.Unpowered) }, FoolMelodyTestScope.BlockGains, "lullaby present before the turn pays on the first card");
+		Play(CreateFoolTestCard<WahChoKi>(fool));
+		Play(CreateFoolTestCard<StrikeIronclad>(teammate));
+		Equal(1, BatonTriggers(), "really completing the set the same turn is the same completion");
+		Equal(1, FoolMelodyTestScope.BlockGains.Count, "lullaby does not pay twice");
+
+#if STS2_115_OR_NEWER
+		MelodyCmd.LoseAll(fool);
+		Play(CreateFoolTestCard<StrikeIronclad>(fool));
+		Equal(1, BatonTriggers(), "after losing all melodies the granted ones no longer complete the set");
+		Play(CreateFoolTestCard<WahChoKi>(fool));
+		Equal(2, BatonTriggers(), "re-completing after a reset is completion #1, as vanilla");
+		Equal(2, FoolMelodyTestScope.BlockGains.Count, "lullaby pays completion #1 too");
+#endif
+		int batonBefore = BatonTriggers();
+		int blockBefore = FoolMelodyTestScope.BlockGains.Count;
+		AdvanceFoolTestRound(combat, fool, teammate);
+		baton.BeforeSideTurnStart(null!, CombatSide.Player, [fool.Creature], combat).GetAwaiter().GetResult();
+		lullaby.BeforeSideTurnStart(null!, CombatSide.Player, [fool.Creature], combat).GetAwaiter().GetResult();
+		Play(CreateFoolTestCard<StrikeIronclad>(fool));
+		Equal(batonBefore, BatonTriggers(), "second turn: Opening Note no longer completes the set");
+		Play(CreateFoolTestCard<WahChoKi>(fool));
+		Equal(batonBefore + 1, BatonTriggers(), "second turn: a real Wah Cho Ki completes it");
+		Equal(blockBefore + 1, FoolMelodyTestScope.BlockGains.Count, "second turn: lullaby pays the real completion");
+
+		// 开嗓回合才施加的摇篮曲：施加时（打出摇篮曲这张牌的结算中）就已“完成全部旋律”，预记为已付。
+		(CombatState freshCombat, Player opener, Player _) = CreateFoolMelodyCombatFixture();
+		AddFoolMelodyTestEnemy(freshCombat);
+		using IDisposable freshInProgress = ForceFoolTestCombatInProgress(freshCombat);
+		AttachFoolTestRune<OpeningNoteRune>(opener);
+		FoolMelodyTestScope.BlockGains.Clear();
+		LullabyPower applied = AddFoolTestPower<LullabyPower>(opener, 16);
+		applied.AfterApplied(opener.Creature, null).GetAwaiter().GetResult();
+		applied.AfterCardPlayed(null!, RecordFoolTestCardPlay(freshCombat, CreateFoolTestCard<Lullaby>(opener))).GetAwaiter().GetResult();
+		applied.AfterCardPlayed(null!, RecordFoolTestCardPlay(freshCombat, CreateFoolTestCard<WahChoKi>(opener))).GetAwaiter().GetResult();
+		Equal(0, FoolMelodyTestScope.BlockGains.Count, "lullaby applied on the Opening Note turn already counts the completion as paid");
 	}
 
 	/// <summary>

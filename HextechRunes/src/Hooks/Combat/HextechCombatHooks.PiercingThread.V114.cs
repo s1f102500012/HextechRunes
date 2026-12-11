@@ -17,7 +17,11 @@ internal static partial class HextechCombatHooks
 		typeof(ValueProp),
 		typeof(Creature),
 		typeof(CardModel),
+#if STS2_115_OR_NEWER
+		typeof(DamagePreviewTiming))]
+#else
 		typeof(CardPlay))]
+#endif
 	[HextechPatch("combat.piercing-thread.register", "穿刺之线")]
 	private static class PiercingThreadRegisterPatch
 	{

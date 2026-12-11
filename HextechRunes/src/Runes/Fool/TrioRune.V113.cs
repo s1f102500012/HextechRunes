@@ -35,7 +35,7 @@ public sealed partial class TrioRune
 			&& !Owner.Creature.IsDead
 			&& IsFoolPlayer(Owner)
 			&& HextechGrantedMelodies.IsOwnersSideTurn(Owner)
-			&& MelodyCmd.MelodiesThisTurn(Owner) >= HextechGrantedMelodies.MelodyTags.Length;
+			&& HextechMelodyCompat.MelodyCount(Owner) >= HextechGrantedMelodies.MelodyTags.Length;
 	}
 }
 #endif

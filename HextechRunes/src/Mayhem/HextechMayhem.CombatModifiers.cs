@@ -50,7 +50,11 @@ internal sealed partial class HextechMayhemModifier
 		return product;
 	}
 
+#if STS2_115_OR_NEWER
+	public override decimal ModifyHpLostAfterOsty(Creature target, decimal amount, ValueProp props, Creature? dealer, CardModel? cardSource, DamagePreviewTiming timing)
+#else
 	public override decimal ModifyHpLostAfterOsty(Creature target, decimal amount, ValueProp props, Creature? dealer, CardModel? cardSource)
+#endif
 	{
 		if (target.CombatState?.RunState != RunState)
 		{

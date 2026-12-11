@@ -4,8 +4,8 @@ namespace HextechRunes;
 
 public sealed class SweepingBladeRune : HextechRelicBase
 {
-	// 原版 AttackCommand 私有字段 _singleTarget / _combatState(0.111.0~0.113.0)；缺失时进启动摘要，横扫不改目标。
-	private static readonly FieldInfo? AttackCommandSingleTargetField = TryGetField(typeof(AttackCommand), "_singleTarget");
+	// 原版 AttackCommand 的单体目标与 _combatState 私有字段（单体目标的字段名按版本见 HextechV115ApiCompat）；缺失时进启动摘要，横扫不改目标。
+	private static readonly FieldInfo? AttackCommandSingleTargetField = TryGetField(typeof(AttackCommand), HextechV115ApiCompat.AttackCommandSingleTargetFieldName);
 	private static readonly FieldInfo? AttackCommandCombatStateField = TryGetField(typeof(AttackCommand), "_combatState");
 	private SweepingBladeContext? _activeContext;
 	private bool _isReplicatingPower;

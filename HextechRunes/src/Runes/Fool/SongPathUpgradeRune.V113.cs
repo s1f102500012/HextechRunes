@@ -15,7 +15,7 @@ public sealed partial class SongPathUpgradeRune : CardUpgradeRuneBase<SongPath>
 
 	protected override bool IsAvailableForCharacter(Player player) => IsFoolPlayer(player);
 
-	// 原版 SongPathPower 只在打出的牌带啾、且是本回合第一张开始结算的带啾牌（MelodyCmd.IsFirstPlayThisTurn）时给格挡。
+	// 原版 SongPathPower 只在打出的牌带啾、且是本回合第一张开始结算的带啾牌（0.114.0 为 MelodyCmd.IsFirstPlayThisTurn，0.115.0 为 IsFirstPlayOfMelody，见 HextechMelodyCompat）时给格挡。
 	// 这里用同一判定补上哇、叽：每回合每种旋律各一次，一张牌带来几种就结算几次；啾仍由原版自己结算，不重复。
 	// 数值读能力层数、命令照原版（无力格挡，没有来源牌）。持有者没有歌之道能力时什么都不做。
 	// 开嗓直接拥有的旋律没有出牌，不结算。
@@ -46,7 +46,7 @@ public sealed partial class SongPathUpgradeRune : CardUpgradeRuneBase<SongPath>
 
 		return HextechGrantedMelodies.MelodyTags.Count(tag => tag != CardTag.Cho
 			&& cardPlay.Card.Tags.Contains(tag)
-			&& MelodyCmd.IsFirstPlayThisTurn(cardPlay, tag));
+			&& HextechMelodyCompat.IsFirstPlayOfMelody(cardPlay, tag));
 	}
 }
 #endif

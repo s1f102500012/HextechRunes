@@ -105,7 +105,8 @@ internal static partial class HextechRunLifecycleHooks
 			{
 				HextechMayhemModifier? modifier = HextechMayhemModifier.FindIn(runState);
 				NMapScreen? map = NMapScreen.Instance;
-				IReadOnlyList<EventModel> events = RunManager.Instance.EventSynchronizer.Events;
+				// 0.115.0 起 Events 是按需投影的 IEnumerable，取一份快照再数，各版本同一写法。
+				List<EventModel> events = [.. RunManager.Instance.EventSynchronizer.Events];
 				int finishedCount = events.Count(static eventModel => eventModel.IsFinished);
 				bool runInProgress = HextechRuneSelectionCoordinator.IsCurrentRunInProgress(runState);
 				localPlayerLeftEvent |= map?.IsOpen == true && map.IsTravelEnabled;

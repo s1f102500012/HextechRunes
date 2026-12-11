@@ -760,4 +760,59 @@ internal static partial class Program
 		Expect(!CreateMutableTestModel<BlossomBladeRune>().IsAvailableForPlayer(solo), "blossom blade is multiplayer-only");
 
 	}
+
+	/// <summary>
+	/// 病入膏肓的血条预测：持有时中毒不降层，每跳都按当前层数算（加速剂多跳也一样，原版是逐跳递减）；
+	/// 0.115.0 每跳再走原版 DamagePreviewTiming.Poison 的失血试算（这里用缓冲把每跳失血压成 0），更早的版本没有这一步，结果不变。
+	/// 只验证预测返回值，补丁不碰实际结算。战斗不在进行中，原版只经 NullRunState 读战斗里敌人的能力与怪物壳。
+	/// </summary>
+	[HextechTest]
+	private static void TerminalIllnessPoisonForecastKeepsVanillaPreviewStep()
+	{
+		Harmony harmony = new("Natsuki.HextechRunes.Tests.TerminalIllnessForecast");
+		using IDisposable models = InjectMissingModels(typeof(PoisonPower), typeof(BufferPower), typeof(AccelerantPower));
+		try
+		{
+			CombatState combat = new();
+			Creature enemy = CreatePrismaticTestCreature(CombatSide.Enemy, combat);
+			Creature ally = CreatePrismaticTestCreature(CombatSide.Player, combat);
+			foreach (Creature creature in new[] { enemy, ally })
+			{
+				AccessTools.Field(typeof(Creature), "_maxHp").SetValue(creature, 50);
+				AccessTools.Field(typeof(Creature), "_powers").SetValue(creature, new List<PowerModel>());
+			}
+
+			MonsterModel monster = (MonsterModel)RuntimeHelpers.GetUninitializedObject(typeof(MegaCrit.Sts2.Core.Models.Monsters.Axebot));
+			AccessTools.Field(typeof(MonsterModel), "_creature").SetValue(monster, enemy);
+			SetAutoProperty(enemy, nameof(Creature.Monster), monster);
+			Player holder = CreateCharacterTestPlayer(typeof(MegaCrit.Sts2.Core.Models.Characters.Silent));
+			TerminalIllnessRune rune = CreateMutableTestModel<TerminalIllnessRune>();
+			rune.Owner = holder;
+			AccessTools.Field(typeof(Player), "_relics").SetValue(holder, new List<RelicModel> { rune });
+			SetAutoProperty(ally, nameof(Creature.Player), holder);
+			SetAutoProperty(holder, nameof(Player.Creature), ally);
+			combat.AddCreature(enemy);
+			combat.AddCreature(ally);
+
+			PoisonPower poison = (PoisonPower)ModelDb.Power<PoisonPower>().ToMutable();
+			poison.ApplyInternal(enemy, 5, silent: true);
+			((PowerModel)ModelDb.Power<AccelerantPower>().ToMutable()).ApplyInternal(ally, 2, silent: true);
+			Equal(5 + 4 + 3, poison.CalculateTotalDamageNextTurn(), "vanilla forecast: three ticks, decreasing");
+
+			ApplyNestedPatches(harmony, typeof(TerminalIllnessRune));
+			Equal(5 * 3, poison.CalculateTotalDamageNextTurn(), "holder: three ticks at the current stack");
+
+			((PowerModel)ModelDb.Power<BufferPower>().ToMutable()).ApplyInternal(enemy, 1, silent: true);
+#if STS2_115_OR_NEWER
+			Equal(0, poison.CalculateTotalDamageNextTurn(), "0.115.0: each tick goes through the poison-timing HP-loss preview (Buffer)");
+#else
+			Equal(5 * 3, poison.CalculateTotalDamageNextTurn(), "before 0.115.0 the forecast has no HP-loss preview step");
+#endif
+			Equal(5, poison.Amount, "forecasting does not change the stack");
+		}
+		finally
+		{
+			harmony.UnpatchAll(harmony.Id);
+		}
+	}
 }

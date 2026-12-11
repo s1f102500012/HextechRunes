@@ -138,3 +138,4 @@ MegaCrit.Sts2.Core.Nodes.Screens.InspectScreens.NInspectRelicScreen::UpdateRelic
 MegaCrit.Sts2.Core.Nodes.Screens.Shops.NMerchantRelic::OnSuccessfulPurchase(MegaCrit.Sts2.Core.Entities.Merchant.PurchaseStatus,MegaCrit.Sts2.Core.Entities.Merchant.MerchantEntry)=3522f27ae9b690fab2f3793ae90bf870b2a4fcaa
 MegaCrit.Sts2.Core.Runs.RunManager+<WinRun>d__233::MoveNext()=2a8ddca711386c0f95e26e16208bb55edb6b299c
 MegaCrit.Sts2.Core.Runs.RunManager::WinRun()=fb2355e0e7b57a1df3f13414a34c75088544573e
+MegaCrit.Sts2.Core.Models.Powers.PoisonPower::CalculateTotalDamageNextTurn()=3d2483e5276370327e45f0cb89a7c14a432aa5a4

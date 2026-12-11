@@ -22,7 +22,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace HextechRunes.Tests;
 
-// 愚者海克斯测试的共享夹具（只在 0.113.0 编译）。后续各组需要更多夹具时追加到本文件，不要在各自的测试文件里另写一份。
+// 愚者海克斯测试的共享夹具（只在 0.114.0 及以上编译）。后续各组需要更多夹具时追加到本文件，不要在各自的测试文件里另写一份。
 internal static partial class Program
 {
 	/// <summary>
@@ -134,7 +134,48 @@ internal static partial class Program
 	}
 
 	/// <summary>
-	/// 测试期间装上"直接拥有旋律"补丁，并把获得能量、抽牌、新建能力、无来源牌获得格挡、对一组目标造成伤害五条原版命令换成只记录调用的前缀（跳过原方法：
+	/// 给旋律夹具的战斗加一名敌人（存活、带空能力列表、加入战斗）。怪物模型是不跑构造的 Axebot 壳，战斗钩子监听列表里它的钩子都是基类默认实现。
+	/// </summary>
+	private static Creature AddFoolMelodyTestEnemy(CombatState combat, int hp = 50)
+	{
+		Creature creature = CreatePrismaticTestCreature(CombatSide.Enemy, combat);
+		AccessTools.Field(typeof(Creature), "_currentHp").SetValue(creature, hp);
+		AccessTools.Field(typeof(Creature), "_maxHp").SetValue(creature, hp);
+		AccessTools.Field(typeof(Creature), "_powers").SetValue(creature, new List<PowerModel>());
+		MonsterModel monster = (MonsterModel)RuntimeHelpers.GetUninitializedObject(typeof(Axebot));
+		AccessTools.Field(typeof(MonsterModel), "_creature").SetValue(monster, creature);
+		SetAutoProperty(creature, nameof(Creature.Monster), monster);
+		combat.AddCreature(creature);
+		return creature;
+	}
+
+	/// <summary>
+	/// 让 <c>CombatManager.Instance.IsInProgress</c> 在作用域内为真（原版指挥棒、摇篮曲只在战斗进行中结算）：挂一个不跑构造的回合状态，
+	/// 只设 <c>State</c> 与 <c>IsInProgress</c>。战斗里要有存活的主要敌人，否则“战斗正在结束”的判定会去问钩子、反过来又查是否跳过战斗效果。
+	/// 进行中时战斗钩子分发不再跳过，测试里的监听者只有敌人的能力与怪物壳（玩家生物不加入战斗）。释放时还原。
+	/// </summary>
+	private static IDisposable ForceFoolTestCombatInProgress(CombatState combat)
+	{
+		FieldInfo turnStateField = AccessTools.Field(typeof(CombatManager), "_turnState");
+		object? previous = turnStateField.GetValue(CombatManager.Instance);
+		Type turnStateType = turnStateField.FieldType;
+		object turnState = RuntimeHelpers.GetUninitializedObject(turnStateType);
+		SetAutoProperty(turnState, "State", combat);
+		SetAutoProperty(turnState, "IsInProgress", true);
+		turnStateField.SetValue(CombatManager.Instance, turnState);
+		return new RestoreAction(() => turnStateField.SetValue(CombatManager.Instance, previous));
+	}
+
+	private sealed class RestoreAction(Action restore) : IDisposable
+	{
+		public void Dispose()
+		{
+			restore();
+		}
+	}
+
+	/// <summary>
+	/// 测试期间装上"直接拥有旋律"补丁，并把获得能量、抽牌、新建能力、无来源牌获得格挡、对一组目标造成伤害五条原版命令（可选再加单个目标伤害）换成只记录调用的前缀（跳过原方法：
 	/// 它们需要真实战斗流程与 Godot 节点；测试里的生物身上没有拉伸，Apply&lt;StretchPower&gt; 总是走新建能力这一步）。释放时卸下补丁、清空战斗历史与记录。
 	/// </summary>
 	private sealed class FoolMelodyTestScope : IDisposable
@@ -142,13 +183,18 @@ internal static partial class Program
 		internal static readonly List<(Player Player, decimal Amount)> EnergyGains = [];
 		internal static readonly List<(Player Player, decimal Count)> Draws = [];
 		internal static readonly List<(Creature Target, decimal Amount, Creature? Applier)> StretchApplications = [];
+		internal static readonly List<(PowerModel Power, Creature Target, decimal Amount)> PowerApplications = [];
 		internal static readonly List<(Creature Creature, decimal Amount, ValueProp Props)> BlockGains = [];
 		internal static readonly List<(Creature[] Targets, decimal Amount, ValueProp Props, Creature? Dealer)> Damages = [];
 
 		private readonly Harmony _harmony = new("Natsuki.HextechRunes.Tests.FoolMelody");
 		private IDisposable? _injectedModels;
 
-		public FoolMelodyTestScope()
+		/// <param name="captureSingleTargetDamage">
+		/// 是否也截单体伤害。默认不截：箭矢类测试在作用域里要让单体伤害照常结算（回马枪松脱的追加伤害要真的扣格挡）；
+		/// 0.115.0 原版暴力和弦随机打单体，测它时传 true。
+		/// </param>
+		public FoolMelodyTestScope(bool captureSingleTargetDamage = false)
 		{
 			try
 			{
@@ -165,13 +211,20 @@ internal static partial class Program
 					typeof(MegaCrit.Sts2.Core.Commands.PowerCmd),
 					nameof(MegaCrit.Sts2.Core.Commands.PowerCmd.Apply),
 					[typeof(PlayerChoiceContext), typeof(PowerModel), typeof(Creature), typeof(decimal), typeof(Creature), typeof(CardModel), typeof(bool)]);
-				_harmony.Patch(apply, prefix: new HarmonyMethod(typeof(FoolMelodyTestScope), nameof(CaptureStretch)));
+				_harmony.Patch(apply, prefix: new HarmonyMethod(typeof(FoolMelodyTestScope), nameof(CapturePower)));
 				_harmony.Patch(
 					AccessTools.Method(typeof(CreatureCmd), nameof(CreatureCmd.GainBlock), [typeof(Creature), typeof(decimal), typeof(ValueProp), typeof(CardPlay), typeof(bool)]),
 					prefix: new HarmonyMethod(typeof(FoolMelodyTestScope), nameof(CaptureBlock)));
 				_harmony.Patch(
 					AccessTools.Method(typeof(CreatureCmd), nameof(CreatureCmd.Damage), [typeof(PlayerChoiceContext), typeof(IEnumerable<Creature>), typeof(decimal), typeof(ValueProp), typeof(Creature)]),
 					prefix: new HarmonyMethod(typeof(FoolMelodyTestScope), nameof(CaptureDamage)));
+				// 单体伤害（0.115.0 原版暴力和弦随机挑一个目标）直接转调七参数的群体版本，不经上面那条，按需单独截。
+				if (captureSingleTargetDamage)
+				{
+					_harmony.Patch(
+						AccessTools.Method(typeof(CreatureCmd), nameof(CreatureCmd.Damage), [typeof(PlayerChoiceContext), typeof(Creature), typeof(decimal), typeof(ValueProp), typeof(Creature)]),
+						prefix: new HarmonyMethod(typeof(FoolMelodyTestScope), nameof(CaptureSingleDamage)));
+				}
 			}
 			catch
 			{
@@ -188,6 +241,7 @@ internal static partial class Program
 			EnergyGains.Clear();
 			Draws.Clear();
 			StretchApplications.Clear();
+			PowerApplications.Clear();
 			BlockGains.Clear();
 			Damages.Clear();
 		}
@@ -206,6 +260,13 @@ internal static partial class Program
 			return false;
 		}
 
+		private static bool CaptureSingleDamage(Creature target, decimal amount, ValueProp props, Creature dealer, ref Task<IEnumerable<DamageResult>> __result)
+		{
+			Damages.Add(([target], amount, props, dealer));
+			__result = Task.FromResult(Enumerable.Empty<DamageResult>());
+			return false;
+		}
+
 		private static bool CaptureEnergy(decimal amount, Player player, ref Task __result)
 		{
 			EnergyGains.Add((player, amount));
@@ -220,8 +281,9 @@ internal static partial class Program
 			return false;
 		}
 
-		private static bool CaptureStretch(PowerModel power, Creature target, decimal amount, Creature? applier, ref Task __result)
+		private static bool CapturePower(PowerModel power, Creature target, decimal amount, Creature? applier, ref Task __result)
 		{
+			PowerApplications.Add((power, target, amount));
 			if (power is StretchPower)
 			{
 				StretchApplications.Add((target, amount, applier));

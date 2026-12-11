@@ -86,7 +86,7 @@ internal static class HextechPlayerContextHelper
 		return player.Character.Id == ModelDb.GetId<Necrobinder>();
 	}
 
-	// 角色类型只在 0.113.0 存在，判断经兼容层；旧变体恒为 false。
+	// 角色类型只在 0.114.0 及以上存在，判断经兼容层；旧变体恒为 false。
 	public static bool IsFoolPlayer(Player player)
 	{
 		return HextechFoolCompat.IsFoolPlayer(player);
