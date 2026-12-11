@@ -371,6 +371,20 @@
       "table": "relics.json",
       "key": "COSPLAY_RUNE.title",
       "reason": "法语通用外来词 COSPLAY，与英文及 zhs/esp/spa/ptb 同形。"
+    },
+    {
+      "pack": "HextechRunes",
+      "language": "ara",
+      "table": "main_menu_ui.json",
+      "key": "HEXTECH_MOD_NAME",
+      "reason": "模组品牌名 ARAM: Mayhem，阿拉伯语保持与创意工坊主标题一致（同 rus、tha、fra）。"
+    },
+    {
+      "pack": "HextechRunes",
+      "language": "ara",
+      "table": "modifiers.json",
+      "key": "HEXTECH_MAYHEM.title",
+      "reason": "模组品牌名 ARAM: Mayhem，阿拉伯语保持与创意工坊主标题一致（同 rus、tha、fra）。"
     }
   ]
 }

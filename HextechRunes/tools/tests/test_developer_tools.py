@@ -31,7 +31,7 @@ class DeveloperToolTests(unittest.TestCase):
             snapshot.write_text(json.dumps({"cards": {}, "powers": {"STRENGTH_POWER": "力量"},
                 "other_official_terms": {}}, ensure_ascii=False))
             text = {"SLAP_RUNE.description": "获得[blue]{Amount}[/blue]点[gold]力量[/gold]。"}
-            for language in ("zhs", "eng", "esp", "spa", "jpn", "kor", "ptb", "rus", "tha", "fra"):
+            for language in ("zhs", "eng", "esp", "spa", "jpn", "kor", "ptb", "rus", "tha", "fra", "ara"):
                 directory = root / "localization" / language
                 directory.mkdir(parents=True)
                 (directory / "relics.json").write_text(json.dumps(text, ensure_ascii=False))

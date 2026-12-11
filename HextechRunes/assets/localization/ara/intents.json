@@ -1,4 +1,8 @@
 {
   "HEXTECH_STRENGTH.label": "+{Amount}",
-  "HEXTECH_STRENGTH.description": "سيكتسب هذا العدو [blue]{Amount}[/blue] [gold]قوة[/gold] بعد حركته."
+  "HEXTECH_STRENGTH.description": "سيكتسب هذا العدو [blue]{Amount}[/blue] [gold]قوة[/gold] بعد حركته.",
+  "HEXTECH_ARTIFACT.label": "+{Amount}",
+  "HEXTECH_ARTIFACT.description": "سيكتسب هذا العدو [blue]{Amount}[/blue] [gold]أثرًا[/gold] بعد حركته.",
+  "HEXTECH_BLOCK.label": "{Amount}",
+  "HEXTECH_BLOCK.description": "سيكتسب هذا العدو [blue]{Amount}[/blue] [gold]درعًا[/gold] بعد حركته."
 }

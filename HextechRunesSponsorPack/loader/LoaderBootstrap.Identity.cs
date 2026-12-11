@@ -23,5 +23,6 @@ public static partial class LoaderBootstrap
 		["rus"] = "ARAM: Mayhem: дополнительное расширение",
 		["tha"] = "ARAM: Mayhem: แพ็กเสริมเพิ่มเติม",
 		["fra"] = "ARAM: Mayhem : Pack d'extension",
+		["ara"] = "ARAM: Mayhem: حزمة التوسعة الإضافية",
 	};
 }
