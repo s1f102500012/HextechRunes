@@ -40,7 +40,11 @@ public sealed class CompensationRune : HextechRelicBase
 		return Task.CompletedTask;
 	}
 
+#if STS2_115_OR_NEWER
+	public override decimal ModifyHpLostAfterOsty(Creature target, decimal amount, ValueProp props, Creature? dealer, CardModel? cardSource, DamagePreviewTiming timing)
+#else
 	public override decimal ModifyHpLostAfterOsty(Creature target, decimal amount, ValueProp props, Creature? dealer, CardModel? cardSource)
+#endif
 	{
 		_lastQuerySplit = null;
 		if (target != Owner.Creature

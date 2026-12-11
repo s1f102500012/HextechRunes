@@ -33,8 +33,11 @@ public sealed class TerminalIllnessRune : HextechRelicBase
 		return Task.CompletedTask;
 	}
 
+	// 血条上的中毒预测：持有时中毒不降层，每跳都按当前层数算，所以照原版循环（次数、伤害属性、ModifyDamage）整体重算。
+	// 0.115.0 起原版每跳在 ModifyDamage 之后再走一次 DamagePreviewTiming.Poison 的失血试算，这里经兼容层跟着补上；
+	// 只改预测返回值，不碰实际结算。照抄了原版方法体，所以纳入原版拷贝守卫。
 	[HarmonyPatch(typeof(PoisonPower), nameof(PoisonPower.CalculateTotalDamageNextTurn), new Type[0])]
-	[HextechPatch("rune.terminal-illness", "绝症", Rune = typeof(TerminalIllnessRune))]
+	[HextechPatch("rune.terminal-illness", "绝症", Rune = typeof(TerminalIllnessRune), CopiesVanillaLogic = true)]
 	private static class TerminalIllnessPatch
 	{
 		[HarmonyPostfix]
@@ -68,7 +71,12 @@ public sealed class TerminalIllnessRune : HextechRelicBase
 					null,
 					ModifyDamageHookType.All,
 					CardPreviewMode.None);
-				totalDamage += damage;
+				totalDamage += HextechV115ApiCompat.PreviewPoisonTickDamage(
+					combatState.RunState,
+					combatState,
+					__instance.Owner,
+					damage,
+					ValueProp.Unblockable | ValueProp.Unpowered);
 			}
 
 			__result = (int)totalDamage;

@@ -12,6 +12,8 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.Models.Characters;
 using MegaCrit.Sts2.Core.Models.Powers;
+using MegaCrit.Sts2.Core.Random;
+using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace HextechRunes.Tests;
@@ -79,16 +81,10 @@ internal static partial class Program
 		TurnEnd(rune, CombatSide.Player, fool.Creature, teammate.Creature);
 		SequenceEqual(new[] { (fool.Creature, block * 2, ValueProp.Unpowered) }, FoolMelodyTestScope.BlockGains, "one arrow is impaled: two of three count");
 
-#if STS2_114_OR_NEWER
 		// 0.114.0 起原版没有“已销毁”的箭矢状态，改用再扎出一支来减少可用箭矢。
 		combat.Impale(enemy, fool);
 		TurnEnd(rune, CombatSide.Player, fool.Creature);
 		Equal((fool.Creature, block, ValueProp.Unpowered), FoolMelodyTestScope.BlockGains[^1], "two arrows are impaled: one of three counts");
-#else
-		fool.PlayerCombatState!.Arrows.First(static slot => slot.IsAvailable).Status = ArrowStatus.Destroyed;
-		TurnEnd(rune, CombatSide.Player, fool.Creature);
-		Equal((fool.Creature, block, ValueProp.Unpowered), FoolMelodyTestScope.BlockGains[^1], "a destroyed arrow does not count");
-#endif
 
 		TurnEnd(rune, CombatSide.Enemy);
 		TurnEnd(rune, CombatSide.Player, teammate.Creature);
@@ -237,18 +233,35 @@ internal static partial class Program
 	}
 
 	/// <summary>
-	/// 升级：暴力和弦：同一判定下啾、叽各补一次暴力和弦（对此刻可被攻击的敌人造成能力层数的无力伤害，来源是持有者）；
-	/// 哇由原版自己结算不重复；没有暴力和弦能力时什么都不做。
+	/// 升级：暴力和弦：同一判定下啾、叽各补一次暴力和弦（能力层数的无力伤害，来源是持有者）；哇由原版自己结算不重复；没有暴力和弦能力时什么都不做。
+	/// 目标照本版本原版：0.114.0 打此刻可被攻击的所有敌人；0.115.0 用 RunState.Rng.CombatTargets 从中随机挑一个，每次结算各抽一次，
+	/// 没有可攻击的敌人就不打、也不推进随机流（与原版 Rng.NextItem 空列表直接返回一致）。
 	/// </summary>
 	[HextechTest]
 	private static void FoolViolentChordUpgradeTriggersOnEveryNewMelody()
 	{
-		using FoolMelodyTestScope scope = new();
+		using FoolMelodyTestScope scope = new(captureSingleTargetDamage: true);
 		using IDisposable models = InjectMissingModels(typeof(ViolentChordPower));
 		(CombatState combat, Player fool, Player teammate) = CreateFoolMelodyCombatFixture();
+		Creature[] enemies = [AddFoolMelodyTestEnemy(combat), AddFoolMelodyTestEnemy(combat)];
 		ViolentChordUpgradeRune rune = AttachFoolTestRune<ViolentChordUpgradeRune>(fool);
 		Expect(rune.GrantsCardOnPickup, "adds a Violent Chord on pickup");
 		void Play(CardModel card) => rune.AfterCardPlayed(null!, RecordFoolTestCardPlay(combat, card)).GetAwaiter().GetResult();
+#if STS2_115_OR_NEWER
+		// 与夹具同种子的独立随机流：模组每抽一次，这里跟着抽一次，目标应一致。
+		Rng expectedTargets = new RunRngSet("FOOL-MELODY").CombatTargets;
+		void ExpectVersionTargets(int index, string message)
+		{
+			Creature[] targets = FoolMelodyTestScope.Damages[index].Targets;
+			Creature? expected = expectedTargets.NextItem(combat.HittableEnemies);
+			Expect(targets.Length == 1 && targets[0] == expected, $"{message}: one target drawn from the shared CombatTargets stream");
+		}
+#else
+		void ExpectVersionTargets(int index, string message)
+		{
+			Expect(FoolMelodyTestScope.Damages[index].Targets.SequenceEqual(enemies), $"{message}: every hittable enemy");
+		}
+#endif
 
 		Play(CreateFoolTestCard<ChoChorus>(fool));
 		Equal(0, FoolMelodyTestScope.Damages.Count, "without the Violent Chord power nothing happens");
@@ -260,15 +273,35 @@ internal static partial class Program
 		Equal(1, FoolMelodyTestScope.Damages.Count, "the first Ki of the turn triggers Violent Chord");
 		(Creature[] _, decimal amount, ValueProp props, Creature? dealer) = FoolMelodyTestScope.Damages[0];
 		Expect(amount == 9m && props == ValueProp.Unpowered && dealer == fool.Creature, "power amount, unpowered, dealt by the holder");
+		ExpectVersionTargets(0, "first Ki");
 		Play(CreateFoolTestCard<ChoChorus>(fool));
 		Equal(1, FoolMelodyTestScope.Damages.Count, "Cho was already played this turn before the power existed");
 
 		AdvanceFoolTestRound(combat, fool, teammate);
 		Play(CreateFoolTestCard<WahChoKi>(fool));
 		Equal(3, FoolMelodyTestScope.Damages.Count, "next turn: Wah Cho Ki brings Cho and Ki, two extra triggers");
+		ExpectVersionTargets(1, "Cho of Wah Cho Ki");
+		ExpectVersionTargets(2, "Ki of Wah Cho Ki");
 		Play(CreateFoolTestCard<ChoChorus>(fool));
 		Play(CreateFoolTestCard<KiVerse>(teammate));
 		Equal(3, FoolMelodyTestScope.Damages.Count, "repeat melodies and a teammate's card do not trigger");
+
+#if STS2_115_OR_NEWER
+		// 没有可攻击的敌人：不打，也不抽随机数；之后有敌人时接着用同一条随机流。
+		AdvanceFoolTestRound(combat, fool, teammate);
+		foreach (Creature enemy in enemies)
+		{
+			AccessTools.Field(typeof(Creature), "_currentHp").SetValue(enemy, 0);
+		}
+
+		Play(CreateFoolTestCard<KiVerse>(fool));
+		Equal(3, FoolMelodyTestScope.Damages.Count, "no hittable enemy: no damage");
+		AccessTools.Field(typeof(Creature), "_currentHp").SetValue(enemies[1], 50);
+		Play(CreateFoolTestCard<ChoChorus>(fool));
+		Equal(4, FoolMelodyTestScope.Damages.Count, "a hittable enemy again: Cho triggers");
+		ExpectVersionTargets(3, "after the empty draw");
+		Expect(FoolMelodyTestScope.Damages[3].Targets[0] == enemies[1], "the only hittable enemy is hit");
+#endif
 	}
 
 	/// <summary>
@@ -313,6 +346,52 @@ internal static partial class Program
 		withOpening.AfterPlayerTurnStart(null!, opener).GetAwaiter().GetResult();
 		Equal(stretch * 3, Gains()[^1], "Opening Note owns all three melodies at the first turn start");
 	}
+
+#if STS2_115_OR_NEWER
+	/// <summary>
+	/// 弦歌不辍按音节检测新出现（0.115.0 失去全部旋律）：失去后再获得算新获得、再给拉伸（用户裁决，跟随原版“失去后再打出算第一次”）；
+	/// 仍持有的音节再打不给；开嗓回合开始时给三份，稳定节奏失去后再打出旋律牌照给。
+	/// </summary>
+	[HextechTest]
+	private static void FoolUnbrokenSongRegainedMelodiesCountAgainAfterLosingAll()
+	{
+		using FoolMelodyTestScope scope = new();
+		(CombatState combat, Player fool, Player _) = CreateFoolMelodyCombatFixture();
+		UnbrokenSongRune rune = AttachFoolTestRune<UnbrokenSongRune>(fool);
+		decimal stretch = rune.DynamicVars["StretchPower"].BaseValue;
+		decimal[] Gains() => FoolMelodyTestScope.StretchApplications.Select(static entry => entry.Amount).ToArray();
+		void Play(CombatState state, UnbrokenSongRune holder, CardModel card) => holder.AfterCardPlayed(null!, RecordFoolTestCardPlay(state, card)).GetAwaiter().GetResult();
+		void PlaySteadyCadence(CombatState state, Player player, UnbrokenSongRune holder)
+		{
+			CardPlay play = RecordFoolTestCardPlay(state, CreateFoolTestCard<SteadyCadence>(player));
+			MelodyCmd.LoseAll(player);
+			holder.AfterCardPlayed(null!, play).GetAwaiter().GetResult();
+		}
+
+		rune.AfterPlayerTurnStart(null!, fool).GetAwaiter().GetResult();
+		Play(combat, rune, CreateFoolTestCard<WahTouch>(fool));
+		Play(combat, rune, CreateFoolTestCard<ChoChorus>(fool));
+		SequenceEqual(new[] { stretch, stretch }, Gains(), "first Wah and first Cho");
+		PlaySteadyCadence(combat, fool, rune);
+		Equal(2, Gains().Length, "losing melodies gives nothing");
+		Play(combat, rune, CreateFoolTestCard<WahChoKi>(fool));
+		SequenceEqual(new[] { stretch, stretch, stretch * 3 }, Gains(), "after losing all, Wah and Cho are gained again and Ki is new: three at once");
+		Play(combat, rune, CreateFoolTestCard<WahTouch>(fool));
+		Equal(3, Gains().Length, "a melody still held is not gained again");
+
+		(CombatState openerCombat, Player opener, Player _) = CreateFoolMelodyCombatFixture();
+		AttachFoolTestRune<OpeningNoteRune>(opener);
+		UnbrokenSongRune withOpening = AttachFoolTestRune<UnbrokenSongRune>(opener);
+		withOpening.AfterPlayerTurnStart(null!, opener).GetAwaiter().GetResult();
+		Equal(stretch * 3, Gains()[^1], "Opening Note owns all three melodies at the first turn start");
+		Play(openerCombat, withOpening, CreateFoolTestCard<KiVerse>(opener));
+		Equal(4, Gains().Length, "Ki is still held from Opening Note");
+		PlaySteadyCadence(openerCombat, opener, withOpening);
+		Play(openerCombat, withOpening, CreateFoolTestCard<KiVerse>(opener));
+		Equal(stretch, Gains()[^1], "after Steady Cadence, playing Ki gains it again");
+		Equal(5, Gains().Length, "exactly one more");
+	}
+#endif
 
 	/// <summary>悲喜交加：持有者生成悲伤时，喜悦经原版生成命令加入手牌（手牌已满时原版改放弃牌堆），生成者是持有者。</summary>
 	[HextechTest]

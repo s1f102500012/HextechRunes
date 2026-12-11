@@ -11,22 +11,23 @@
   -->
 
   <!--
-    发布目标为 0.111.0 / 0.113.0 / 0.114.0 三个变体（0.110.0 已于 0.9.8 退役,0.107.1 已于 0.10.3 退役）。
+    发布目标为 0.111.0 / 0.114.0 / 0.115.0 三个变体（0.110.0 已于 0.9.8 退役,0.107.1 已于 0.10.3 退役,0.113.0 于适配 0.115.0 时退役）。
     STS2_1xx_OR_NEWER 表示"该版本引入的 API 在本目标可用";0.111.0 以前引入的 API 各目标都有,不再设符号。
+    0.113.0 虽已退役,它引入的 API 仍用 STS2_113_OR_NEWER 标记(0.114.0 / 0.115.0 都定义)。
   -->
-  <PropertyGroup Condition="'$(HextechUsesVariantTargets)' == 'true' and '$(HextechVariantTarget)' == '0.113.0'">
-    <DefineConstants>$(DefineConstants);STS2_113_OR_NEWER</DefineConstants>
-  </PropertyGroup>
-
   <PropertyGroup Condition="'$(HextechUsesVariantTargets)' == 'true' and '$(HextechVariantTarget)' == '0.114.0'">
     <DefineConstants>$(DefineConstants);STS2_113_OR_NEWER;STS2_114_OR_NEWER</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(HextechUsesVariantTargets)' == 'true' and '$(HextechVariantTarget)' == '0.115.0'">
+    <DefineConstants>$(DefineConstants);STS2_113_OR_NEWER;STS2_114_OR_NEWER;STS2_115_OR_NEWER</DefineConstants>
   </PropertyGroup>
 
   <!-- 未知目标不能静默落进 #else(最新 API)分支编译。 -->
   <Target Name="HextechValidateTarget"
           BeforeTargets="CoreCompile"
-          Condition="'$(HextechUsesVariantTargets)' == 'true' and '$(HextechVariantTarget)' != '0.111.0' and '$(HextechVariantTarget)' != '0.113.0' and '$(HextechVariantTarget)' != '0.114.0'">
-    <Error Text="$(MSBuildProjectName): target '$(HextechVariantTarget)' is not a shipped variant (0.111.0 / 0.113.0 / 0.114.0)." />
+          Condition="'$(HextechUsesVariantTargets)' == 'true' and '$(HextechVariantTarget)' != '0.111.0' and '$(HextechVariantTarget)' != '0.114.0' and '$(HextechVariantTarget)' != '0.115.0'">
+    <Error Text="$(MSBuildProjectName): target '$(HextechVariantTarget)' is not a shipped variant (0.111.0 / 0.114.0 / 0.115.0)." />
   </Target>
 
   <!--

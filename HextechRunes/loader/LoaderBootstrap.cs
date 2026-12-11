@@ -542,7 +542,7 @@ public static partial class LoaderBootstrap
 	private static HostVersionSnapshot ResolveHostVersion()
 	{
 		// 原版懒单例:构造时按可执行文件目录查找 release_info.json(macOS 先找 ../Resources),
-		// 读不到或解析失败都在内部记日志并返回 null,不抛异常。0.111.0–0.113.0 的查找路径一致。
+		// 读不到或解析失败都在内部记日志并返回 null,不抛异常。0.111.0–0.115.0 的查找路径一致。
 		string? label = ReleaseInfoManager.Instance.ReleaseInfo?.Version;
 		if (string.IsNullOrWhiteSpace(label))
 		{

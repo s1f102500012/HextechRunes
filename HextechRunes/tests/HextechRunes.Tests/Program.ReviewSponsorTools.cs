@@ -26,15 +26,16 @@ internal static partial class Program
 
 	// 宿主已知却没有对应变体时必须返回 null(停止加载),不能回退到更新或更旧小版本的变体;宿主未知才用最新变体。
 	// 只有最新变体向后兼容更新的游戏,较旧的变体只服务同一小版本。拓展包加载器以链接方式编译同一份源码,选择规则只在这里测一次。
-	// 发布清单为 0.111.0 / 0.113.0 / 0.114.0:早于最低目标的宿主(0.107、0.110)和没有对应目标的 0.112.x 都判为不支持。
+	// 发布清单为 0.111.0 / 0.114.0 / 0.115.0:早于最低目标的宿主(0.107、0.110)、没有对应目标的 0.112.x
+	// 和已退役的 0.113.x 都判为不支持(提示更新游戏),0.111.0 变体不能去服务 0.113.x。
 	[HextechTest]
 	private static void LoaderSelectVariantNeverFallsBackToNewerVariant()
 	{
 		MainLoader.VariantCandidate[] main =
 		[
 			new("0.111.0", new Version(0, 111, 0), "b"),
-			new("0.113.0", new Version(0, 113, 0), "c"),
-			new("0.114.0", new Version(0, 114, 0), "d")
+			new("0.114.0", new Version(0, 114, 0), "c"),
+			new("0.115.0", new Version(0, 115, 0), "d")
 		];
 		Expect(MainLoader.SelectVariant(main, new Version(0, 107, 1)) == null, "retired 0.107.1 host refuses instead of loading the 0.111.0 variant");
 		Expect(MainLoader.SelectVariant(main, new Version(0, 110, 0)) == null, "retired 0.110 host refuses");
@@ -42,36 +43,91 @@ internal static partial class Program
 		Equal("0.111.0", MainLoader.SelectVariant(main, new Version(0, 111, 2))?.CompatTarget, "0.111.x patch host stays on 0.111.0");
 		Expect(MainLoader.SelectVariant(main, new Version(0, 112, 0)) == null, "0.112.0 has no target and refuses");
 		Expect(MainLoader.SelectVariant(main, new Version(0, 112, 5)) == null, "0.112.x patch has no target and refuses");
-		Equal("0.113.0", MainLoader.SelectVariant(main, new Version(0, 113, 0))?.CompatTarget, "exact 0.113.0 host");
-		Equal("0.113.0", MainLoader.SelectVariant(main, new Version(0, 113, 1))?.CompatTarget, "0.113.x patch host stays on 0.113.0");
-		Equal("0.114.0", MainLoader.SelectVariant(main, new Version(0, 114, 0))?.CompatTarget, "exact newest 0.114.0 host");
-		Equal("0.114.0", MainLoader.SelectVariant(main, new Version(0, 114, 1))?.CompatTarget, "0.114.x patch host");
-		Equal("0.114.0", MainLoader.SelectVariant(main, new Version(0, 115, 0))?.CompatTarget, "newer host picks 0.114.0");
-		Equal("0.114.0", MainLoader.SelectVariant(main, null)?.CompatTarget, "unknown host picks 0.114.0");
+		Expect(MainLoader.SelectVariant(main, new Version(0, 113, 0)) == null, "retired 0.113.0 host refuses instead of loading the 0.111.0 variant");
+		Expect(MainLoader.SelectVariant(main, new Version(0, 113, 1)) == null, "retired 0.113.x patch host refuses");
+		Equal("0.114.0", MainLoader.SelectVariant(main, new Version(0, 114, 0))?.CompatTarget, "exact 0.114.0 host");
+		Equal("0.114.0", MainLoader.SelectVariant(main, new Version(0, 114, 1))?.CompatTarget, "0.114.x patch host stays on 0.114.0");
+		Equal("0.115.0", MainLoader.SelectVariant(main, new Version(0, 115, 0))?.CompatTarget, "exact newest 0.115.0 host");
+		Equal("0.115.0", MainLoader.SelectVariant(main, new Version(0, 115, 2))?.CompatTarget, "0.115.x patch host");
+		Equal("0.115.0", MainLoader.SelectVariant(main, new Version(0, 116, 0))?.CompatTarget, "newer host picks 0.115.0");
+		Equal("0.115.0", MainLoader.SelectVariant(main, null)?.CompatTarget, "unknown host picks 0.115.0");
 		Expect(MainLoader.SelectVariant([], null) == null, "no variants");
 
-		// 早于最低目标单独报出(日志写明最低支持版本);0.112 这类中间版本不算“过旧”。
+		// 早于最低目标单独报出(日志写明最低支持版本);0.112、0.113 这类没有变体的中间版本不算“过旧”。
 		Version minimum = new(0, 111, 0);
 		Expect(MainLoader.IsOlderThanMinimumTarget(new Version(0, 107, 1), minimum), "0.107.1 is older than the minimum target");
 		Expect(MainLoader.IsOlderThanMinimumTarget(new Version(0, 110, 1), minimum), "0.110.1 is older than the minimum target");
 		Expect(!MainLoader.IsOlderThanMinimumTarget(new Version(0, 111, 0), minimum), "the minimum target itself is supported");
 		Expect(!MainLoader.IsOlderThanMinimumTarget(new Version(0, 112, 0), minimum), "a gap version is not older than the minimum");
+		Expect(!MainLoader.IsOlderThanMinimumTarget(new Version(0, 113, 1), minimum), "a retired middle version is not older than the minimum");
 		Expect(!MainLoader.IsOlderThanMinimumTarget(null, minimum), "unknown host is not reported as too old");
 		Expect(!MainLoader.IsOlderThanMinimumTarget(new Version(0, 107, 1), null), "no manifest means no minimum");
 
 		// 最新目标的 DLL 缺失或哈希不符被剔除后，兼容范围仍按清单声明的最新目标算，旧变体不能顶上，但仍服务自己的小版本。
 		MainLoader.VariantCandidate[] withoutNewest = [main[0], main[1]];
-		Version declaredNewest = new(0, 114, 0);
-		Expect(MainLoader.SelectVariant(withoutNewest, new Version(0, 114, 0), declaredNewest) == null, "missing 0.114.0: 0.114 host does not fall back to 0.113.0");
-		Expect(MainLoader.SelectVariant(withoutNewest, new Version(0, 115, 0), declaredNewest) == null, "missing 0.114.0: newer host does not fall back");
-		Expect(MainLoader.SelectVariant(withoutNewest, null, declaredNewest) == null, "missing 0.114.0: unknown host does not fall back");
-		Expect(MainLoader.SelectVariant(withoutNewest, new Version(0, 112, 0), declaredNewest) == null, "missing 0.114.0: 0.112 host still refuses");
-		Expect(MainLoader.SelectVariant(withoutNewest, new Version(0, 110, 0), declaredNewest) == null, "missing 0.114.0: 0.110 host still refuses");
-		Equal("0.111.0", MainLoader.SelectVariant(withoutNewest, new Version(0, 111, 0), declaredNewest)?.CompatTarget, "missing 0.114.0: 0.111 host still loads its own variant");
-		Equal("0.113.0", MainLoader.SelectVariant(withoutNewest, new Version(0, 113, 1), declaredNewest)?.CompatTarget, "missing 0.114.0: 0.113 host still loads its own variant");
+		Version declaredNewest = new(0, 115, 0);
+		Expect(MainLoader.SelectVariant(withoutNewest, new Version(0, 115, 0), declaredNewest) == null, "missing 0.115.0: 0.115 host does not fall back to 0.114.0");
+		Expect(MainLoader.SelectVariant(withoutNewest, new Version(0, 116, 0), declaredNewest) == null, "missing 0.115.0: newer host does not fall back");
+		Expect(MainLoader.SelectVariant(withoutNewest, null, declaredNewest) == null, "missing 0.115.0: unknown host does not fall back");
+		Expect(MainLoader.SelectVariant(withoutNewest, new Version(0, 113, 1), declaredNewest) == null, "missing 0.115.0: 0.113 host still refuses");
+		Expect(MainLoader.SelectVariant(withoutNewest, new Version(0, 112, 0), declaredNewest) == null, "missing 0.115.0: 0.112 host still refuses");
+		Expect(MainLoader.SelectVariant(withoutNewest, new Version(0, 110, 0), declaredNewest) == null, "missing 0.115.0: 0.110 host still refuses");
+		Equal("0.111.0", MainLoader.SelectVariant(withoutNewest, new Version(0, 111, 0), declaredNewest)?.CompatTarget, "missing 0.115.0: 0.111 host still loads its own variant");
+		Equal("0.114.0", MainLoader.SelectVariant(withoutNewest, new Version(0, 114, 1), declaredNewest)?.CompatTarget, "missing 0.115.0: 0.114 host still loads its own variant");
 		Expect(!MainLoader.IsCompatibleTarget(new Version(0, 111, 0), new Version(0, 112, 0), declaredNewest), "0.111.0 never serves a 0.112 host");
-		Expect(!MainLoader.IsCompatibleTarget(new Version(0, 113, 0), new Version(0, 114, 0), declaredNewest), "0.113.0 never serves a 0.114 host once 0.114.0 is declared");
-		Expect(MainLoader.IsCompatibleTarget(new Version(0, 114, 0), new Version(0, 114, 0), declaredNewest), "a declared 0.114 target serves 0.114 even when its file is unusable, so the failure is not reported as an unsupported game");
+		Expect(!MainLoader.IsCompatibleTarget(new Version(0, 111, 0), new Version(0, 113, 0), declaredNewest), "0.111.0 never serves a retired 0.113 host");
+		Expect(!MainLoader.IsCompatibleTarget(new Version(0, 114, 0), new Version(0, 115, 0), declaredNewest), "0.114.0 never serves a 0.115 host once 0.115.0 is declared");
+		Expect(MainLoader.IsCompatibleTarget(new Version(0, 115, 0), new Version(0, 115, 0), declaredNewest), "a declared 0.115 target serves 0.115 even when its file is unusable, so the failure is not reported as an unsupported game");
+	}
+
+	// PickVariant 的 hostUnsupported 决定加载失败时提示“更新游戏”还是普通失败:
+	// 已退役的 0.113.x 和没有变体的 0.112.x 是“不支持的游戏版本”,有变体的宿主不是。
+	// 只走不写日志的路径(清单与文件都齐全、哈希相符,或宿主没有兼容目标)。
+	[HextechTest]
+	private static void LoaderPickVariantReportsRetiredHostAsUnsupported()
+	{
+		string root = Path.Combine(Path.GetTempPath(), "hextech-loader-pick-test-" + Guid.NewGuid().ToString("N"));
+		try
+		{
+			string libRoot = Path.Combine(root, "lib");
+			List<object> variants = [];
+			foreach (string target in new[] { "0.111.0", "0.114.0", "0.115.0" })
+			{
+				string variantDirectory = Path.Combine(libRoot, target);
+				Directory.CreateDirectory(variantDirectory);
+				File.WriteAllText(Path.Combine(variantDirectory, "compat-target.txt"), target);
+				byte[] dll = System.Text.Encoding.UTF8.GetBytes("not a real assembly " + target);
+				File.WriteAllBytes(Path.Combine(variantDirectory, "HextechRunes.dll"), dll);
+				variants.Add(new { compatTarget = target, directory = "lib/" + target, assembly = "HextechRunes.dll", sha256 = Convert.ToHexString(SHA256.HashData(dll)) });
+			}
+
+			File.WriteAllText(Path.Combine(root, "hextech-runes-variants.manifest"), JsonSerializer.Serialize(new { variants }));
+
+			void Check(Version? host, string? expected, bool expectedUnsupported, string label)
+			{
+				MainLoader.VariantCandidate? picked = MainLoader.PickVariant(root, libRoot, host, out bool unsupported, out Version? minimum);
+				Equal(expected, picked?.CompatTarget, label);
+				Equal(expectedUnsupported, unsupported, label + " (unsupported flag)");
+				Equal(new Version(0, 111, 0), minimum, label + " (minimum target)");
+			}
+
+			Check(new Version(0, 113, 0), null, true, "0.113.0 host gets the update-game notice");
+			Check(new Version(0, 113, 1), null, true, "0.113.1 host gets the update-game notice");
+			Check(new Version(0, 112, 0), null, true, "0.112.0 host gets the update-game notice");
+			Check(new Version(0, 111, 1), "0.111.0", false, "0.111.x host loads 0.111.0");
+			Check(new Version(0, 114, 0), "0.114.0", false, "0.114.0 host loads 0.114.0");
+			Check(new Version(0, 114, 2), "0.114.0", false, "0.114.x host loads 0.114.0");
+			Check(new Version(0, 115, 0), "0.115.0", false, "0.115.0 host loads 0.115.0");
+			Check(new Version(0, 116, 1), "0.115.0", false, "newer host loads 0.115.0");
+			Check(null, "0.115.0", false, "unknown host loads 0.115.0");
+		}
+		finally
+		{
+			if (Directory.Exists(root))
+			{
+				Directory.Delete(root, recursive: true);
+			}
+		}
 	}
 
 	// 智能应用控制拦截时 LoadFromAssemblyPath 抛带 0x800711C7 的 FileLoadException;

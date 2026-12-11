@@ -23,7 +23,11 @@ internal static partial class HextechCombatHooks
 		typeof(ValueProp),
 		typeof(Creature),
 		typeof(CardModel),
+#if STS2_115_OR_NEWER
+		typeof(DamagePreviewTiming))]
+#else
 		typeof(CardPlay))]
+#endif
 	[HextechPatch("combat.compensation.capture-split", "代偿 / 敌方海克斯:代偿", Rune = typeof(CompensationRune), MonsterHexes = [MonsterHexKind.Compensation])]
 	private static class CompensationCaptureSplitPatch
 	{

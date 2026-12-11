@@ -104,8 +104,9 @@ internal static partial class Program
 	{
 		Player owner = CreateOrdinalTestPlayer(1);
 		AccessTools.Field(typeof(Player), "_relics").SetValue(owner, new List<RelicModel> { CreateMutableTestModel<StrikeUpgradeRune>() });
-		// 卡牌不在任何牌堆里：原版 CardCmd.Downgrade 查 Pile 时遍历持有者的牌堆。
+		// 卡牌不在任何牌堆里：原版 CardCmd.Downgrade 查 Pile 时遍历持有者的牌堆（0.115.0 起还直接查 Deck，空牌组也要有）。
 		AccessTools.Field(typeof(Player), "_runPiles").SetValue(owner, Array.Empty<CardPile>());
+		SetAutoProperty(owner, nameof(Player.Deck), new CardPile(PileType.Deck));
 		CardModel strike = ModelDb.GetById<CardModel>(ModelDb.GetId<StrikeIronclad>()).ToMutable();
 		CardModel defend = ModelDb.GetById<CardModel>(ModelDb.GetId<DefendIronclad>()).ToMutable();
 		strike.Owner = defend.Owner = owner;

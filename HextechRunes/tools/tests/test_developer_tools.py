@@ -197,7 +197,7 @@ class SecondCard : CardModel
         (dist / "HextechRunes.dll").write_bytes(b"test loader")
         (dist / "HextechRunes.pck").write_bytes(b"test pck")
         variants = []
-        for target in ("0.111.0", "0.113.0"):
+        for target in ("0.111.0", "0.115.0"):
             sub = dist / "lib" / target
             sub.mkdir(parents=True)
             payload = target.encode()
@@ -218,7 +218,7 @@ class SecondCard : CardModel
             packaging.write_package(dist, output)
             with zipfile.ZipFile(output) as archive:
                 self.assertEqual(len(archive.namelist()), 8)
-                for target in ("0.111.0", "0.113.0"):
+                for target in ("0.111.0", "0.115.0"):
                     self.assertEqual(archive.read(f"HextechRunes/lib/{target}/HextechRunes.dll"), target.encode())
                 self.assertFalse(any("更新日志" in name or ".DS_Store" in name for name in archive.namelist()))
 
