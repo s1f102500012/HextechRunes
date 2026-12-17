@@ -334,4 +334,39 @@ internal static class HextechUiSafetyHooks
 			return false;
 		}
 	}
+
+	/// <summary>多次打出之间的过渡动画：卡牌节点在等待途中离开场景树时吞掉由此产生的取消，让剩下的结算照常进行。</summary>
+	/// <remarks>
+	/// 原版 <c>NCard.AnimMultiCardPlay</c> 用卡牌节点自己的 <c>_cts</c> 等待，节点 <c>_ExitTree</c> 时取消；取消异常经
+	/// <c>CardModel.OnPlayWrapper</c> 冒到出牌动作，这次出牌静默中断（牌留在出牌堆、不消耗），动作却照常完成并发校验和，
+	/// 联机只有一端中断就分歧（issue #75，八分门重放 + 腐化）。这段等待只影响画面，跳过它不改变结算，
+	/// 所以对所有多次打出生效，不限海克斯来源（例外理由见 docs/design-decisions.md）。只吞取消，其他异常原样抛出。
+	/// 版本：0.111.0 / 0.114.0 / 0.115.0 原方法相同。
+	/// </remarks>
+	[HarmonyPatch(typeof(NCard), nameof(NCard.AnimMultiCardPlay))]
+	[HextechPatch("ui.safety.multi-card-play-anim", "多次打出动画安全")]
+	private static class MultiCardPlayAnimPatch
+	{
+		[HarmonyPostfix]
+		private static void Postfix(NCard __instance, ref Task __result)
+		{
+			__result = ContinueWhenMultiCardPlayAnimCanceled(__instance, __result);
+		}
+	}
+
+	internal static async Task ContinueWhenMultiCardPlayAnimCanceled(NCard? card, Task task)
+	{
+		try
+		{
+			await task;
+		}
+		catch (OperationCanceledException)
+		{
+			if (HextechRunLogBudget.TryConsume("ui.multi-card-play-anim-canceled", 10))
+			{
+				string cardId = card != null && GodotObject.IsInstanceValid(card) ? card.Model?.Id.Entry ?? "null" : "freed";
+				HextechLog.Warn("UI", $"Multi-play card animation canceled (card node left tree); play continues: card={cardId}");
+			}
+		}
+	}
 }

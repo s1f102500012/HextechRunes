@@ -204,6 +204,7 @@ ui.relic-visibility.inventory-show-immediately | MegaCrit.Sts2.Core.Nodes.Relics
 ui.run-history.relic-categories | MegaCrit.Sts2.Core.Nodes.Screens.RunHistoryScreen.NRelicHistory.LoadRelics(Player,IEnumerable`1) | postfix(400) prefix(400)
 ui.rune-config-menu | MegaCrit.Sts2.Core.Nodes.Screens.MainMenu.NMainMenu._Ready() | prefix(400)
 ui.safety.card-play-queue | MegaCrit.Sts2.Core.Nodes.Combat.NCardPlayQueue.BeforeRemoteCardPlayResumedAfterPlayerChoice(*) | prefix?(200)
+ui.safety.multi-card-play-anim | MegaCrit.Sts2.Core.Nodes.Cards.NCard.AnimMultiCardPlay(*) | postfix(400)
 ui.safety.multiplayer-intent | MegaCrit.Sts2.Core.Nodes.Multiplayer.NMultiplayerPlayerIntentHandler.BeforeActionReadyToResumeAfterPlayerChoice(*) | prefix?(200)
 ui.safety.newly-acquired-animation | MegaCrit.Sts2.Core.Nodes.Relics.NRelicInventoryHolder.PlayNewlyAcquiredAnimation(Nullable`1,Nullable`1) | postfix(400) prefix?(200)
 ui.selection-capstone-return | MegaCrit.Sts2.Core.Nodes.Rooms.NMapRoom.ReopenMap(*) | prefix?(200)
