@@ -156,6 +156,7 @@
 - **三种飞弹共用骨架 `HextechMissileRig`，抵达时刻不随特效变化。** 出手延迟 = 序号 × 0.055 秒，飞行时长 = 0.28 + 序号 × 0.025 秒；播放函数在抵达时完成为 true，节点取不到时立刻完成为 true，节点随场景销毁时完成为 false。表现层的随机量由飞弹序号和两端坐标散列得出，不用随机数发生器。`HextechCombatVfx.PlayMissile`、`HextechMagicMissileVfx`
 - **自写画布着色器里要取节点着色（Modulate、顶点色）必须在顶点阶段取。** 片元阶段的 `COLOR` 已经乘过按原始坐标采样的主贴图：直接拿它当着色，贴图会被再乘一次（整体偏暗、透明度被平方），滚动贴图与图集选格看起来也像没生效。`HextechVfxLayer.ShaderTemplate`
 - **PCK 按“运行时怎么读”决定每个文件带哪一份，不再源文件与导入产物一律都带。** 特效目录（`images/effects/`）只由模组自己读原始字节解码，不带 `.import` 与导入产物，其中的 PNG 原路径换成有损 WebP（质量 0.85，透明通道无损；运行时按文件头识别编码，源码与资源路径仍写 `.png`），粒子数据 JSON 去掉空白；音效只经 `ResourceLoader` 读取，源 WAV 不进包；遗物、卡牌等图标两份都带，因为原版按导入资源读、模组界面按原始图片读。被着色器当数据读的贴图（溶解图、调色板与颜色查找图）保持原 PNG：有损 WebP 不保留完全透明处的颜色（实测差值可达 255），色度还会降采样；清单在 `tools/pack_mod.gd` 的 `LOSSLESS_FILES`，由测试对照粒子数据与特效骨架核对。小于 8 KB 的图不转（省不了多少，颜色渐变小图反而最容易花）。打包后 `tools/verify_pack.gd` 把 PCK 挂进空工程，对照 assets 逐个文件核对读取方式仍成立。0.10.3 的包 24.8 MB，同样内容加三套重做的特效贴图后 19.5 MB。`tools/pack_mod.gd`、`HextechTextures.DetectRawImageFormat`
+- **多次打出之间的过渡动画被取消时吞掉取消、继续结算，对所有多次打出生效，不限海克斯来源。** 原版 `NCard.AnimMultiCardPlay` 用卡牌节点自己的取消令牌等待，节点离开场景树就取消；取消从 `OnPlayWrapper` 冒到出牌动作，这次出牌停在半路（牌留在出牌堆、不消耗），而原版对取消不记日志、动作照常完成并发校验和，联机只有一端中断就分歧（issue #75：八分门重放 + 腐化，房主端两次各丢一次重放）。这是设计哲学第 2 节“兜底只限本模组能证明是自己造成的路径”的例外：节点为何离树尚未查清，无法证明来源；这段等待只影响画面，跳过它不改变任何结算，且照常打警告日志，不会把问题藏起来。出牌流程另挂只记日志、照常抛出的取消诊断。`HextechUiSafetyHooks.MultiCardPlayAnimPatch`、`HextechCombatHooks.PopActivePlayEnergyValueWhenDone`
 
 ## 生成与权重
 

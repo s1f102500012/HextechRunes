@@ -91,6 +91,16 @@ internal static partial class HextechCombatHooks
 			await task;
 			await EnsureTransformingSkillLeavesPlayPileInMultiplayer(card, choiceContext);
 		}
+		catch (OperationCanceledException ex)
+		{
+			// 原版对取消静默：出牌中断但动作照常完成并发校验和。只记日志、照常抛出，留给联机分歧排查（issue #75）。
+			if (HextechRunLogBudget.TryConsume("combat.card-play-canceled", 10))
+			{
+				HextechLog.Warn("Mayhem", $"Card play canceled mid-resolution: card={card.Id.Entry} playIndex={card.CurrentPlayIndex} owner={card.Owner?.NetId}\n{ex}");
+			}
+
+			throw;
+		}
 		finally
 		{
 			PopActivePlayEnergyValue(card);
