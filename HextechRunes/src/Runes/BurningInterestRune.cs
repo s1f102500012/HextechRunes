@@ -30,6 +30,11 @@ public sealed class BurningInterestRune : HextechRelicBase
 
 	public override async Task AfterDamageGiven(PlayerChoiceContext choiceContext, Creature? dealer, DamageResult result, ValueProp props, Creature target, CardModel? cardSource)
 	{
+		if (HextechBurnPower.IsResolvingDamage)
+		{
+			await GrantBurnInterest(target, result);
+		}
+
 		if (target.Side != CombatSide.Enemy || !IsAttackDamageForRuneEffects(props, cardSource) || !IsDamageFromOwner(dealer, cardSource))
 		{
 			return;
@@ -42,11 +47,11 @@ public sealed class BurningInterestRune : HextechRelicBase
 	// 灼烧按当前生命百分比结算,对这类怪一跳就是千万级伤害,计息会瞬间爆炸,直接排除。
 	private const decimal InfiniteHpThreshold = 10_000_000m;
 
-	public override async Task AfterDamageReceived(PlayerChoiceContext choiceContext, Creature target, DamageResult result, ValueProp props, Creature? dealer, CardModel? cardSource)
+	// 计息挂在"造成伤害后"：原版在目标被这一下打死时跳过"受到伤害后"，但"造成伤害后"照常分发，致死的灼烧也要计息。
+	private async Task GrantBurnInterest(Creature target, DamageResult result)
 	{
 		if (_grantingGold
 			|| target.Side != CombatSide.Enemy
-			|| !HextechBurnPower.IsResolvingDamage
 			|| result.TotalDamage <= 0m
 			|| target.MaxHp >= InfiniteHpThreshold)
 		{
