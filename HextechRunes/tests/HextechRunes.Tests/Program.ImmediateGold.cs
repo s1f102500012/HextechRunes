@@ -100,9 +100,11 @@ internal static partial class Program
 			Equal(before + 5, owner.Gold, "teammate damage grants nothing");
 			goldrend.AfterDamageGiven(null!, owner.Creature, hit, hit.Props, enemy, null).GetAwaiter().GetResult();
 			Equal(before + 15, owner.Gold, "owned damage pays even if blocked");
-			interest.AfterDamageReceived(null!, enemy, hit, hit.Props, null, null).GetAwaiter().GetResult();
+			interest.AfterDamageGiven(null!, null, hit, hit.Props, enemy, null).GetAwaiter().GetResult();
 			Equal(before + 15, owner.Gold, "ordinary damage is not burn income");
 			HextechBurnPower.RunWithDamageResolutionGuard(() => interest.AfterDamageReceived(null!, enemy, hit, hit.Props, null, null)).GetAwaiter().GetResult();
+			Equal(before + 15, owner.Gold, "burn interest does not pay from damage-received, which vanilla skips on a kill");
+			HextechBurnPower.RunWithDamageResolutionGuard(() => interest.AfterDamageGiven(null!, null, hit, hit.Props, enemy, null)).GetAwaiter().GetResult();
 			Equal(before + 21, owner.Gold, "three burn damage pays six immediately");
 			collector.RecordExecution(enemy, false).GetAwaiter().GetResult();
 			Equal(before + 21, owner.Gold, "phase transition is not a credited death");
@@ -139,7 +141,7 @@ internal static partial class Program
 			DamageResult hit = new(enemy, ValueProp.Unpowered) { UnblockedDamage = 3 };
 			Func<Task> hurt = () => piggy.AfterDamageReceived(null!, owner.Creature, wound, wound.Props, null, null);
 			Func<Task> strike = () => goldrend.AfterDamageGiven(null!, owner.Creature, hit, hit.Props, enemy, null);
-			Func<Task> burn = () => HextechBurnPower.RunWithDamageResolutionGuard(() => interest.AfterDamageReceived(null!, enemy, hit, hit.Props, null, null));
+			Func<Task> burn = () => HextechBurnPower.RunWithDamageResolutionGuard(() => interest.AfterDamageGiven(null!, null, hit, hit.Props, enemy, null));
 			listener.OnGold = hurt; // 鲜血神像的金币回调再次造成未格挡伤害。
 			piggy.AfterObtained().GetAwaiter().GetResult();
 			Equal(200, owner.Gold, "pickup feedback must not recursively pay");
