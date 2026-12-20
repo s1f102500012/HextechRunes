@@ -48,7 +48,7 @@ Platform/Hooks/Config/Localization/Telemetry
 
 ## 已裁决保留的补丁
 
-0.115.0 多人每日挑战读档时，`NDailyRunLoadScreen.InitializeDisplay` 按存档词条数填充三个槽位。追加的 `HextechMayhemModifier` 保存本局状态，不能从大厅数据中删除。原版没有显示列表 Hook，后缀执行前就会越界，因此仅在该方法内用 Transpiler 将循环上限取为词条数和实际槽位数的较小值。升级时若无法匹配循环，补丁安装会报告失败。
+0.115.0 多人每日挑战读档时，`NDailyRunLoadScreen.InitializeDisplay` 按存档词条数填充三个槽位。`HextechMayhemModifier` 保存本局状态，必须保留在大厅数据中。原版没有显示列表 Hook，后缀执行前就会越界，因此仅在该方法内用 Transpiler 生成一次显示列表，按模型 ID 排除该状态项，保留其余词条顺序。取元素和计数共用此列表，循环上限仍受实际槽位数限制。升级时若读取次数或循环结构不匹配，补丁安装会报告失败。
 
 以下补丁点在 2026-09 重构中逐条评估过，结论是**保留**，理由已核实，不要再翻案；要改先拿出新的原版证据。
 
