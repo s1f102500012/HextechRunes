@@ -10,6 +10,7 @@ internal static partial class HextechRuneSelectionCoordinator
 {
 	// 单人流程；联机的每幕选择统一走 SelectRuneMultiplayer。
 	private static async Task<RuneSelectionResult> SelectRune(
+		StageSelectionSession session,
 		HextechMayhemModifier modifier,
 		Player player,
 		int actIndex,
@@ -29,6 +30,7 @@ internal static partial class HextechRuneSelectionCoordinator
 			offeredOptionIds: null,
 			CancellationToken.None);
 		RelicModel? selectedRelic = (await screen.RelicsSelected()).FirstOrDefault();
+		session.ThrowIfExpired();
 		if (selectedRelic != null)
 		{
 			// 自选模式的最终候选不经过重随,这里补记;普通三选一的候选已在展示/重随时记过,重复记录无副作用。
@@ -103,6 +105,7 @@ internal static partial class HextechRuneSelectionCoordinator
 	}
 
 	private static async Task<RuneSelectionResult> SelectRuneMultiplayer(
+		StageSelectionSession session,
 		HextechMayhemModifier modifier,
 		PendingRuneSelection selection,
 		PlayerChoiceSynchronizer synchronizer,
@@ -144,7 +147,7 @@ internal static partial class HextechRuneSelectionCoordinator
 			}
 			catch (OperationCanceledException)
 			{
-				if (HextechPlayerContextHelper.IsMultiplayerConnected())
+				if (session.IsCurrent && HextechPlayerContextHelper.IsMultiplayerConnected())
 				{
 					uint canceledChoiceId = SyncLocalHextechChoice(
 						synchronizer,
@@ -158,6 +161,7 @@ internal static partial class HextechRuneSelectionCoordinator
 				throw;
 			}
 
+			session.ThrowIfExpired();
 			uint sentChoiceId = SyncLocalHextechChoice(
 				synchronizer,
 				selection.Player,
@@ -190,7 +194,9 @@ internal static partial class HextechRuneSelectionCoordinator
 			selection.ChoiceId,
 			result => HextechChoiceCodec.TryDecodeRuneSelection(result, actIndex, choiceOrdinal, out decoded),
 			context,
+			shouldRemainActive: () => session.IsCurrent,
 			cancellationToken: cancellationToken);
+		session.ThrowIfExpired();
 		HextechLog.Info("Mayhem", $"RuneChoice remote received: act={actIndex} ordinal={choiceOrdinal} player={selection.Player.NetId} choiceId={receivedChoiceId}");
 		HextechSelectionProgress.MarkCompleted(selection.Player.NetId);
 		return ResolveRemoteRuneChoice(modifier, selection.Player, actIndex, choiceOrdinal, decoded!);

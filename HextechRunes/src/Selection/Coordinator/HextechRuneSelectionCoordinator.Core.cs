@@ -16,63 +16,65 @@ internal static partial class HextechRuneSelectionCoordinator
 	// 等待遮挡界面关闭时,每 120 帧(约 2 秒)记一次日志,避免逐帧刷屏。
 	private const int OverlayWaitLogIntervalFrames = 120;
 
-	// 同一时刻只处理一幕的选择:非空表示正在处理,值是所属的局。换局后残留的标记在下次进入时清掉,
-	// 不能挡住新局的选择;处理结束时只释放属于本局的标记。
-	private static RunState? _actSelectionRun;
-	// 与 _actSelectionRun 同生同灭：处理结束（含中止/异常）时完成，供进房关口等待进行中的选择收尾。
-	private static TaskCompletionSource? _actSelectionCompletion;
+	// 无尽重置可能复用同一个 RunState。每轮选择独占自己的完成信号，迟到的 Dispose 只能释放自己。
+	private static StageSelectionSession? _stageSelection;
+
+	internal sealed class StageSelectionSession(RunState run) : IDisposable
+	{
+		private readonly TaskCompletionSource _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		internal RunState Run { get; } = run;
+		internal Task Completion => _completion.Task;
+		internal bool IsCurrent => ReferenceEquals(Volatile.Read(ref _stageSelection), this);
+
+		internal void ThrowIfExpired()
+		{
+			if (!IsCurrent)
+			{
+				throw new OperationCanceledException("Stage selection has been replaced or reset.");
+			}
+		}
+
+		public void Dispose()
+		{
+			Interlocked.CompareExchange(ref _stageSelection, null, this);
+			_completion.TrySetResult();
+		}
+	}
 
 	public static void ResetActSelectionState()
 	{
-		ReleaseStageSelectionSlot();
+		Interlocked.Exchange(ref _stageSelection, null)?.Dispose();
 		HextechSelectionProgress.Reset([]);
 	}
 
-	private static bool ResetActSelectionIfStale(RunState runState)
+	internal static StageSelectionSession? TryBeginStageSelection(RunState requested, RunState? current)
 	{
-		if (_actSelectionRun == null || ReferenceEquals(_actSelectionRun, runState))
+		// 先确认请求来自当前局。旧局延迟回调不能以「清理过期状态」为由挤掉新局。
+		if (!ReferenceEquals(requested, current))
 		{
-			return false;
+			return null;
 		}
 
-		ReleaseStageSelectionSlot();
-		return true;
-	}
-
-	/// <summary>占用"正在处理一幕选择"的名额；已被占用时返回 false（调用方跳过，不并发开第二个选择）。</summary>
-	internal static bool TryBeginStageSelection(RunState runState)
-	{
-		if (_actSelectionRun != null)
+		StageSelectionSession? previous = Volatile.Read(ref _stageSelection);
+		if (ReferenceEquals(previous?.Run, requested))
 		{
-			return false;
+			return null;
 		}
 
-		_actSelectionRun = runState;
-		_actSelectionCompletion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-		return true;
-	}
-
-	/// <summary>释放本局占用的名额并唤醒等待者；名额已属于别的局（换局后被清掉重占）时不动。</summary>
-	internal static void EndStageSelection(RunState runState)
-	{
-		if (ReferenceEquals(_actSelectionRun, runState))
+		StageSelectionSession session = new(requested);
+		if (!ReferenceEquals(Interlocked.CompareExchange(ref _stageSelection, session, previous), previous))
 		{
-			ReleaseStageSelectionSlot();
+			return null;
 		}
+
+		previous?.Dispose();
+		return session;
 	}
 
-	/// <summary>本局正在进行的选择在结束时完成的任务；没有进行中的选择（或属于别的局）时返回 null。</summary>
 	internal static Task? GetInFlightStageSelection(RunState runState)
 	{
-		return ReferenceEquals(_actSelectionRun, runState) ? _actSelectionCompletion?.Task : null;
-	}
-
-	private static void ReleaseStageSelectionSlot()
-	{
-		TaskCompletionSource? completion = _actSelectionCompletion;
-		_actSelectionRun = null;
-		_actSelectionCompletion = null;
-		completion?.TrySetResult();
+		StageSelectionSession? session = Volatile.Read(ref _stageSelection);
+		return ReferenceEquals(session?.Run, runState) ? session.Completion : null;
 	}
 
 	/// <summary>
@@ -81,7 +83,7 @@ internal static partial class HextechRuneSelectionCoordinator
 	/// </summary>
 	internal static async Task HandleStageSelectionAfterInFlightAsync(RunState runState, HextechMayhemModifier modifier, int actIndex, string caller)
 	{
-		if (GetInFlightStageSelection(runState) is Task inFlight)
+		while (GetInFlightStageSelection(runState) is Task inFlight)
 		{
 			HextechLog.Info("Mayhem", $"{caller}: waiting for in-flight selection to finish before stage={actIndex}");
 			await inFlight;
@@ -110,21 +112,22 @@ internal static partial class HextechRuneSelectionCoordinator
 			return;
 		}
 
+		if (!IsCurrentRunInProgress(runState) || actIndex < 0)
+		{
+			return;
+		}
+
 		if (!modifier.IsStageResolved(actIndex) && modifier.TryRecoverResolvedActsFromPlayerRelics(nameof(HandleStageSelection), actIndex))
 		{
 			HextechEnemyUi.Refresh(modifier);
 		}
 
-		if (ResetActSelectionIfStale(runState))
+		using StageSelectionSession? session = modifier.IsStageResolved(actIndex)
+			? null
+			: TryBeginStageSelection(runState, RunManager.Instance.DebugOnlyGetState());
+		if (session == null)
 		{
-			HextechLog.Warn("Mayhem", $"HandleHextechActSelection: clearing stale handling state for previous run");
-		}
-
-		HextechLog.Info("Mayhem", $"HandleHextechActSelection enter: room={runState.CurrentRoom?.GetType().Name ?? "null"} actIndex={actIndex} resolved={modifier.IsStageResolved(actIndex)} handling={_actSelectionRun != null}");
-		if (_actSelectionRun != null || !IsCurrentRun(runState) || actIndex < 0 || modifier.IsStageResolved(actIndex)
-			|| !TryBeginStageSelection(runState))
-		{
-			HextechLog.Info("Mayhem", $"HandleHextechActSelection skip");
+			HextechLog.Info("Mayhem", $"HandleHextechActSelection skip: actIndex={actIndex}");
 			return;
 		}
 
@@ -133,7 +136,7 @@ internal static partial class HextechRuneSelectionCoordinator
 		bool mapOpenBeforeSelection = NMapScreen.Instance?.IsOpen == true;
 		try
 		{
-			if (!await WaitForSelectionBlockingOverlaysToClear(runState, actIndex, "before-map-close"))
+			if (!await WaitForSelectionBlockingOverlaysToClear(session, actIndex, "before-map-close"))
 			{
 				return;
 			}
@@ -144,12 +147,12 @@ internal static partial class HextechRuneSelectionCoordinator
 				await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
 			}
 
-			if (!IsCurrentRun(runState))
+			if (!session.IsCurrent || !IsCurrentRun(runState))
 			{
 				HextechLog.Info("Mayhem", $"HandleHextechActSelection abort: run is no longer current");
 				return;
 			}
-			if (!await WaitForSelectionBlockingOverlaysToClear(runState, actIndex, "before-selection"))
+			if (!await WaitForSelectionBlockingOverlaysToClear(session, actIndex, "before-selection"))
 			{
 				return;
 			}
@@ -159,7 +162,8 @@ internal static partial class HextechRuneSelectionCoordinator
 				RemoveRunesFromGrabBags(player);
 			}
 
-			(HextechRarityTier rarity, MonsterHexKind? monsterHex, int playerHexCount) = await ResolveActRoll(runState, modifier, actIndex);
+			(HextechRarityTier rarity, MonsterHexKind? monsterHex, int playerHexCount) = await ResolveActRoll(session, modifier, actIndex);
+			session.ThrowIfExpired();
 			// 必须先完成房主配置同步，再决定是否生成内容；禁用分支不能先抽取
 			// 多个敌方海克斯再丢弃，否则仍会推进原版 Niche 随机流。
 			if (modifier.FreezeModActiveForRunAndCheckDisabled())
@@ -176,22 +180,23 @@ internal static partial class HextechRuneSelectionCoordinator
 			HextechLog.Info("Mayhem", $"HandleHextechActSelection monsterHex: act={actIndex} hex={monsterHex}");
 			StageMonsterHexes stageHexes = new(modifier.GetActiveMonsterHexesBeforeAct(actIndex));
 			stageHexes.SetNew(ResolveNewMonsterHexesForAct(modifier, rarity, runState, actIndex, monsterHex));
-			if (!await RunStagePlayerSelectionsAsync(runState, modifier, actIndex, rarity, playerHexCount, stageHexes))
+			if (!await RunStagePlayerSelectionsAsync(session, modifier, actIndex, rarity, playerHexCount, stageHexes))
 			{
 				return;
 			}
 
 			// 弑神试炼局我方没有海克斯：第一幕在敌方海克斯之后补发弑神；中途退出时本幕保持未决，读档后重新走一遍。
+			session.ThrowIfExpired();
 			await HextechGodslayerTrial.GrantForFirstActAsync(runState, modifier, actIndex);
 
 			// 退出清理期间选择界面被原版清掉，任务链会在 State 仍指向本局时续跑到这里；此时不能标记本幕已决。
-			if (!IsCurrentRunInProgress(runState))
+			if (!session.IsCurrent || !IsCurrentRunInProgress(runState))
 			{
 				HextechLog.Info("Mayhem", $"HandleHextechActSelection abort: run changed or is being cleaned up before resolving act");
 				return;
 			}
 
-			await CompleteStageAsync(runState, modifier, actIndex, stageHexes.Final);
+			await CompleteStageAsync(session, modifier, actIndex, stageHexes.Final);
 			HextechLog.Info("Mayhem", $"HandleHextechActSelection resolved: act={actIndex}");
 		}
 		catch (OperationCanceledException)
@@ -210,7 +215,7 @@ internal static partial class HextechRuneSelectionCoordinator
 			// 地图 UI 是表现层,它抛错不能阻断闸门释放;否则本局后续所有进入都会被 IsHandling 挡住。
 			try
 			{
-				if ((reopenMapAfterSelection || (mapOpenBeforeSelection && HextechSelectionPresentation.KeepsMapOpen))
+				if (session.IsCurrent && (reopenMapAfterSelection || (mapOpenBeforeSelection && HextechSelectionPresentation.KeepsMapOpen))
 					&& IsCurrentRunInProgress(runState)
 					&& NMapScreen.Instance != null
 					&& !NMapScreen.Instance.IsOpen)
@@ -222,10 +227,6 @@ internal static partial class HextechRuneSelectionCoordinator
 			catch (Exception ex)
 			{
 				HextechLog.Error("Mayhem", $"HandleHextechActSelection: reopening map failed act={actIndex}: {ex}");
-			}
-			finally
-			{
-				EndStageSelection(runState);
 			}
 
 			HextechLog.Info("Mayhem", $"HandleHextechActSelection exit: act={actIndex}");
@@ -266,13 +267,14 @@ internal static partial class HextechRuneSelectionCoordinator
 	/// 返回 false 表示对局已切换,调用方应直接放弃本幕。
 	/// </summary>
 	private static async Task<bool> RunStagePlayerSelectionsAsync(
-		RunState runState,
+		StageSelectionSession session,
 		HextechMayhemModifier modifier,
 		int actIndex,
 		HextechRarityTier rarity,
 		int playerHexCount,
 		StageMonsterHexes stageHexes)
 	{
+		RunState runState = session.Run;
 		NetGameType gameType = RunManager.Instance.NetService.Type;
 		// 候选池一旦抽空,本幕后续几次选择也必然为空:每名玩家本幕只弹一次"继续"界面。
 		HashSet<ulong> playersNotifiedNoOptions = [];
@@ -283,7 +285,7 @@ internal static partial class HextechRuneSelectionCoordinator
 			{
 				foreach (Player player in runState.Players)
 				{
-					if (!await SelectSinglePlayerRuneAsync(runState, modifier, actIndex, rarity, choiceOrdinal, allowEnemyHexAdjustment, player, stageHexes, playersNotifiedNoOptions))
+					if (!await SelectSinglePlayerRuneAsync(session, modifier, actIndex, rarity, choiceOrdinal, allowEnemyHexAdjustment, player, stageHexes, playersNotifiedNoOptions))
 					{
 						return false;
 					}
@@ -292,7 +294,7 @@ internal static partial class HextechRuneSelectionCoordinator
 			else
 			{
 				IReadOnlyList<MonsterHexKind> finalMonsterHexes = await SelectRunesForAllPlayersMultiplayer(
-					runState,
+					session,
 					modifier,
 					actIndex,
 					rarity,
@@ -302,6 +304,7 @@ internal static partial class HextechRuneSelectionCoordinator
 					choiceOrdinal,
 					allowEnemyHexAdjustment,
 					playersNotifiedNoOptions);
+				session.ThrowIfExpired();
 				stageHexes.SetFinalFromMultiplayer(finalMonsterHexes, allowEnemyHexAdjustment);
 			}
 		}
@@ -311,7 +314,7 @@ internal static partial class HextechRuneSelectionCoordinator
 			// 没有玩家选择时仍要给敌方新增海克斯一个确认/调整界面。
 			if (stageHexes.New.Count > 0)
 			{
-				stageHexes.SetNew(await SelectEnemyHexesOnly(runState, modifier, actIndex, rarity, stageHexes.Previous, stageHexes.New));
+				stageHexes.SetNew(await SelectEnemyHexesOnly(session, modifier, actIndex, rarity, stageHexes.Previous, stageHexes.New));
 			}
 			HextechLog.Info("Mayhem", $"HandleHextechActSelection skipped player choices: act={actIndex} configuredPlayerHexCount={playerHexCount}");
 		}
@@ -321,7 +324,7 @@ internal static partial class HextechRuneSelectionCoordinator
 
 	/// <summary>单机一名玩家的一次符文选择并发放。返回 false 表示对局已切换。</summary>
 	private static async Task<bool> SelectSinglePlayerRuneAsync(
-		RunState runState,
+		StageSelectionSession session,
 		HextechMayhemModifier modifier,
 		int actIndex,
 		HextechRarityTier rarity,
@@ -331,6 +334,7 @@ internal static partial class HextechRuneSelectionCoordinator
 		StageMonsterHexes stageHexes,
 		HashSet<ulong> playersNotifiedNoOptions)
 	{
+		RunState runState = session.Run;
 		// 玩家候选只排除本局已见过的符文;敌方持有的海克斯照样可以出现在玩家候选里。
 		HashSet<ModelId> excludedIds = modifier.GetSeenPlayerRuneIds(player);
 		List<RelicModel> options = BuildSelectableRunesForRarity(
@@ -351,7 +355,7 @@ internal static partial class HextechRuneSelectionCoordinator
 
 			if (allowEnemyHexAdjustment && stageHexes.New.Count > 0)
 			{
-				stageHexes.SetNew(await SelectEnemyHexesOnly(runState, modifier, actIndex, rarity, stageHexes.Previous, stageHexes.New,
+				stageHexes.SetNew(await SelectEnemyHexesOnly(session, modifier, actIndex, rarity, stageHexes.Previous, stageHexes.New,
 					new LocString(HextechRuneLabels.LocTable, "HEXTECH_NO_RUNE_OPTIONS_TITLE").GetRawText()));
 			}
 			else
@@ -359,7 +363,7 @@ internal static partial class HextechRuneSelectionCoordinator
 				await ShowNoRuneOptionsScreenAsync();
 			}
 
-			if (!IsCurrentRunInProgress(runState))
+			if (!session.IsCurrent || !IsCurrentRunInProgress(runState))
 			{
 				HextechLog.Info("Mayhem", $"HandleHextechActSelection abort: no-options screen returned for stale run");
 				return false;
@@ -384,6 +388,7 @@ internal static partial class HextechRuneSelectionCoordinator
 				CancellationToken.None)
 			: null;
 		RuneSelectionResult selection = await SelectRune(
+			session,
 			modifier,
 			player,
 			actIndex,
@@ -391,7 +396,7 @@ internal static partial class HextechRuneSelectionCoordinator
 			options,
 			stageHexes.VisibleRelic,
 			enemyHexOptions);
-		if (!IsCurrentRunInProgress(runState))
+		if (!session.IsCurrent || !IsCurrentRunInProgress(runState))
 		{
 			HextechLog.Info("Mayhem", $"HandleHextechActSelection abort: selection returned for stale run");
 			return false;
@@ -410,7 +415,7 @@ internal static partial class HextechRuneSelectionCoordinator
 		await RelicCmd.Obtain(selected, player);
 		// 拾取效果（如棱彩海克斯的连续锻造三选一）在 Obtain 内等待玩家操作；保存并退出会取消这些界面并让这里续跑。
 		// 单机回滚语义：放弃本幕，不标记已决、不存档；内存里的半途发放随本局一起丢弃，读档回到选择前的存档重选。
-		if (!IsCurrentRunInProgress(runState))
+		if (!session.IsCurrent || !IsCurrentRunInProgress(runState))
 		{
 			HextechLog.Info("Mayhem", $"HandleHextechActSelection abort: run changed or is being cleaned up after obtaining relic={selected.CanonicalId().Entry} player={player.NetId} ordinal={choiceOrdinal}");
 			return false;
@@ -468,8 +473,9 @@ internal static partial class HextechRuneSelectionCoordinator
 	}
 
 	/// <summary>本幕结算完成:写入敌方海克斯、标记已结算、刷新敌方 UI 并作用到当前敌人,最后存档。</summary>
-	private static async Task CompleteStageAsync(RunState runState, HextechMayhemModifier modifier, int actIndex, IReadOnlyList<MonsterHexKind> finalMonsterHexes)
+	private static async Task CompleteStageAsync(StageSelectionSession session, HextechMayhemModifier modifier, int actIndex, IReadOnlyList<MonsterHexKind> finalMonsterHexes)
 	{
+		RunState runState = session.Run;
 		// 敌方质变在本幕海克斯落定时才展开：选择界面里展示和调整的仍是质变本身，与玩家质变"获得时移除自身"一致。
 		// 选择中途的检查点存的是未展开的集合，读档重进本阶段会在这里得到同样的展开结果。
 		finalMonsterHexes = HextechEnemyTransmute.ExpandForRun(runState, modifier, $"act-{actIndex}", finalMonsterHexes);
@@ -477,12 +483,13 @@ internal static partial class HextechRuneSelectionCoordinator
 		modifier.SetStageResolved(actIndex, true);
 		HextechEnemyUi.Refresh(modifier);
 		await modifier.ApplyToCurrentEnemiesIfNeeded();
+		session.ThrowIfExpired();
 		await PersistActSelection(runState, actIndex);
 	}
 
-	private static async Task<bool> WaitForSelectionBlockingOverlaysToClear(RunState runState, int actIndex, string reason)
+	private static async Task<bool> WaitForSelectionBlockingOverlaysToClear(StageSelectionSession session, int actIndex, string reason)
 	{
-		for (int frame = 0; IsCurrentRun(runState); frame++)
+		for (int frame = 0; session.IsCurrent && IsCurrentRun(session.Run); frame++)
 		{
 			object? topOverlay = NOverlayStack.Instance?.Peek();
 			if (!IsSelectionBlockingOverlay(topOverlay, out string overlayName))

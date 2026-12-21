@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Runs;
+using Coordinator = HextechRunes.HextechRuneSelectionCoordinator;
 using Step = HextechRunes.HextechRunLifecycleHooks.PostOpeningEventStep;
 using GateStep = HextechRunes.HextechMayhemModifier.BeforeRoomSelectionStep;
 
@@ -103,26 +104,67 @@ internal static partial class Program
 		RunState run = (RunState)RuntimeHelpers.GetUninitializedObject(typeof(RunState));
 		RunState otherRun = (RunState)RuntimeHelpers.GetUninitializedObject(typeof(RunState));
 		Expect(HextechRuneSelectionCoordinator.GetInFlightStageSelection(run) == null, "no selection is in flight initially");
-		Expect(HextechRuneSelectionCoordinator.TryBeginStageSelection(run), "first trigger takes the selection slot");
-		try
-		{
-			Expect(!HextechRuneSelectionCoordinator.TryBeginStageSelection(run), "a second trigger for the same run does not start a parallel selection");
-			Expect(!HextechRuneSelectionCoordinator.TryBeginStageSelection(otherRun), "another run cannot take the slot while it is held");
-			Task? inFlight = HextechRuneSelectionCoordinator.GetInFlightStageSelection(run);
-			Expect(inFlight is { IsCompleted: false }, "the gate can await the in-flight selection");
-			Expect(HextechRuneSelectionCoordinator.GetInFlightStageSelection(otherRun) == null, "in-flight signal is scoped to its run");
-			HextechRuneSelectionCoordinator.EndStageSelection(otherRun);
-			Expect(!inFlight!.IsCompleted, "ending a different run does not release the slot");
-			HextechRuneSelectionCoordinator.EndStageSelection(run);
-			Expect(inFlight.IsCompleted, "ending the selection wakes waiters");
-			Expect(HextechRuneSelectionCoordinator.GetInFlightStageSelection(run) == null, "slot is free after the selection ends");
-			Expect(HextechRuneSelectionCoordinator.TryBeginStageSelection(otherRun), "slot can be taken again");
-			HextechRuneSelectionCoordinator.EndStageSelection(otherRun);
-		}
-		finally
-		{
-			HextechRuneSelectionCoordinator.EndStageSelection(run);
-			HextechRuneSelectionCoordinator.EndStageSelection(otherRun);
-		}
+		using var first = Coordinator.TryBeginStageSelection(run, run)!;
+		Expect(first != null, "first trigger takes the selection slot");
+		Expect(Coordinator.TryBeginStageSelection(run, run) == null, "same run cannot select twice");
+		Expect(Coordinator.TryBeginStageSelection(otherRun, run) == null, "inactive run cannot start");
+		Task inFlight = Coordinator.GetInFlightStageSelection(run)!;
+		Expect(!inFlight.IsCompleted, "the gate can await the in-flight selection");
+		Expect(Coordinator.GetInFlightStageSelection(otherRun) == null, "signal is scoped to its run");
+		first!.Dispose();
+		Expect(inFlight.IsCompletedSuccessfully, "ending the selection wakes waiters");
+		Expect(Coordinator.GetInFlightStageSelection(run) == null, "slot is free after the selection ends");
+		using var next = Coordinator.TryBeginStageSelection(otherRun, otherRun)!;
+		Expect(next.IsCurrent, "slot can be taken again");
+	}
+
+	[HextechTest]
+	private static void StageSelectionOldFinallyCannotReleaseNewSession()
+	{
+		RunState run = (RunState)RuntimeHelpers.GetUninitializedObject(typeof(RunState));
+		using var first = Coordinator.TryBeginStageSelection(run, run)!;
+		Task original = first.Completion;
+		Coordinator.ResetActSelectionState();
+		Expect(original.IsCompletedSuccessfully && !first.IsCurrent, "reset releases previous gate");
+		using var second = Coordinator.TryBeginStageSelection(run, run)!;
+		Task current = Coordinator.GetInFlightStageSelection(run)!;
+		Expect(!ReferenceEquals(current, original), "same RunState gets a new signal");
+		first.Dispose();
+		first.Dispose();
+		ExpectThrows<OperationCanceledException>(first.ThrowIfExpired, "old continuation cannot commit");
+		second.ThrowIfExpired();
+		Expect(ReferenceEquals(current, Coordinator.GetInFlightStageSelection(run)) && !current.IsCompleted,
+			"late cleanup cannot release the next selection or wake its waiters");
+		Expect(Coordinator.TryBeginStageSelection(run, run) == null, "new session still owns the slot");
+		second.Dispose();
+		Expect(current.IsCompletedSuccessfully, "only the owning session wakes its waiters");
+	}
+
+	[HextechTest]
+	private static void StageSelectionExpiredSessionCannotStartAppliedAck()
+	{
+		RunState run = (RunState)RuntimeHelpers.GetUninitializedObject(typeof(RunState));
+		using var previous = Coordinator.TryBeginStageSelection(run, run)!;
+		Coordinator.ResetActSelectionState();
+		using var current = Coordinator.TryBeginStageSelection(run, run)!;
+		// 旧会话在接触联机同步器或预留 choiceId 之前必须取消。
+		MethodInfo sync = typeof(Coordinator).GetMethod("SynchronizeActSelectionApplied", BindingFlags.NonPublic | BindingFlags.Static)!;
+		Task ack = (Task)sync.Invoke(null, [previous, null, 0, 0, CancellationToken.None])!;
+		ExpectThrows<OperationCanceledException>(() => ack.GetAwaiter().GetResult(), "expired session cannot start an acknowledgement");
+		Expect(current.IsCurrent && !current.Completion.IsCompleted, "stale acknowledgement cannot release the next gate");
+	}
+
+	[HextechTest]
+	private static void StageSelectionRejectsStaleRunBeforeReplacement()
+	{
+		RunState oldRun = (RunState)RuntimeHelpers.GetUninitializedObject(typeof(RunState));
+		RunState newRun = (RunState)RuntimeHelpers.GetUninitializedObject(typeof(RunState));
+		using var previous = Coordinator.TryBeginStageSelection(oldRun, oldRun)!;
+		using var current = Coordinator.TryBeginStageSelection(newRun, newRun)!;
+		Expect(previous.Completion.IsCompletedSuccessfully, "active run replaces the stale session");
+		Expect(Coordinator.TryBeginStageSelection(oldRun, newRun) == null, "late request from old run rejected");
+		Expect(Coordinator.TryBeginStageSelection(oldRun, null) == null, "no current run cannot take the slot");
+		previous.Dispose();
+		Expect(current.IsCurrent && !current.Completion.IsCompleted, "late old-run callbacks cannot touch the active gate");
 	}
 }

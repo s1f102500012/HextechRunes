@@ -57,8 +57,9 @@ internal static partial class HextechRuneSelectionCoordinator
 		HextechRunConfigurationSnapshot RunConfigSnapshot,
 		IReadOnlySet<string> DisabledPlayerRuneIds);
 
-	private static async Task<(HextechRarityTier Rarity, MonsterHexKind? MonsterHex, int PlayerHexCount)> ResolveActRoll(RunState runState, HextechMayhemModifier modifier, int actIndex)
+	private static async Task<(HextechRarityTier Rarity, MonsterHexKind? MonsterHex, int PlayerHexCount)> ResolveActRoll(StageSelectionSession session, HextechMayhemModifier modifier, int actIndex)
 	{
+		RunState runState = session.Run;
 		RunManager runManager = RunManager.Instance;
 		NetGameType gameType = runManager.NetService.Type;
 		LocalActRoll local = RollLocalActRoll(runState, modifier, actIndex, isMultiplayer: !HextechPlayerContextHelper.IsSinglePlayerFlow(gameType));
@@ -89,7 +90,7 @@ internal static partial class HextechRuneSelectionCoordinator
 		uint choiceId = synchronizer.ReserveChoiceId(authorityPlayer);
 		return gameType == NetGameType.Host
 			? SendHostActRoll(modifier, actIndex, local, synchronizer, authorityPlayer, choiceId)
-			: await ReceiveHostActRoll(runState, modifier, actIndex, local, synchronizer, authorityPlayer, choiceId);
+			: await ReceiveHostActRoll(session, modifier, actIndex, local, synchronizer, authorityPlayer, choiceId);
 	}
 
 	/// <summary>
@@ -209,7 +210,7 @@ internal static partial class HextechRuneSelectionCoordinator
 	}
 
 	private static async Task<(HextechRarityTier Rarity, MonsterHexKind? MonsterHex, int PlayerHexCount)> ReceiveHostActRoll(
-		RunState runState,
+		StageSelectionSession session,
 		HextechMayhemModifier modifier,
 		int actIndex,
 		LocalActRoll local,
@@ -217,6 +218,7 @@ internal static partial class HextechRuneSelectionCoordinator
 		Player authorityPlayer,
 		uint choiceId)
 	{
+		RunState runState = session.Run;
 		// 解码结果在 isExpected 回调里捕获:等待只会在它返回 true 时结束,之后不再二次解码。
 		HextechRarityTier syncedRarity = default;
 		MonsterHexKind? syncedMonsterHex = null;
@@ -238,7 +240,9 @@ internal static partial class HextechRuneSelectionCoordinator
 				out syncedEnemyHexCountsByAct,
 				out syncedDisabledPlayerRuneIds,
 				out syncedRunConfigSnapshot),
-			$"act-roll act={actIndex}");
+			$"act-roll act={actIndex}",
+			shouldRemainActive: () => session.IsCurrent);
+		session.ThrowIfExpired();
 		modifier.SetRarityForAct(actIndex, syncedRarity);
 		modifier.SetEnemyHexCountsByActSnapshot(syncedEnemyHexCountsByAct, $"host act-roll act={actIndex}");
 		modifier.SetPlayerRuneConfigDisabledIdsSnapshot(syncedDisabledPlayerRuneIds, $"host act-roll act={actIndex}");

@@ -115,8 +115,7 @@ HextechRunes.HextechRuneConfigMenuHooks.SessionLikedIds : HashSet`1 [readonly]
 HextechRunes.HextechRuneConfiguration._config : RuneConfig
 HextechRunes.HextechRuneConfiguration._loaded : Boolean
 HextechRunes.HextechRuneGeneration._chaosTransform : CandidateTransform
-HextechRunes.HextechRuneSelectionCoordinator._actSelectionCompletion : TaskCompletionSource
-HextechRunes.HextechRuneSelectionCoordinator._actSelectionRun : RunState
+HextechRunes.HextechRuneSelectionCoordinator._stageSelection : StageSelectionSession
 HextechRunes.HextechRuneSelectionScreen.DisplayTextureFallbackWarnings : HashSet`1 [readonly]
 HextechRunes.HextechRuneSelectionScreen.RerollSfxPlayer : AudioStreamPlayer
 HextechRunes.HextechRuneSelectionScreen.SelectSfxPlayer : AudioStreamPlayer
