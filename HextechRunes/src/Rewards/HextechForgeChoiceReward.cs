@@ -84,11 +84,13 @@ internal sealed class HextechForgeChoiceReward : Reward
 		// JSON 保留完整 ID。原版 SerializableReward 联机封包只写 Entry，
 		// 读包时把来源和候选分别补成 Encounter 和 CardPool。只为本奖励的精确标记还原类别。
 		ModelId marker = ModelDb.GetId<RandomForgeShopRelic>();
-		bool fromPacket = save.CustomDescriptionEncounterSourceId != marker;
-		if (fromPacket && save.CustomDescriptionEncounterSourceId != new ModelId(ModelId.SlugifyCategory<EncounterModel>(), marker.Entry))
+		if (!HextechRewardSource.Matches(save, marker))
 		{
 			return false;
 		}
+
+		// 来源匹配但不等于完整标记，只能是封包形态（ENCOUNTER 类别、同 Entry），候选才按 CardPool 重解释。
+		bool fromPacket = save.CustomDescriptionEncounterSourceId != marker;
 
 		int requestedCount = Math.Clamp(save.OptionCount, 0, HextechStableModelIdListCodec.MaxCount);
 		if (requestedCount == 0)
