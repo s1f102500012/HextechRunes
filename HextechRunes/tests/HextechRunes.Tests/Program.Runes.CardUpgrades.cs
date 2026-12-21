@@ -113,11 +113,10 @@ internal static partial class Program
 		Equal(6m, otherCopy.DynamicVars.Damage.BaseValue, "every current combat copy grows once");
 		Equal(3m, foreign.DynamicVars.Damage.BaseValue, "teammate's Claw is unchanged");
 		SerializableCard saved = new();
-		Type store = typeof(HextechSelfUpgradeCardStore);
-		AccessTools.Method(store.GetNestedType("ToSerializablePatch", BindingFlags.NonPublic), "Postfix").Invoke(null, [deck, saved]);
+		HextechCardInstanceState.AfterSave(deck, saved);
 		Equal(1, saved.Props!.ints!.Single(p => p.name == HextechSelfUpgradeCardStore.DamageBonusSavedPropertyName).value, "save contains permanent one, not native combat two");
 		Claw loaded = CreateMutableTestModel<Claw>(); loaded.Owner = first;
-		AccessTools.Method(store.GetNestedType("FromSerializablePatch", BindingFlags.NonPublic), "Postfix").Invoke(null, [saved, loaded]);
+		HextechCardInstanceState.AfterLoad(saved, loaded);
 		Equal(4m, loaded.DynamicVars.Damage.BaseValue, "loading restores only permanent growth");
 	}
 

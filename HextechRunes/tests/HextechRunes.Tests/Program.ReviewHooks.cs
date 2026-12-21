@@ -239,7 +239,7 @@ internal static partial class Program
 		{
 			ints = [new SavedProperties.SavedProperty<int>("ForeignMarker", 7), new SavedProperties.SavedProperty<int>(CorruptedBranchRune.InnateMarkerSavedPropertyName, 1)]
 		};
-		HextechThoughtOverwriteKeywordPersistenceHooks.WriteMarkers(card, saved);
+		HextechCardInstanceState.AfterSave(card, saved);
 		(string Name, int Value)[] expected =
 		[
 			("ForeignMarker", 7),
@@ -267,12 +267,12 @@ internal static partial class Program
 			}
 		};
 		StrikeIronclad loaded = CreateMutableTestModel<StrikeIronclad>();
-		HextechThoughtOverwriteKeywordPersistenceHooks.RestoreFromMarkers(legacy, loaded);
+		HextechCardInstanceState.AfterLoad(legacy, loaded);
 		Expect(loaded.Keywords.Contains(CardKeyword.Innate) && KeywordPersistenceTrackers.CosplayInnate.IsTracked(loaded), "legacy non-zero marker restores keyword and tracking");
 		Expect(!loaded.Keywords.Contains(CardKeyword.Retain) && !KeywordPersistenceTrackers.CurtainCall.IsTracked(loaded), "legacy zero marker stays inert");
 
 		SerializableCard resaved = new();
-		HextechThoughtOverwriteKeywordPersistenceHooks.WriteMarkers(loaded, resaved);
+		HextechCardInstanceState.AfterSave(loaded, resaved);
 		SequenceEqual(
 			new[] { (HextechRunesApi.PersistentInnateMarkerSavedPropertyName, 1) },
 			resaved.Props!.ints!.Select(static property => (property.name, property.value)),

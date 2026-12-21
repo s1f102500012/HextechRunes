@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -17,11 +16,7 @@ internal static partial class Program
 		Harmony harmony = new("HextechRunes.Tests.DeckGrowth");
 		try
 		{
-			foreach (Type patch in typeof(HextechSelfUpgradeCardStore).GetNestedTypes(BindingFlags.NonPublic)
-				.Where(type => type.IsDefined(typeof(HarmonyPatch))))
-			{
-				harmony.CreateClassProcessor(patch).Patch();
-			}
+			PatchCardInstanceStateLifecycle(harmony);
 
 			RunState run = (RunState)RuntimeHelpers.GetUninitializedObject(typeof(RunState));
 			AccessTools.Field(typeof(RunState), "_allCards").SetValue(run, new List<CardModel>());
