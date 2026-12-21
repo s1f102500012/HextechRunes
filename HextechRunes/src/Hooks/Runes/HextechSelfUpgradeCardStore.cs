@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using MegaCrit.Sts2.Core.Runs;
 
 namespace HextechRunes;
 
@@ -81,6 +82,21 @@ internal static class HextechSelfUpgradeCardStore
 		if (card.DynamicVars.ContainsKey(BlockVarName))
 		{
 			card.DynamicVars.Block.BaseValue += amount;
+		}
+	}
+
+	// 牌库克隆已继承 DynamicVars 的白值，只复制存档计数。战斗副本仍由 DeckVersion 记账。
+	[HarmonyPatch(typeof(RunState), nameof(RunState.CloneCard), typeof(CardModel))]
+	[HextechPatch("card.self-upgrade.clone-deck", "自升级卡牌存储")]
+	private static class CloneDeckCardPatch
+	{
+		[HarmonyPostfix]
+		private static void Postfix(CardModel mutableCard, CardModel __result)
+		{
+			if (BonusByCard.TryGetValue(mutableCard, out Counters? source))
+			{
+				BonusByCard.Add(__result, new Counters { Damage = source.Damage, Block = source.Block });
+			}
 		}
 	}
 
