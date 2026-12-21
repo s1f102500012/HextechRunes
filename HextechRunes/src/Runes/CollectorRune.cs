@@ -8,8 +8,15 @@ public sealed class CollectorRune : HextechRelicBase
 	private const string ExecutePercentVar = "ExecutePercent";
 	private const string CountPerExecuteVar = "CountPerExecute";
 
-	private readonly HashSet<Creature> _creditedExecutions = new(ReferenceEqualityComparer.Instance);
+	private HashSet<Creature> _creditedExecutions = new(ReferenceEqualityComparer.Instance);
 	private bool _executing;
+
+	protected override void AfterCloned()
+	{
+		base.AfterCloned();
+		_creditedExecutions = new(_creditedExecutions.Comparer);
+		_executing = false;
+	}
 
 	// 旧版本存档兼容占位：原为待发放的战后金币计数，金币已改为触发时立即发放；名称与类型须保留。
 	[SavedProperty(SerializationCondition.SaveIfNotTypeDefault)]

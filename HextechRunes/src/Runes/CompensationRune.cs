@@ -10,7 +10,14 @@ public sealed class CompensationRune : HextechRelicBase
 	// HextechCombatHooks.Compensation.V114.cs 在试算结束时取走、落实开始时确认。
 	private PendingCompensation? _lastQuerySplit;
 
-	private readonly List<PendingCompensation> _pendingCompensations = [];
+	private List<PendingCompensation> _pendingCompensations = [];
+
+	protected override void AfterCloned()
+	{
+		base.AfterCloned();
+		_pendingCompensations = new();
+		_lastQuerySplit = null;
+	}
 
 	protected override IEnumerable<IHoverTip> ExtraHoverTips =>
 	[

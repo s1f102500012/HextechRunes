@@ -12,7 +12,13 @@ public sealed class StormUpgradeRune : CardUpgradeRuneBase<Storm>
 	// 每张牌「开始打出时」持有者的 Storm 层数（在该牌 OnPlay 施加/叠加 StormPower 之前记录）。
 	// 复刻原版 StormPower 的自排除：首次打出雷暴时还没有 StormPower → 不记录 → 不会对雷暴自己发闪电；
 	// 后续打出雷暴发的也是「打出前」的层数。战斗内临时状态，不存档。
-	private readonly Dictionary<CardModel, int> _stormLightningAtCardStart = new();
+	private Dictionary<CardModel, int> _stormLightningAtCardStart = new();
+
+	protected override void AfterCloned()
+	{
+		base.AfterCloned();
+		_stormLightningAtCardStart = new(_stormLightningAtCardStart.Comparer);
+	}
 
 	protected override bool IsAvailableForCharacter(Player player) => IsDefectPlayer(player);
 

@@ -2,12 +2,92 @@ using System.Collections.Concurrent;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
+using HarmonyLib;
 using HextechRunes;
+using HextechRunesSponsorPack;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Saves.Runs;
 
 namespace HextechRunes.Tests;
 
 internal static partial class Program
 {
+	[HextechTest]
+	private static void MayhemTemporaryRestoreLeavesActiveCountersIntact()
+	{
+		using IDisposable models = InjectMissingModels(typeof(HextechMayhemModifier));
+		HextechMayhemModifier template = ModelDb.Modifier<HextechMayhemModifier>();
+		HextechMayhemModifier active = (HextechMayhemModifier)template.ToMutable();
+		HextechMayhemCombatTrackingState prior = new();
+		prior.BloodPactProcsThisTurn[7] = 1;
+		SerializableModifier save = new()
+		{
+			Id = template.Id,
+			Props = new SavedProperties
+			{
+				strings = [new SavedProperties.SavedProperty<string>(nameof(active.SavedCombatTrackingJson), prior.Serialize())]
+			}
+		};
+
+		active.CombatTracking.BloodPactProcsThisTurn[7] = 2;
+		HextechMayhemModifier temporary = (HextechMayhemModifier)ModifierModel.FromSerializable(save);
+		Equal(1, temporary.CombatTracking.BloodPactProcsThisTurn[7], "older snapshot loaded into temporary modifier");
+		Equal(2, active.CombatTracking.BloodPactProcsThisTurn[7], "live per-turn limit survives temporary restore");
+		Equal(0, template.CombatTracking.BloodPactProcsThisTurn.Count, "canonical state stays empty");
+		FieldInfo context = AccessTools.Field(typeof(HextechMayhemModifier), "_runContext");
+		Equal(3, new[] { template, active, temporary }.Select(m => context.GetValue(m))
+			.Distinct(ReferenceEqualityComparer.Instance).Count(), "each modifier owns its context");
+	}
+
+	[HextechTest]
+	private static void RelicInstanceCollectionsAreIsolated()
+	{
+		// 只扫描两个包自己声明的集合（含继承字段），不把每次结算新建的内部对象当成遗物。
+		Assembly[] packages = [typeof(CollectorRune).Assembly, typeof(DesperateFinaleRune).Assembly];
+		foreach (Type type in packages.SelectMany(a => a.GetTypes()).Where(t =>
+			!t.IsAbstract && !t.ContainsGenericParameters && t.IsSubclassOf(typeof(RelicModel))))
+		{
+			List<FieldInfo> fields = [];
+			for (Type? parent = type; parent != null && packages.Contains(parent.Assembly); parent = parent.BaseType)
+			{
+				fields.AddRange(parent.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
+					.Where(f => IsMutableCollectionType(f.FieldType)));
+			}
+			if (fields.Count == 0)
+			{
+				continue;
+			}
+
+			using IDisposable models = InjectMissingModels(type);
+			RelicModel template = ModelDb.GetById<RelicModel>(ModelDb.GetId(type));
+			RelicModel first = template.ToMutable();
+			RelicModel second = template.ToMutable();
+			foreach (FieldInfo field in fields)
+			{
+				// 延迟初始化的 null 没有引用可共享。空集合也必须检查。
+				object? a = field.GetValue(first);
+				object? b = field.GetValue(second);
+				if (a == null && b == null && field.GetValue(template) == null)
+				{
+					continue;
+				}
+				Expect(a != null && b != null && !ReferenceEquals(a, b)
+					&& !ReferenceEquals(a, field.GetValue(template)) && !ReferenceEquals(b, field.GetValue(template)),
+					$"{type.Name}.{field.Name} must be instance-local");
+			}
+
+			if (type == typeof(CollectorRune))
+			{
+				FieldInfo field = AccessTools.Field(type, "_creditedExecutions");
+				HashSet<Creature> credits = (HashSet<Creature>)field.GetValue(first)!;
+				Expect(ReferenceEquals(credits.Comparer, ReferenceEqualityComparer.Instance), "collector identity comparer");
+				credits.Add((Creature)RuntimeHelpers.GetUninitializedObject(typeof(Creature)));
+				Equal(0, ((HashSet<Creature>)field.GetValue(second)!).Count, "collector credits stay local");
+			}
+		}
+	}
+
 	private static string StaticStateManifestFileName => $"static_state_manifest.{ModInfo.TargetGameVersion}.txt";
 
 	/// <summary>
