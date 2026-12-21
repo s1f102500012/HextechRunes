@@ -232,10 +232,7 @@ internal static class HextechRewardSafetyHooks
 
 	internal static bool TryRestoreForgeChoiceReward(SerializableReward save, Player player, ref Reward result)
 	{
-		if (save.RewardType != RewardType.Gold
-			|| result is not GoldReward
-			|| save.CustomDescriptionEncounterSourceId != ModelDb.GetId<RandomForgeShopRelic>()
-			|| save.CardPoolIds.Count == 0
+		if (result is not GoldReward { Amount: 0 }
 			|| !HextechForgeChoiceReward.TryFromSavedReward(save, player, out HextechForgeChoiceReward? restored))
 		{
 			return false;

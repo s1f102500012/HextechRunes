@@ -76,6 +76,20 @@ internal sealed class HextechForgeChoiceReward : Reward
 		[NotNullWhen(true)] out HextechForgeChoiceReward? reward)
 	{
 		reward = null;
+		if (save.RewardType != RewardType.Gold || save.GoldAmount != 0 || save.WasGoldStolenBack || save.CardPoolIds.Count == 0)
+		{
+			return false;
+		}
+
+		// JSON 保留完整 ID。原版 SerializableReward 联机封包只写 Entry，
+		// 读包时把来源和候选分别补成 Encounter 和 CardPool。只为本奖励的精确标记还原类别。
+		ModelId marker = ModelDb.GetId<RandomForgeShopRelic>();
+		bool fromPacket = save.CustomDescriptionEncounterSourceId != marker;
+		if (fromPacket && save.CustomDescriptionEncounterSourceId != new ModelId(ModelId.SlugifyCategory<EncounterModel>(), marker.Entry))
+		{
+			return false;
+		}
+
 		int requestedCount = Math.Clamp(save.OptionCount, 0, HextechStableModelIdListCodec.MaxCount);
 		if (requestedCount == 0)
 		{
@@ -85,14 +99,17 @@ internal sealed class HextechForgeChoiceReward : Reward
 
 		List<RelicModel> options = new(requestedCount);
 		int scanned = 0;
-		foreach (ModelId id in save.CardPoolIds)
+		foreach (ModelId savedId in save.CardPoolIds)
 		{
 			if (scanned++ >= HextechStableModelIdListCodec.MaxCount)
 			{
-				LogForgeRestoreSkip(id, "saved option list exceeds the supported limit");
+				LogForgeRestoreSkip(savedId, "saved option list exceeds the supported limit");
 				break;
 			}
 
+			ModelId id = fromPacket && savedId.Category == ModelId.SlugifyCategory<CardPoolModel>()
+				? new ModelId(marker.Category, savedId.Entry)
+				: savedId;
 			AbstractModel? model = ModelDb.GetByIdOrNull<AbstractModel>(id);
 			if (model is not RelicModel relic)
 			{
