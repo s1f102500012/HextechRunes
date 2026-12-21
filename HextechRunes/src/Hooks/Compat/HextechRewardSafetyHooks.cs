@@ -293,7 +293,7 @@ internal static class HextechRewardSafetyHooks
 			}
 
 			if (save.RewardType == RewardType.Card
-				&& save.CustomDescriptionEncounterSourceId == ModelDb.GetId<ColorDiscoveryRune>()
+				&& HextechRewardSource.Matches(save, ModelDb.GetId<ColorDiscoveryRune>())
 				&& save.PredeterminedModelId != ModelId.none)
 			{
 				__result = ColorDiscoveryCardReward.FromSavedReward(save, player);

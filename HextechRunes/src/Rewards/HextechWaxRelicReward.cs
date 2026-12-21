@@ -18,7 +18,7 @@ internal sealed class HextechWaxRelicReward : RelicReward
 	{
 		if (save.CustomDescriptionEncounterSourceId != ModelId.none)
 		{
-			return save.CustomDescriptionEncounterSourceId == WaxSourceId;
+			return HextechRewardSource.Matches(save, WaxSourceId);
 		}
 
 		return save.WasGoldStolenBack;
