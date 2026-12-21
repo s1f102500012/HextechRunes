@@ -429,7 +429,7 @@ sealed class MyPresenter : IHextechSelectionPresenter
 ```
 
 - 只接管普通的玩家海克斯选择；“仅继续”、自选模式和锻造器选择仍用本体界面。最多登记一个表现层，之后的登记只记 Warn。
-- 接管后本体界面不构建 UI、不用共享暗色背景，但仍在覆盖层栈里保存选择状态。`session.Screen` 离开场景树（`Closed`）即本次选择结束。
+- 接管后本体界面不构建 UI、不用共享暗色背景，但仍在覆盖层栈里保存选择状态。若 `Present` 同步抛错，未完成的选择会在同一界面回退到本体，保留候选和重随记录。接管结束或失败时 `Closed` 触发一次，之后旧会话不再接受操作。挂在其他节点下的界面请在 `Closed` 中自行清理。
 - 所有操作都走本体按钮原有的逻辑：`RerollOption`、`Choose`、`ConfirmEnemyHexes`、`RerollEnemyHex`、`ToggleEnemyHexRemoved`。重随次数、敌方海克斯权限（`CanAdjustEnemyHexes`）、联机同步和存档与本体界面一致。
 - 显示用的数据：`Options`、`Rarity`、`GetOptionFooter`（本体卡面上的附加说明）、`GetEnemyHex` 返回的 `HextechEnemyHexInfo`（标题、已格式化描述、图标、品级、附加悬停提示、是否已移除）。
 - 联机：`EnemyHexesChangedRemotely` 在权威玩家的敌方调整同步过来时触发；`HextechSelectionProgress.HasCompleted(netId)` 与 `Changed` 可用于显示“谁已经选好”。

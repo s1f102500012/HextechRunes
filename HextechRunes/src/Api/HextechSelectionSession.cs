@@ -10,13 +10,71 @@ namespace HextechRunes;
 public sealed class HextechSelectionSession
 {
 	private readonly HextechRuneSelectionScreen _screen;
+	private bool _started;
+	private bool _closed;
 
 	internal HextechSelectionSession(HextechRuneSelectionScreen screen)
 	{
 		_screen = screen;
 	}
 
-	/// <summary>本体的选择界面节点（不可见、不构建界面）。离开场景树即表示本次选择结束。</summary>
+	// Present 在 Ready 时同步执行。失败只结束外部接管，不完成或取消原来的选择任务。
+	internal void PresentOrFallback(IHextechSelectionPresenter presenter, Action fallback)
+	{
+		if (_started || _closed)
+		{
+			return;
+		}
+
+		_started = true;
+		try
+		{
+			presenter.Present(this);
+		}
+		catch (Exception ex)
+		{
+			ReportFailure(presenter.GetType(), nameof(presenter.Present), ex);
+			if (!_closed)
+			{
+				Close();
+				fallback();
+			}
+		}
+	}
+
+	internal void Close()
+	{
+		if (_closed)
+		{
+			return;
+		}
+
+		_closed = true;
+		Action? handlers = Closed;
+		Closed = null;
+		EnemyHexesChangedRemotely = null;
+		foreach (Action handler in Delegate.EnumerateInvocationList(handlers))
+		{
+			try
+			{
+				handler();
+			}
+			catch (Exception ex)
+			{
+				ReportFailure(handler.Method.DeclaringType, nameof(Closed), ex);
+			}
+		}
+	}
+
+	private static void ReportFailure(Type? owner, string operation, Exception error)
+	{
+		if (HextechRunLogBudget.TryConsume("selection.presenter.failure", 3))
+		{
+			HextechLog.Warn("Mayhem", $"Selection presenter failed: owner={owner?.FullName} operation={operation} error={error.GetType().Name}: {error.Message}");
+		}
+	}
+
+	/// <summary>接管期间，表现层可将自己的界面挂到此节点下。</summary>
 	public Control Screen => _screen;
 
 	/// <summary>玩家的候选海克斯。重随后对应位置会换成新的实例。</summary>
@@ -39,10 +97,16 @@ public sealed class HextechSelectionSession
 	/// 需要默认焦点时（进入手柄模式、地图预览结束等）聚焦 <paramref name="defaultFocus"/>。
 	/// 本体界面接管时没有可聚焦的节点，表现层不设置时焦点保持不动。
 	/// </summary>
-	public void SetControllerFocus(Control? root, Control? defaultFocus) => _screen.PresenterSetControllerFocus(root, defaultFocus);
+	public void SetControllerFocus(Control? root, Control? defaultFocus)
+	{
+		if (!_closed)
+		{
+			_screen.PresenterSetControllerFocus(root, defaultFocus);
+		}
+	}
 
 	/// <summary>已经选定（或已确认敌方海克斯），之后的操作都会被忽略。</summary>
-	public bool IsLocked => _screen.PresenterLocked;
+	public bool IsLocked => _closed || _screen.PresenterLocked;
 
 	/// <summary>本次没有玩家候选，只需确认敌方海克斯（<see cref="ConfirmEnemyHexes"/>）。</summary>
 	public bool IsEnemyOnly => _screen.PresenterEnemyOnly;
@@ -56,32 +120,38 @@ public sealed class HextechSelectionSession
 	/// 敌方海克斯在其他端被调整（联机时权威玩家的重随、移除或恢复同步过来）。本端自己的操作不会触发。
 	/// 在主线程上触发。
 	/// </summary>
-	public event Action? EnemyHexesChangedRemotely
-	{
-		add => _screen.PresenterEnemyHexesChanged += value;
-		remove => _screen.PresenterEnemyHexesChanged -= value;
-	}
+	public event Action? EnemyHexesChangedRemotely;
 
-	/// <summary>选择界面离开场景树（已选定、已取消或场景重建）。</summary>
-	public event Action? Closed
-	{
-		add => _screen.TreeExited += value;
-		remove => _screen.TreeExited -= value;
-	}
+	internal void NotifyEnemyHexesChanged() => EnemyHexesChangedRemotely?.Invoke();
 
-	public bool CanRerollOption(int slot) => _screen.PresenterCanRerollOption(slot);
+	/// <summary>选择界面离开场景树或外部接管失败时触发一次。之后不再接受该会话的操作。</summary>
+	public event Action? Closed;
+
+	public bool CanRerollOption(int slot) => !_closed && _screen.PresenterCanRerollOption(slot);
 
 	/// <summary>重随玩家候选。成功时返回新的候选，否则返回 null。</summary>
-	public RelicModel? RerollOption(int slot) => _screen.PresenterRerollOption(slot);
+	public RelicModel? RerollOption(int slot) => _closed ? null : _screen.PresenterRerollOption(slot);
 
 	/// <summary>候选卡在本体界面上的附加说明（例如会给予的卡牌），没有则为 null。</summary>
 	public string? GetOptionFooter(int slot) => _screen.PresenterOptionFooter(slot);
 
 	/// <summary>选定玩家候选，结束本次选择。</summary>
-	public void Choose(int slot) => _screen.PresenterChoose(slot);
+	public void Choose(int slot)
+	{
+		if (!_closed)
+		{
+			_screen.PresenterChoose(slot);
+		}
+	}
 
 	/// <summary>没有玩家候选时，确认敌方海克斯并结束本次选择。</summary>
-	public void ConfirmEnemyHexes() => _screen.PresenterConfirmEnemyOnly();
+	public void ConfirmEnemyHexes()
+	{
+		if (!_closed)
+		{
+			_screen.PresenterConfirmEnemyOnly();
+		}
+	}
 
 	/// <summary>
 	/// 敌方海克斯的显示信息。已被移除的位置仍返回原来的海克斯（<see cref="HextechEnemyHexInfo.Removed"/> 为 true），
@@ -89,13 +159,13 @@ public sealed class HextechSelectionSession
 	/// </summary>
 	public HextechEnemyHexInfo? GetEnemyHex(int slot) => _screen.PresenterEnemyHex(slot);
 
-	public bool CanRerollEnemyHex(int slot) => _screen.PresenterCanRerollEnemyHex(slot);
+	public bool CanRerollEnemyHex(int slot) => !_closed && _screen.PresenterCanRerollEnemyHex(slot);
 
 	/// <summary>重随敌方海克斯。成功时返回新的信息，否则返回 null。</summary>
-	public HextechEnemyHexInfo? RerollEnemyHex(int slot) => _screen.PresenterRerollEnemyHex(slot);
+	public HextechEnemyHexInfo? RerollEnemyHex(int slot) => _closed ? null : _screen.PresenterRerollEnemyHex(slot);
 
 	/// <summary>移除敌方海克斯，已移除时恢复。返回状态是否改变。</summary>
-	public bool ToggleEnemyHexRemoved(int slot) => _screen.PresenterToggleEnemyHex(slot);
+	public bool ToggleEnemyHexRemoved(int slot) => !_closed && _screen.PresenterToggleEnemyHex(slot);
 }
 
 /// <summary>敌方海克斯的显示信息，与本体界面上使用的文字、图标和悬停提示一致。</summary>
