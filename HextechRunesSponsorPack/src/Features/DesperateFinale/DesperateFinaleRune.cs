@@ -14,12 +14,21 @@ namespace HextechRunesSponsorPack;
 
 public sealed class DesperateFinaleRune : HextechRelicBase, IHextechHealingMultiplierProvider
 {
-	private readonly HashSet<uint> _ownerKilledChoraleCombatIds = [];
-	private readonly HashSet<uint> _ownerDoomedChoraleCombatIds = [];
-	private readonly HashSet<uint> _rewardedChoraleCombatIds = [];
+	private HashSet<uint> _ownerKilledChoraleCombatIds = [];
+	private HashSet<uint> _ownerDoomedChoraleCombatIds = [];
+	private HashSet<uint> _rewardedChoraleCombatIds = [];
 	// 本场击杀合唱团后待发放的投影遗物 HP;非空即表示战斗胜利时要补发合唱团奖励(不入存档,战斗内产生、胜利时消费)。
-	private readonly List<int> _pendingProjectionChoraleHp = [];
+	private List<int> _pendingProjectionChoraleHp = [];
 	private int _stacks;
+
+	protected override void AfterCloned()
+	{
+		base.AfterCloned();
+		_ownerKilledChoraleCombatIds = new(_ownerKilledChoraleCombatIds.Comparer);
+		_ownerDoomedChoraleCombatIds = new(_ownerDoomedChoraleCombatIds.Comparer);
+		_rewardedChoraleCombatIds = new(_rewardedChoraleCombatIds.Comparer);
+		_pendingProjectionChoraleHp = new();
+	}
 
 	[SavedProperty(SerializationCondition.SaveIfNotTypeDefault)]
 	public int SavedFinalChoraleKills

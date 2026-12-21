@@ -4,9 +4,18 @@ public abstract class AttributeConversionRelicBase : HextechRelicBase
 {
 	private bool _isConverting;
 	// 真实施加管线登记的能力实例；施加可能嵌套（Before 监听者里再施加），按后进先出逐个消费。
-	private readonly List<PowerModel> _registeredApplications = [];
+	private List<PowerModel> _registeredApplications = [];
 	private decimal? _pendingAmount;
 	private Creature? _pendingApplier;
+
+	protected override void AfterCloned()
+	{
+		base.AfterCloned();
+		_registeredApplications = new();
+		_isConverting = false;
+		_pendingAmount = null;
+		_pendingApplier = null;
+	}
 
 	/// <summary>
 	/// 是否转换这种属性。同时用于施加前的规范 Power（TryModifyPowerAmountReceived）与已施加的实例（AfterPowerAmountChanged）。

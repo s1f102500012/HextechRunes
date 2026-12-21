@@ -12,7 +12,13 @@ public sealed partial class PiercingThreadRune : HextechRelicBase
 	// 只占内存。改成实例字段需要在静态补丁里遍历所有玩家遗物，收益不抵改动风险，暂保持静态。
 	private static readonly HashSet<PiercingThreadRune> RunesWithPendingDamage = new();
 
-	private readonly List<PendingPiercingDamage> _pendingDamage = [];
+	private List<PendingPiercingDamage> _pendingDamage = [];
+
+	protected override void AfterCloned()
+	{
+		base.AfterCloned();
+		_pendingDamage = new();
+	}
 
 	protected override IEnumerable<DynamicVar> CanonicalVars =>
 	[

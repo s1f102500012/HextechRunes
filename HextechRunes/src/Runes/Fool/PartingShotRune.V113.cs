@@ -7,10 +7,18 @@ public sealed partial class PartingShotRune
 {
 	// 已射出、还没扎穿的持有者的箭，以及这次射击期间持有者对各目标造成的箭矢伤害（含被格挡部分）。
 	private ArrowSlot? _arrowInFlight;
-	private readonly Dictionary<Creature, int> _inFlightDamageByTarget = [];
+	private Dictionary<Creature, int> _inFlightDamageByTarget = [];
 
 	// 每支扎在敌人身上的箭：扎穿的目标与命中时造成的伤害。只在本场战斗内有效（箭矢槽每场新建），不存档。
-	private readonly Dictionary<ArrowSlot, (Creature Target, int Damage)> _impaleDamageByArrow = [];
+	private Dictionary<ArrowSlot, (Creature Target, int Damage)> _impaleDamageByArrow = [];
+
+	protected override void AfterCloned()
+	{
+		base.AfterCloned();
+		_inFlightDamageByTarget = new(_inFlightDamageByTarget.Comparer);
+		_impaleDamageByArrow = new(_impaleDamageByArrow.Comparer);
+		_arrowInFlight = null;
+	}
 
 	protected override IEnumerable<IHoverTip> ExtraHoverTips =>
 	[

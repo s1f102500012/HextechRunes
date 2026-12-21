@@ -153,9 +153,11 @@ internal sealed partial class HextechMayhemCombatTrackingState
 
 	// 战斗追踪只该在战斗开始/结束与读档时整体清空或还原。战斗进行中被整体改写会让这一端的敌方海克斯
 	// 计数与另一端分叉，留下调用栈方便从玩家日志定位来源。
-	internal static void WarnIfCombatInProgress(string operation)
+	private void WarnIfCombatInProgress(string operation)
 	{
-		if (CombatManager.Instance?.IsInProgress != true)
+		if (CombatManager.Instance?.IsInProgress != true
+			|| !ReferenceEquals(this, HextechMayhemModifier.FindIn(RunManager.Instance?.DebugOnlyGetState())?.CombatTracking)
+			|| !HextechRunLogBudget.TryConsume($"combat-tracking.{operation}", 3))
 		{
 			return;
 		}
@@ -163,8 +165,8 @@ internal sealed partial class HextechMayhemCombatTrackingState
 		string stack = string.Join(" <- ", new System.Diagnostics.StackTrace(2, false).GetFrames()
 			.Select(static frame => frame.GetMethod())
 			.Where(static method => method != null)
-			.Take(8)
-			.Select(static method => $"{method!.DeclaringType?.Name}.{method.Name}"));
+			.Take(24)
+			.Select(static method => $"[{method!.Module.Assembly.GetName().Name}] {method.DeclaringType?.Name}.{method.Name}"));
 		HextechLog.Warn("CombatTracking", $"Combat tracking {operation} while combat is in progress: {stack}");
 	}
 }

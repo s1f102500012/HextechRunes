@@ -5,7 +5,14 @@ namespace HextechRunes;
 internal sealed partial class HextechMayhemModifier
 {
 	// 本局全部 Modifier 状态都在 _runContext；下面是各分部常用的转发，SavedProperty 经它们读写。
-	private readonly HextechMayhemRunContext _runContext = new();
+	private HextechMayhemRunContext _runContext = new();
+
+	// 原版从模板浅复制后才 Fill 存档字段。临时反序列化也必须拥有独立的局状态。
+	protected override void DeepCloneFields()
+	{
+		base.DeepCloneFields();
+		_runContext = new HextechMayhemRunContext();
+	}
 
 	private HextechMayhemActState ActState => _runContext.ActState;
 

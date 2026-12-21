@@ -4,7 +4,14 @@ public sealed class SellOffRune : HextechRelicBase
 {
 	private bool _autoPlaying;
 	private int _autoPlayTargetsThisCombat;
-	private readonly Queue<CardModel> _pendingDiscardedCards = new();
+	private Queue<CardModel> _pendingDiscardedCards = new();
+
+	protected override void AfterCloned()
+	{
+		base.AfterCloned();
+		_pendingDiscardedCards = new();
+		_autoPlaying = false;
+	}
 
 	// 稳定随机的本地序号（见 ConsumeCombatProcOrdinal）。单机不在战斗开始清零，按现状保留；
 	// 联机每场清零，各端都从同一场的 0 开始，不受谁读过档影响。

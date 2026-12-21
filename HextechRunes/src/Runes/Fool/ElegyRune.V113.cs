@@ -5,7 +5,14 @@ public sealed partial class ElegyRune
 {
 	// 持有者正在结算的攻击（含散雨射击这类由 AttackContext 包裹的攻击），攻击可能嵌套，所以按命令记录。
 	// 战斗内状态，不存档（战斗中不存档，读档会重开战斗）。
-	private readonly List<AttackCommand> _ownerAttacksInFlight = [];
+	private List<AttackCommand> _ownerAttacksInFlight = [];
+
+	protected override void AfterCloned()
+	{
+		base.AfterCloned();
+		_ownerAttacksInFlight = new();
+		_pendingAim = 0;
+	}
 
 	// 攻击进行中生成悲伤所得、留到最外层攻击结束再获得的瞄准。
 	private int _pendingAim;

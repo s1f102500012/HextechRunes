@@ -9,7 +9,13 @@ public sealed class JeweledGauntletRune : HextechRelicBase
 	// 按 card 实例分槽存放待定判定,而非单一共享槽位:引擎/UI 可能在同一张牌的
 	// ModifyCardPlayCount 与真实打出之间,针对手牌里其它牌再次调用 ModifyCardPlayCount
 	// (出牌次数预测类轮询),单一槽位会被覆盖导致认错牌。
-	private readonly Dictionary<CardModel, bool> _pendingReplayRolls = new();
+	private Dictionary<CardModel, bool> _pendingReplayRolls = new();
+
+	protected override void AfterCloned()
+	{
+		base.AfterCloned();
+		_pendingReplayRolls = new(_pendingReplayRolls.Comparer);
+	}
 
 	public override Task BeforeCombatStart()
 	{
