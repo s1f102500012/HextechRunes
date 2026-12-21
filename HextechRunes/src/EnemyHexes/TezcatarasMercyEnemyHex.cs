@@ -28,13 +28,15 @@ internal sealed class TezcatarasMercyEnemyHex : HextechEnemyHexEffect
 		bool modified = false;
 		for (int i = 0; i < rewards.Count; i++)
 		{
-			if (rewards[i] is not RelicReward { IsPopulated: true } relicReward)
+			// ModifyRewards 在 Populate 之后、领取之前运行，ClaimedRelic 要到 Obtain 完成才赋值。
+			// 自定义奖励保留自己的领取和存读逻辑，仍由原有 Obtain 补丁处理。
+			if (rewards[i] is not RelicReward { IsPopulated: true, ClaimedRelic: null, Relic: { } relic } relicReward
+				|| relicReward.GetType() != typeof(RelicReward))
 			{
 				continue;
 			}
 
-			RelicModel? relic = relicReward.ClaimedRelic;
-			if (relic != null && ShouldConvertRelic(player, relic))
+			if (ShouldConvertRelic(player, relic))
 			{
 				rewards[i] = new HextechWaxRelicReward(relic, player);
 				modified = true;
