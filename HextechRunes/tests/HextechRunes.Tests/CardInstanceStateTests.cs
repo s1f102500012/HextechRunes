@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using HarmonyLib;
+using HextechRunesSponsorPack;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -15,6 +16,22 @@ namespace HextechRunes.Tests;
 
 internal static partial class Program
 {
+	// 从实现反查登记表，避免只遍历已登记项时漏掉整个新状态。保留重复项，防止同一实现执行两次。
+	[HextechTest]
+	private static void CardInstanceStateImplementationsAreRegisteredOnce()
+	{
+		Assembly[] packages = [typeof(ModEntry).Assembly, typeof(DesperateFinaleRune).Assembly];
+		Type[] implementations = packages.SelectMany(static package => package.GetTypes())
+			.Where(static type => !type.IsAbstract && !type.ContainsGenericParameters
+				&& typeof(IHextechCardInstanceState).IsAssignableFrom(type))
+			.OrderBy(static type => type.FullName, StringComparer.Ordinal)
+			.ToArray();
+		Type[] registered = HextechCardInstanceState.States.Select(static state => state.GetType())
+			.OrderBy(static type => type.FullName, StringComparer.Ordinal)
+			.ToArray();
+		SequenceEqual(implementations, registered, "each concrete card state must be registered exactly once");
+	}
+
 	/// <summary>
 	/// 卡牌实例附加状态的生命周期护栏：登记表里的每个状态都必须有探针，并完整走一遍
 	/// 设置状态 → 牌库克隆 → 战斗克隆 → ToSerializable → JSON → FromSerializable，再走升级定稿与降级。
