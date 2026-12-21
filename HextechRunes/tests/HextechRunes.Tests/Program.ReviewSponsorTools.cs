@@ -17,6 +17,15 @@ namespace HextechRunes.Tests;
 internal static partial class Program
 {
 	[HextechTest]
+	private static void SponsorPatchOutcomesDistinguishEmptyTargets()
+	{
+		Equal(SponsorPatcher.PatchOutcome.Skipped, SponsorPatcher.ClassifyClassProcessorResult(0, optional: true), "optional zero");
+		Equal(SponsorPatcher.PatchOutcome.Failed, SponsorPatcher.ClassifyClassProcessorResult(0, optional: false), "required zero");
+		Equal(SponsorPatcher.PatchOutcome.Applied, SponsorPatcher.ClassifyClassProcessorResult(1, optional: true), "optional installed");
+		Equal(SponsorPatcher.PatchOutcome.Applied, SponsorPatcher.ClassifyClassProcessorResult(2, optional: false), "required installed");
+	}
+
+	[HextechTest]
 	private static void SponsorSavedPropertyManifestMatchesCheckedInList()
 	{
 		ExpectSavedPropertyManifest(

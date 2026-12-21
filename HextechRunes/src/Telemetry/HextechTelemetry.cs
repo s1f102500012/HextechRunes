@@ -24,7 +24,7 @@ internal static partial class HextechTelemetry
 	{
 		try
 		{
-			EnsureConfigFile();
+			EnsureConfigFile(GetConfigPath());
 		}
 		catch (Exception ex)
 		{

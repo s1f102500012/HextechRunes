@@ -8,6 +8,34 @@ namespace HextechRunes.Tests;
 internal static partial class Program
 {
 	[HextechTest]
+	private static void TelemetryReadFailureKeepsOriginalFile()
+	{
+		DirectoryInfo directory = Directory.CreateTempSubdirectory("hextech-telemetry-");
+		string path = Path.Combine(directory.FullName, "telemetry_config.json");
+		try
+		{
+			List<string> warnings = [];
+			var defaults = HextechTelemetry.LoadConfig(path, warnings.Add);
+			Expect(defaults.Enabled && File.Exists(path), "missing config keeps first-run defaults");
+			Equal(HextechServerEndpoints.TelemetryEndpoint, defaults.Endpoint, "first-run endpoint");
+			Equal(0, warnings.Count, "default config reads successfully");
+			foreach (string invalid in new[] { "{", "null", "", "{\"enabled\":42}" })
+			{
+				File.WriteAllText(path, invalid);
+				Expect(!HextechTelemetry.LoadConfig(path, warnings.Add).Enabled, "broken config disables upload");
+				Equal(invalid, File.ReadAllText(path), "broken config must not be overwritten");
+			}
+			Expect(!HextechTelemetry.LoadConfig(directory.FullName, warnings.Add).Enabled, "I/O failure disables upload");
+			Expect(warnings.Count > 0, "read failures are reported");
+		}
+		finally
+		{
+			File.Delete(path);
+			directory.Delete();
+		}
+	}
+
+	[HextechTest]
 	private static void ReviewTelemetryConfigWithoutEndpointKeepsUserOptOut()
 	{
 		string defaultEndpoint = HextechServerEndpoints.TelemetryEndpoint;
@@ -24,7 +52,7 @@ internal static partial class Program
 		Equal("http://example.invalid/x", endpoint, "explicit endpoint is preserved");
 
 		(enabled, endpoint) = HextechTelemetry.ParseConfig("null");
-		Expect(enabled, "null document keeps previous default-on behavior");
+		Expect(!enabled, "null document disables upload");
 		Equal(defaultEndpoint, endpoint, "null document uses default endpoint");
 	}
 

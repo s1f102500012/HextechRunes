@@ -12,12 +12,29 @@ internal static class SponsorPatcher
 {
 	private const string LogTag = "Patch";
 
-	private sealed record PatchResult(string Id, string Feature, bool Optional, bool Applied, string? Error);
+	internal enum PatchOutcome
+	{
+		Applied,
+		Skipped,
+		Failed
+	}
+
+	private sealed record PatchResult(string Id, string Feature, bool Optional, PatchOutcome Outcome, string? Error);
+
+	internal static PatchOutcome ClassifyClassProcessorResult(int count, bool optional)
+	{
+		if (count > 0)
+		{
+			return PatchOutcome.Applied;
+		}
+
+		return optional ? PatchOutcome.Skipped : PatchOutcome.Failed;
+	}
 
 	private static readonly List<PatchResult> Results = [];
 
 	/// <summary>非 Optional 且未能应用的补丁类数量;入口据此判断初始化是否真正成功。</summary>
-	internal static int RequiredFailureCount => Results.Count(static result => !result.Applied && !result.Optional);
+	internal static int RequiredFailureCount => Results.Count(static result => result.Outcome == PatchOutcome.Failed && !result.Optional);
 
 	/// <summary>应用 <paramref name="assembly"/> 里带 <c>[HarmonyPatch]</c> 的补丁类，逐类经 Harmony 类处理器安装。</summary>
 	internal static void ApplyAll(Harmony harmony, Assembly assembly)
@@ -30,7 +47,7 @@ internal static class SponsorPatcher
 				if (meta != null)
 				{
 					// 声明了元数据却没有任何目标:属性挂错了类。静默跳过等于补丁凭空消失,必须显形。
-					Results.Add(new PatchResult(meta.Id, meta.Feature, meta.Optional, Applied: false, Error: "no [HarmonyPatch] target"));
+					Results.Add(new PatchResult(meta.Id, meta.Feature, meta.Optional, PatchOutcome.Failed, Error: "no [HarmonyPatch] target"));
 					SponsorLog.Warn(LogTag, $"Patch declared but has no target: {meta.Id} ({meta.Feature}) on {type.FullName}");
 				}
 
@@ -43,12 +60,13 @@ internal static class SponsorPatcher
 			try
 			{
 				List<MethodInfo>? patched = harmony.CreateClassProcessor(type).Patch();
-				if ((patched == null || patched.Count == 0) && !optional)
+				PatchOutcome outcome = ClassifyClassProcessorResult(patched?.Count ?? 0, optional);
+				if (outcome == PatchOutcome.Failed)
 				{
 					throw new InvalidOperationException("class processor patched no methods");
 				}
 
-				Results.Add(new PatchResult(id, feature, optional, Applied: true, Error: null));
+				Results.Add(new PatchResult(id, feature, optional, outcome, Error: null));
 			}
 			catch (Exception ex)
 			{
@@ -58,10 +76,10 @@ internal static class SponsorPatcher
 					TargetInvocationException { InnerException: { } inner } => inner,
 					_ => ex
 				};
-				Results.Add(new PatchResult(id, feature, optional, Applied: false, Error: $"{root.GetType().Name}: {root.Message}"));
+				Results.Add(new PatchResult(id, feature, optional, PatchOutcome.Failed, Error: $"{root.GetType().Name}: {root.Message}"));
 				if (optional)
 				{
-					SponsorLog.Info(LogTag, $"Optional patch skipped: {id} ({feature}): {root.GetType().Name}: {root.Message}");
+					SponsorLog.Info(LogTag, $"Optional patch failed: {id} ({feature}): {root.GetType().Name}: {root.Message}");
 				}
 				else
 				{
@@ -71,14 +89,15 @@ internal static class SponsorPatcher
 		}
 	}
 
-	/// <summary>启动汇总:应用/失败计数,失败项逐条列出。</summary>
+	/// <summary>启动汇总:区分已应用、主动跳过与安装失败。</summary>
 	internal static void LogSummary()
 	{
-		int failed = Results.Count(static result => !result.Applied);
-		SponsorLog.Info(LogTag, $"Applied {Results.Count - failed}/{Results.Count} patch classes.");
-		foreach (PatchResult result in Results.Where(static result => !result.Applied))
+		int applied = Results.Count(static result => result.Outcome == PatchOutcome.Applied);
+		int skipped = Results.Count(static result => result.Outcome == PatchOutcome.Skipped);
+		SponsorLog.Info(LogTag, $"Applied {applied}/{Results.Count} patch classes, skipped {skipped}, failed {Results.Count - applied - skipped}.");
+		foreach (PatchResult result in Results.Where(static result => result.Outcome != PatchOutcome.Applied))
 		{
-			SponsorLog.Info(LogTag, $"  failed {result.Id} ({result.Feature}{(result.Optional ? ", optional" : string.Empty)}): {result.Error}");
+			SponsorLog.Info(LogTag, $"  {result.Outcome} {result.Id} ({result.Feature}{(result.Optional ? ", optional" : string.Empty)}): {result.Error}");
 		}
 	}
 }
