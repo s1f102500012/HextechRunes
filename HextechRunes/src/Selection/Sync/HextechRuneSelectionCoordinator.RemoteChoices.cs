@@ -41,6 +41,13 @@ internal static partial class HextechRuneSelectionCoordinator
 		Func<bool>? shouldRemainActive = null,
 		CancellationToken cancellationToken = default)
 	{
+#if STS2_115_OR_NEWER
+		// 仅远端购买的异步调用链带有库存寿命。换库存后，已到达的旧回复也不能继续消费或校验。
+		if (!cancellationToken.CanBeCanceled)
+		{
+			cancellationToken = RemoteMerchantPurchases.CurrentToken;
+		}
+#endif
 		(PlayerChoiceResult remoteChoice, uint receivedChoiceId) = await WaitForRemoteChoiceByEvent(
 			synchronizer,
 			runState,
@@ -49,6 +56,9 @@ internal static partial class HextechRuneSelectionCoordinator
 			context,
 			shouldRemainActive,
 			cancellationToken);
+#if STS2_115_OR_NEWER
+		RemoteMerchantPurchases.CurrentToken.ThrowIfCancellationRequested();
+#endif
 		if (isExpected(remoteChoice))
 		{
 			return (remoteChoice, receivedChoiceId);
@@ -145,6 +155,9 @@ internal static partial class HextechRuneSelectionCoordinator
 			}
 
 			(uint receivedChoiceId, NetPlayerChoiceResult result) = await waitTask;
+#if STS2_115_OR_NEWER
+			RemoteMerchantPurchases.CurrentToken.ThrowIfCancellationRequested();
+#endif
 			TryTakeBufferedRemoteChoice(synchronizer, player, receivedChoiceId, out _);
 			HextechLog.Info("Mayhem", $"RemoteChoice event wait: received choice context={context} player={player.NetId} expectedChoiceId={choiceId} receivedChoiceId={receivedChoiceId}");
 			return (PlayerChoiceResult.FromNetData(player, runState, result), receivedChoiceId);

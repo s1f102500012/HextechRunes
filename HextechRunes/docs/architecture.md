@@ -64,6 +64,7 @@ Platform/Hooks/Config/Localization/Telemetry
 
 以下补丁都会替换或复制一段原版逻辑。共同约束：只在本模组内容/本局启用海克斯的条件下生效，其余情况 `return true` 走原版；默认 `Priority.Low`；目标 IL 进原版拷贝守卫，游戏更新报 DRIFT 时按代码注释对照原版复核。
 
+- 0.115.0 商店远端连购（`Shop/HextechShopForgeHooks.Remote.V115.cs`）：仅含随机锻造器的商店对远端买家跳过 `MerchantSynchronizer.PurchaseEntry` 的立即转发，按买家排队调用原版 `TryPurchaseEntryWithIdUnsynchronized`，入口 IL 纳入冻结清单。条目 Hook 发生在库存和金币检查之后，且普通遗物也改变候选输入。购买回调完成后才启动下一笔，选择回复不排队。原版离店握手完成后等队尾；换库存、退出和同步器销毁时取消旧等待。队列仅属于本次开店，不存档。
 - 商店随机锻造器（`Shop/HextechShopForgeHooks.cs`）：`MerchantRelicEntry.OnTryPurchase` 跳过前缀——原版购买直接 `RelicCmd.Obtain` 条目模型，没有"改发别的遗物"的 Hook，替换体按原版扣款/购买历史/同步顺序改为选锻造器后发放；`RestockAfterPurchase` 与 `ClearAfterPurchase` 跳过前缀——随机锻造器条目购买后常驻，分别覆盖 `Hook.ShouldRefillMerchantEntry` 为真/为假两条路径；`NMerchantRelic.OnSuccessfulPurchase` 跳过前缀——占位图标不能播放"飞入遗物栏并清空槽位"的购买动画（纯本地表现）。 0.113.0 的目标是 `OnTryPurchaseInternal`，各端都执行（见设计裁决「配置、遥测与流程」）。
 - 濒死狂宴的 kill / kill-many 前缀在 0.113.0 挂带 `CardModel? cardSource` 的新重载；旧签名只转发，不同时挂新旧两个。
 - `Hook.ModifyMerchantPrice` 非跳过前缀（`shop.random-forge.price`）**已裁决保留**：设计哲学禁止给 `Hook.*` 分发打补丁，但此处没有等价虚方法。分发迭代顺序是牌组 → 遗物/药水 → Modifier → 模组订阅者，会员卡、信使等折扣遗物排在 Modifier 之前，由 `HextechMayhemModifier` 覆写 `ModifyMerchantPrice` 只能改折后价；条目模型 `RandomForgeShopRelic` 从未被获得，不在监听列表里；基准价 `_cost` 由 `CalcCost` 按商店 RNG 浮动生成，改它要么改变 RNG 消耗，要么反射写保护字段并失去随配置实时刷新。前缀不跳过、只改进入监听器之前的输入基准价：先把本模组条目换成本局设定价，再加上敌方海克斯的加价（敌方金牌顾客，经 `HextechEnemyHexEffect.ModifyMerchantBasePrice`，所有条目含删牌服务都加），从而保证“先加价、后打折”；Prepare 只依赖分发方法本身。原 `Hook.ShouldRefillMerchantEntry` 跳过前缀已删除，改为上面的 `ClearAfterPurchase` 条目级前缀。
