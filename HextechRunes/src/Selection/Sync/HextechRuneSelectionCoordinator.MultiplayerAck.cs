@@ -5,16 +5,18 @@ namespace HextechRunes;
 internal static partial class HextechRuneSelectionCoordinator
 {
 	private static async Task SynchronizeActSelectionApplied(
-		RunState runState,
+		StageSelectionSession session,
 		PlayerChoiceSynchronizer synchronizer,
 		int actIndex,
 		int choiceOrdinal,
 		CancellationToken cancellationToken)
 	{
+		session.ThrowIfExpired();
 		RunManager runManager = RunManager.Instance;
 		List<Task> pendingAcks = [];
-		foreach (Player player in runState.Players)
+		foreach (Player player in session.Run.Players)
 		{
+			session.ThrowIfExpired();
 			cancellationToken.ThrowIfCancellationRequested();
 			uint choiceId = synchronizer.ReserveChoiceId(player);
 			if (IsLocalPlayer(runManager, player))
@@ -31,7 +33,7 @@ internal static partial class HextechRuneSelectionCoordinator
 
 			pendingAcks.Add(WaitForRemoteActSelectionApplied(
 				synchronizer,
-				runState,
+				session,
 				player,
 				choiceId,
 				actIndex,
@@ -51,7 +53,7 @@ internal static partial class HextechRuneSelectionCoordinator
 
 	private static async Task WaitForRemoteActSelectionApplied(
 		PlayerChoiceSynchronizer synchronizer,
-		RunState runState,
+		StageSelectionSession session,
 		Player player,
 		uint choiceId,
 		int actIndex,
@@ -61,11 +63,12 @@ internal static partial class HextechRuneSelectionCoordinator
 		// isExpected 已完整解码校验;等待只会在它返回 true 时结束,不再二次解码。
 		(_, uint receivedChoiceId) = await WaitForRemoteHextechChoice(
 			synchronizer,
-			runState,
+			session.Run,
 			player,
 			choiceId,
 			result => HextechChoiceCodec.TryDecodeActSelectionApplied(result, actIndex, choiceOrdinal),
 			$"act-selection-applied act={actIndex} ordinal={choiceOrdinal}",
+			shouldRemainActive: () => session.IsCurrent,
 			cancellationToken: cancellationToken);
 
 		HextechLog.Info("Mayhem", $"ActSelectionApplied remote: act={actIndex} ordinal={choiceOrdinal} player={player.NetId} choiceId={receivedChoiceId}");

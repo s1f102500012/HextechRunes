@@ -7,7 +7,7 @@ namespace HextechRunes;
 internal static partial class HextechRuneSelectionCoordinator
 {
 	private static async Task<IReadOnlyList<MonsterHexKind>> SelectRunesForAllPlayersMultiplayer(
-		RunState runState,
+		StageSelectionSession session,
 		HextechMayhemModifier modifier,
 		int actIndex,
 		HextechRarityTier rarity,
@@ -18,6 +18,7 @@ internal static partial class HextechRuneSelectionCoordinator
 		bool allowEnemyHexAdjustment,
 		HashSet<ulong> playersNotifiedNoOptions)
 	{
+		RunState runState = session.Run;
 		RunManager runManager = RunManager.Instance;
 		IReadOnlyList<MonsterHexKind> initialActiveMonsterHexes = HextechMonsterHexRoller.CombineActiveHexes(previousMonsterHexes, initialNewMonsterHexes);
 		PlayerChoiceSynchronizer synchronizer = RequirePlayerChoiceSynchronizer(runManager);
@@ -62,6 +63,7 @@ internal static partial class HextechRuneSelectionCoordinator
 			try
 			{
 				return await SelectRuneMultiplayer(
+					session,
 					modifier,
 					selection,
 					synchronizer,
@@ -101,6 +103,7 @@ internal static partial class HextechRuneSelectionCoordinator
 				? ShowNoRuneOptionsScreenAsync(batchCancellation.Token)
 				: Task.CompletedTask;
 			await Task.WhenAll(selectionTasks.Cast<Task>().Append(noOptionsScreen));
+			session.ThrowIfExpired();
 			selectedRelics = selectionTasks.Select(static task => task.Result).ToArray();
 			for (int i = 0; i < pendingSelections.Count; i++)
 			{
@@ -126,10 +129,12 @@ internal static partial class HextechRuneSelectionCoordinator
 			modifier.SetMonsterHexesForAct(actIndex, resolvedMonsterHexes);
 			await PersistRuneSelectionCheckpoint(runState, actIndex, choiceOrdinal);
 
-			await ObtainResolvedRuneSelectionsAsync(runState, modifier, actIndex, choiceOrdinal, resolvedSelections);
+			session.ThrowIfExpired();
+			await ObtainResolvedRuneSelectionsAsync(session, modifier, actIndex, choiceOrdinal, resolvedSelections);
 
+			session.ThrowIfExpired();
 			await SynchronizeActSelectionApplied(
-				runState,
+				session,
 				synchronizer,
 				actIndex,
 				choiceOrdinal,
@@ -151,6 +156,7 @@ internal static partial class HextechRuneSelectionCoordinator
 		catch (Exception ex)
 		{
 			batchCancellation.Cancel();
+			session.ThrowIfExpired();
 			string message =
 				$"Multiplayer rune selection transaction failed: act={actIndex} " +
 				$"ordinal={choiceOrdinal}";
@@ -264,7 +270,7 @@ internal static partial class HextechRuneSelectionCoordinator
 
 	/// <summary>按选择日志逐个发放;Applied 是不可重放的提交边界,发放失败时中止联机事务。</summary>
 	private static async Task ObtainResolvedRuneSelectionsAsync(
-		RunState runState,
+		StageSelectionSession session,
 		HextechMayhemModifier modifier,
 		int actIndex,
 		int choiceOrdinal,
@@ -272,7 +278,7 @@ internal static partial class HextechRuneSelectionCoordinator
 	{
 		foreach ((Player player, RelicModel selectedRelic, bool applied) in resolvedSelections)
 		{
-			if (!IsCurrentRun(runState) || !HextechPlayerContextHelper.IsMultiplayerConnected())
+			if (!session.IsCurrent || !IsCurrentRun(session.Run) || !HextechPlayerContextHelper.IsMultiplayerConnected())
 			{
 				throw new OperationCanceledException(
 					$"Rune obtain transaction became inactive: act={actIndex} "
@@ -301,6 +307,10 @@ internal static partial class HextechRuneSelectionCoordinator
 			try
 			{
 				await RelicCmd.Obtain(selectedRelic, player);
+				if (!session.IsCurrent)
+				{
+					return;
+				}
 				modifier.MarkRuneSelectionJournalApplied(
 					actIndex,
 					choiceOrdinal,
@@ -310,7 +320,7 @@ internal static partial class HextechRuneSelectionCoordinator
 			catch (Exception ex)
 			{
 				// 发放中途抛错时遗物可能已进背包;以背包为准记下提交边界,记录和断线由批次外层统一处理。
-				if (player.Relics.Any(relic => ReferenceEquals(relic, selectedRelic)))
+				if (session.IsCurrent && player.Relics.Any(relic => ReferenceEquals(relic, selectedRelic)))
 				{
 					modifier.MarkRuneSelectionJournalApplied(
 						actIndex,

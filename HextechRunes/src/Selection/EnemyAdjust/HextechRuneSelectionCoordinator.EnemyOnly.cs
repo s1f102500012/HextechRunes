@@ -5,10 +5,11 @@ namespace HextechRunes;
 internal static partial class HextechRuneSelectionCoordinator
 {
 	private static async Task<IReadOnlyList<MonsterHexKind>> SelectEnemyHexesOnly(
-		RunState runState, HextechMayhemModifier modifier, int actIndex, HextechRarityTier rarity,
+		StageSelectionSession session, HextechMayhemModifier modifier, int actIndex, HextechRarityTier rarity,
 		IReadOnlyList<MonsterHexKind> previousHexes, IReadOnlyList<MonsterHexKind> newHexes,
 		string? titleOverride = null)
 	{
+		RunState runState = session.Run;
 		RunManager manager = RunManager.Instance;
 		EnemyHexAdjustmentSyncContext? sync = null;
 		if (!HextechPlayerContextHelper.IsSinglePlayerFlow(manager.NetService.Type))
@@ -49,6 +50,7 @@ internal static partial class HextechRuneSelectionCoordinator
 			}
 
 			await screen.RelicsSelected(removeOverlay: false);
+			session.ThrowIfExpired();
 			if (authority && sync != null)
 			{
 				SendEnemyHexAdjustment(sync, screen.CurrentMonsterHexSlots, screen.EnemyHexRerollCounts, isFinal: true);
