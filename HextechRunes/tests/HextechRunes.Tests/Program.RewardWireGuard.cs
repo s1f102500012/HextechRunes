@@ -1,6 +1,7 @@
 using System.Reflection;
 using HarmonyLib;
 using HextechRunesSponsorPack;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.CardPools;
@@ -14,8 +15,8 @@ namespace HextechRunes.Tests;
 
 internal static partial class Program
 {
-	/// <summary>一种自定义奖励的往返用例：要临时登记的模型，以及在测试夹具里构造一个实例的方法。</summary>
-	private sealed record RewardWireCase(Type[] Models, Func<Player, Reward> Create, Action<Player>? Prepare = null);
+	/// <summary>具体奖励必须提供行为断言，防止类型恢复正确但内容或操作权限丢失。</summary>
+	private sealed record RewardWireCase(Type[] Models, Func<Player, Reward> Create, Action<Reward, string> Verify);
 
 	/// <summary>
 	/// 本模组每个具体 <see cref="Reward"/> 子类都要在这里登记往返用例。原版存档走 JSON、联机走封包，
@@ -28,14 +29,37 @@ internal static partial class Program
 			[typeof(RandomForgeShopRelic), typeof(GoldLifeForge), typeof(EnergyForge)],
 			static player => new HextechForgeChoiceReward(
 				[ModelDb.GetById<RelicModel>(ModelDb.GetId<GoldLifeForge>()), ModelDb.GetById<RelicModel>(ModelDb.GetId<EnergyForge>())],
-				player)),
+				player),
+			static (reward, label) =>
+			{
+				SerializableReward saved = reward.ToSerializable();
+				ModelId[] expected = [ModelDb.GetId<GoldLifeForge>(), ModelDb.GetId<EnergyForge>()];
+				Equal(expected.Length, saved.OptionCount, $"{label} option count");
+				SequenceEqual(expected, saved.CardPoolIds, $"{label} forge IDs and order");
+			}),
 		[typeof(HextechWaxRelicReward)] = new(
 			[typeof(Anchor), typeof(TezcatarasMercyRune)],
-			static player => new HextechWaxRelicReward(ModelDb.GetById<RelicModel>(ModelDb.GetId<Anchor>()).ToMutable(), player)),
+			static player => new HextechWaxRelicReward(ModelDb.GetById<RelicModel>(ModelDb.GetId<Anchor>()).ToMutable(), player),
+			static (reward, label) =>
+			{
+				RelicModel? relic = ((HextechWaxRelicReward)reward).Relic;
+				Expect(relic?.IsWax == true, $"{label} offered relic stays wax");
+				Equal(ModelDb.GetId<Anchor>(), relic!.Id, $"{label} offered relic ID");
+			}),
 		// 存档形态是 SpecialCard：完整卡牌走 SerializableCard，色彩发现符文的完整 ID 放在 PredeterminedModelId。
 		[typeof(ColorDiscoveryCardReward)] = new(
 			[typeof(IronWave), typeof(IroncladCardPool), typeof(ColorDiscoveryRune)],
-			static player => new ColorDiscoveryCardReward(ModelDb.GetId<IronWave>(), player)),
+			// 两项都避开构造器默认值，恢复时漏传参数也会暴露。
+			static player => new ColorDiscoveryCardReward(ModelDb.GetId<IronWave>(), player, CardCreationSource.Shop, CardRarityOddsType.Shop),
+			static (reward, label) =>
+			{
+				ColorDiscoveryCardReward color = (ColorDiscoveryCardReward)reward;
+				Equal(ModelDb.GetId<IronWave>(), color.Cards.Single().Id, $"{label} offered card ID");
+				Expect(!color.CanReroll, $"{label} cannot reroll");
+				SerializableReward saved = color.ToSerializable();
+				Equal(CardCreationSource.Shop, saved.Source, $"{label} card source");
+				Equal(CardRarityOddsType.Shop, saved.RarityOdds, $"{label} rarity odds");
+			}),
 	};
 
 	/// <summary>
@@ -91,15 +115,18 @@ internal static partial class Program
 
 		Reward reward = testCase.Create(player);
 		Equal(type, reward.GetType(), $"{type.Name} fixture constructs the registered type");
+		testCase.Verify(reward, $"{type.Name} initial");
 		for (int round = 1; round <= 2; round++)
 		{
 			SerializableReward saved = VanillaWire.JsonRoundTrip(reward.ToSerializable());
 			Reward fromJson = Restore(saved);
 			Equal(type, fromJson.GetType(), $"{type.Name} JSON round {round} restores the same reward type");
+			testCase.Verify(fromJson, $"{type.Name} JSON round {round}");
 
 			SerializableReward packet = VanillaWire.PacketRoundTrip(saved);
 			reward = Restore(packet);
 			Equal(type, reward.GetType(), $"{type.Name} packet round {round} restores the same reward type");
+			testCase.Verify(reward, $"{type.Name} packet round {round}");
 		}
 	}
 

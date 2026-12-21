@@ -202,16 +202,25 @@ internal static partial class Program
 				continue;
 			}
 
-			if (SharedByDesignCloneFields.ContainsKey(key))
+			// 模板已有的集合（含空集合）不能在克隆时丢失。延迟创建时两个副本也要一致。
+			if (kind == CloneStateKind.Collection && (a == null || b == null))
 			{
-				usedAllowances.Add(key);
+				failures.Add($"{fieldPath} (declared as {key}) is missing on a clone");
 				continue;
 			}
 
 			// 任意两份非空值都不能是同一个对象：副本之间、副本与模板之间。
 			if ((a != null && ReferenceEquals(a, b)) || (a != null && ReferenceEquals(a, t)) || (b != null && ReferenceEquals(b, t)))
 			{
-				failures.Add($"{fieldPath} (declared as {key}) is shared");
+				// 字段已改为独立对象时，不再消费旧白名单。
+				if (SharedByDesignCloneFields.ContainsKey(key))
+				{
+					usedAllowances.Add(key);
+				}
+				else
+				{
+					failures.Add($"{fieldPath} (declared as {key}) is shared");
+				}
 				continue;
 			}
 
