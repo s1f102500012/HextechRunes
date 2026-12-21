@@ -154,7 +154,7 @@ public static class HextechSelectionProgress
 			Completed.UnionWith(alreadyCompleted);
 		}
 
-		Changed?.Invoke();
+		NotifyChanged();
 	}
 
 	internal static void MarkCompleted(ulong playerNetId)
@@ -167,6 +167,26 @@ public static class HextechSelectionProgress
 			}
 		}
 
-		Changed?.Invoke();
+		NotifyChanged();
+	}
+
+	// 选择可能已经发往其他端。逐个在锁外通知表现层，不能让一个观察者打断后续通知和共享结算。
+	private static void NotifyChanged()
+	{
+		foreach (Action observer in Delegate.EnumerateInvocationList(Changed))
+		{
+			try
+			{
+				observer();
+			}
+			catch (Exception ex) when (ex is not OutOfMemoryException and not StackOverflowException and not AccessViolationException)
+			{
+				if (HextechRunLogBudget.TryConsume("selection.progress.observer", 3))
+				{
+					var method = observer.Method;
+					HextechLog.Warn("Mayhem", $"Selection progress observer failed: assembly={method.Module.Assembly.GetName().Name} callback={method.DeclaringType?.FullName}.{method.Name} error={ex.GetType().Name}");
+				}
+			}
+		}
 	}
 }
