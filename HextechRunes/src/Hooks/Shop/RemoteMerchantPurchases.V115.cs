@@ -17,7 +17,11 @@ internal sealed class RemoteMerchantPurchases
 	private readonly Dictionary<ulong, Buyer> _buyers = [];
 	private bool _sealed;
 
-	internal Task<bool> Enqueue(ulong buyerId, Func<Task<bool>> purchase)
+	// 测试进程里没有 Godot，原版 Log 会在静态构造时崩溃，所以告警出口可替换。
+	internal Action<string> Warn { get; set; } = static message => HextechLog.Warn("Mayhem", message);
+
+	// 原版收到购买消息后不看返回值。这里返回 false 等于本端少结算一笔，买家那端却已买到，必须留下日志。
+	internal Task<bool> Enqueue(ulong buyerId, Func<Task<bool>> purchase, uint? entryId = null)
 	{
 		Task previous;
 		Buyer buyer;
@@ -26,6 +30,7 @@ internal sealed class RemoteMerchantPurchases
 		{
 			if (_sealed)
 			{
+				WarnDropped(buyerId, entryId, "purchase arrived after the shop queue was closed");
 				return Task.FromResult(false);
 			}
 
@@ -40,10 +45,15 @@ internal sealed class RemoteMerchantPurchases
 		}
 
 		// 先占位再启动，购买同步回调里重入也排在本笔之后。锁外执行原版任务，保留游戏线程上下文。
-		return RunPurchase(buyer, previous, done, purchase);
+		return RunPurchase(buyerId, entryId, buyer, previous, done, purchase);
 	}
 
-	private static async Task<bool> RunPurchase(Buyer buyer, Task previous, TaskCompletionSource done, Func<Task<bool>> purchase)
+	internal void WarnDropped(ulong buyerId, uint? entryId, string reason)
+	{
+		Warn($"Remote merchant purchase dropped: buyer={buyerId} entry={entryId?.ToString() ?? "?"} reason={reason}. The buyer may already own it; expect a state divergence.");
+	}
+
+	private async Task<bool> RunPurchase(ulong buyerId, uint? entryId, Buyer buyer, Task previous, TaskCompletionSource done, Func<Task<bool>> purchase)
 	{
 		CancellationToken token = buyer.Lifetime.Token;
 		CancellationToken outer = CurrentToken;
@@ -53,15 +63,23 @@ internal sealed class RemoteMerchantPurchases
 			token.ThrowIfCancellationRequested();
 			CurrentLifetime.Value = token;
 			bool bought = await purchase();
-			return bought && !token.IsCancellationRequested;
+			if (bought && token.IsCancellationRequested)
+			{
+				WarnDropped(buyerId, entryId, "shop queue was closed while the purchase was settling");
+				return false;
+			}
+
+			return bought;
 		}
 		catch (OperationCanceledException) when (token.IsCancellationRequested)
 		{
+			WarnDropped(buyerId, entryId, "shop queue was closed (exit, inventory change, disconnect or an earlier failed purchase)");
 			return false;
 		}
-		catch
+		catch (Exception ex)
 		{
 			// 抛错时可能已扣款，后续购买不能再使用不确定的状态。正常取消返回 false，仍可继续购买。
+			Warn($"Remote merchant purchase failed: buyer={buyerId} entry={entryId?.ToString() ?? "?"}: {ex.GetType().Name}: {ex.Message}. Later purchases from this buyer in this shop will be dropped.");
 			buyer.Lifetime.Cancel();
 			throw;
 		}

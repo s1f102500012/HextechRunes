@@ -85,7 +85,8 @@ internal static partial class Program
 			MerchantLedger remote = new();
 			bool bought = local.Buy(barrier, Task.CompletedTask).GetAwaiter().GetResult();
 			Expect(local.Buy().GetAwaiter().GetResult(), "local second purchase");
-			RemoteMerchantPurchases queue = new();
+			List<string> warnings = [];
+			RemoteMerchantPurchases queue = new() { Warn = warnings.Add };
 			TaskCompletionSource leaving = new();
 			Task drain = queue.DrainAfter(leaving.Task);
 			TaskCompletionSource reply = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -106,7 +107,9 @@ internal static partial class Program
 			Equal(local.Gold, remote.Gold, $"gold at {barrier}");
 			Equal(local.Ordinal, remote.Ordinal, $"ordinal at {barrier}");
 			Equal(local.Relics, remote.Relics, $"relic count at {barrier}");
+			Equal(0, warnings.Count, $"accepted purchases and user cancel stay quiet at {barrier}");
 			Expect(!queue.Enqueue(1, () => remote.Buy()).GetAwaiter().GetResult(), "no purchase after exit");
+			Equal(1, warnings.Count(w => w.Contains("dropped", StringComparison.Ordinal)), $"late purchase is reported at {barrier}");
 		}
 	}
 
@@ -174,7 +177,9 @@ internal static partial class Program
 		foreach (string patch in new[] { "ReplaceInventoryPatch", "BuyerDisconnectedPatch", "EnterMerchantPatch", "ExitMerchantPatch", "DisposeMerchantPatch" })
 		{
 			MerchantSynchronizer sync = (MerchantSynchronizer)RuntimeHelpers.GetUninitializedObject(typeof(MerchantSynchronizer));
+			List<string> warnings = [];
 			RemoteMerchantPurchases queue = sessions.GetOrCreateValue(sync);
+			queue.Warn = warnings.Add;
 			TaskCompletionSource reply = new(TaskCreationOptions.RunContinuationsAsynchronously);
 			int writes = 0;
 			Task<bool> active = queue.Enqueue(1, async () =>
@@ -194,18 +199,21 @@ internal static partial class Program
 			};
 			AccessTools.Method(AccessTools.Inner(hooks, patch), "Prefix").Invoke(null, args);
 			RemoteMerchantPurchases next = sessions.GetOrCreateValue(sync);
+			next.Warn = warnings.Add;
 			Equal(patch is "ReplaceInventoryPatch" or "BuyerDisconnectedPatch", ReferenceEquals(next, queue), $"session scope of {patch}");
 			Expect(next.Enqueue(1, () => Task.FromResult(true)).GetAwaiter().GetResult(), "new inventory accepts purchases");
 			reply.SetResult();
 			Expect(!active.GetAwaiter().GetResult() && !pending.GetAwaiter().GetResult(), "old work canceled");
 			Equal(0, writes, "no writes from stale tasks");
+			Equal(2, warnings.Count(w => w.Contains("dropped", StringComparison.Ordinal)), $"stale purchases are reported after {patch}");
 		}
 	}
 
 	[HextechTest]
 	private static void RemoteMerchantStopsAfterPurchaseFault()
 	{
-		RemoteMerchantPurchases queue = new();
+		List<string> warnings = [];
+		RemoteMerchantPurchases queue = new() { Warn = warnings.Add };
 		int charges = 0;
 		Task<bool> failed = queue.Enqueue(1, () =>
 		{
@@ -215,6 +223,8 @@ internal static partial class Program
 		ExpectThrows<InvalidOperationException>(() => failed.GetAwaiter().GetResult(), "original purchase error");
 		Expect(!queue.Enqueue(1, () => Task.FromResult(++charges > 0)).GetAwaiter().GetResult(), "failed queue stopped");
 		Equal(1, charges, "no repeated charge");
+		Expect(warnings.Any(w => w.Contains("failed", StringComparison.Ordinal))
+			&& warnings.Any(w => w.Contains("dropped", StringComparison.Ordinal)), "fault and later drop are reported");
 		queue.DrainAfter(Task.CompletedTask).GetAwaiter().GetResult();
 	}
 }

@@ -36,18 +36,20 @@ internal static partial class HextechShopForgeHooks
 				return true;
 			}
 
-			__result = RemotePurchases.GetOrCreateValue(__instance).Enqueue(player.NetId, () =>
+			RemoteMerchantPurchases purchases = RemotePurchases.GetOrCreateValue(__instance);
+			__result = purchases.Enqueue(player.NetId, () =>
 			{
 				if (!ReferenceEquals(RunManager.Instance.MerchantSynchronizer, __instance)
 					|| !ReferenceEquals(RunManager.Instance.DebugOnlyGetState(), player.RunState)
 					|| !ReferenceEquals(player.RunState.CurrentRoom, room)
 					|| !ReferenceEquals(__instance.GetInventoryFor(player), inventory))
 				{
+					purchases.WarnDropped(player.NetId, entryId, "run, room or inventory changed before the queued purchase started");
 					return Task.FromResult(false);
 				}
 
 				return inventory.TryPurchaseEntryWithIdUnsynchronized(entryId);
-			});
+			}, entryId);
 			return false;
 		}
 	}
