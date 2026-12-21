@@ -10,6 +10,7 @@ card.keyword-persistence.clone-deck | MegaCrit.Sts2.Core.Runs.RunState.CloneCard
 card.keyword-persistence.load | MegaCrit.Sts2.Core.Models.CardModel.FromSerializable(SerializableCard) | postfix(400)
 card.keyword-persistence.rebuild | targetmethod(KeywordRebuildPatch) | postfix(400) prefix(400)
 card.keyword-persistence.save | MegaCrit.Sts2.Core.Models.CardModel.ToSerializable() | postfix(400)
+card.self-upgrade.clone-deck | MegaCrit.Sts2.Core.Runs.RunState.CloneCard(CardModel) | postfix(400)
 card.self-upgrade.downgrade | MegaCrit.Sts2.Core.Models.CardModel.DowngradeInternal(Int32) | postfix(400)
 card.self-upgrade.load | MegaCrit.Sts2.Core.Models.CardModel.FromSerializable(SerializableCard) | postfix(400)
 card.self-upgrade.save | MegaCrit.Sts2.Core.Models.CardModel.ToSerializable() | postfix(400)
