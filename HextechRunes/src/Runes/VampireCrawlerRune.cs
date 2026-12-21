@@ -11,7 +11,8 @@ public sealed class VampireCrawlerRune : HextechRelicBase
 		}
 
 		CardModel copy = combatState.CloneCard(cardPlay.Card);
-		await CardPileCmd.Add(copy, PileType.Discard, CardPilePosition.Bottom, this);
+		CardPileAddResult result = await CardPileCmd.Add(copy, PileType.Discard, CardPilePosition.Bottom, this);
+		NotifyClonedPileAdd(result);
 		Flash();
 	}
 
