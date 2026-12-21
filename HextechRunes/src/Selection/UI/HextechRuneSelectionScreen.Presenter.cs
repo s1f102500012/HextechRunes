@@ -1,4 +1,5 @@
 using Godot;
+using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 
 namespace HextechRunes;
 
@@ -11,8 +12,6 @@ internal sealed partial class HextechRuneSelectionScreen
 	private HextechSelectionSession? _presenterSession;
 
 	internal bool IsExternallyPresented => _presenterSession != null;
-
-	internal event Action? PresenterEnemyHexesChanged;
 
 	/// <summary>构造时调用：有登记的表现层且它愿意接管时返回 true，此时不要 BuildUi。</summary>
 	private bool TryStartExternalPresentation()
@@ -28,14 +27,58 @@ internal sealed partial class HextechRuneSelectionScreen
 		HextechPresentation.TryRun("Mayhem", "SelectionScreen.ShouldPresent failed", () => accepted = presenter.ShouldPresent(session));
 		if (!accepted)
 		{
+			session.Close();
 			return false;
 		}
 
 		_presenterSession = session;
 		_presenterBaseRarity = ComputePresenterRarity();
-		Ready += () => HextechPresentation.TryRun("Mayhem", "SelectionScreen.Present failed", () => presenter.Present(session));
-		HextechLog.Info("Mayhem", $"SelectionScreen: presented by {presenter.GetType().FullName}");
+		TreeExited += session.Close;
+		Ready += () =>
+		{
+			var existing = GetChildren().ToHashSet();
+			session.PresentOrFallback(presenter, () => RestoreBuiltInPresentation(session, existing));
+		};
 		return true;
+	}
+
+	// 仍在原版 Push 的 Ready 阶段。沿用当前候选、重随历史和完成信号，不能重新 Push 或再发起一次选择。
+	private void RestoreBuiltInPresentation(HextechSelectionSession session, HashSet<Node> existing)
+	{
+		if (!ReferenceEquals(session, _presenterSession))
+		{
+			return;
+		}
+
+		_presenterSession = null;
+		_presenterFocusRoot = null;
+		_presenterDefaultFocus = null;
+		if (_closed || _choiceLocked || _completionSource.Task.IsCompleted
+			|| !GodotObject.IsInstanceValid(this) || !IsInsideTree() || IsQueuedForDeletion())
+		{
+			return;
+		}
+
+		// 挂在外部的节点由 Closed 的订阅者清理。仅移除本次 Present 新挂到界面上的节点。
+		foreach (Node child in GetChildren())
+		{
+			if (!existing.Contains(child))
+			{
+				if (child is CanvasItem item)
+				{
+					item.Hide();
+				}
+				child.QueueFree();
+			}
+		}
+
+		if (HextechSelectionPresentation.KeepsMapOpen && NMapScreen.Instance?.IsOpen == true)
+		{
+			NMapScreen.Instance.Close(animateOut: false);
+		}
+		Visible = true;
+		BuildUi();
+		ConfigureControllerNavigation();
 	}
 
 	internal IReadOnlyList<RelicModel> PresenterOptions => _relics;
@@ -167,10 +210,7 @@ internal sealed partial class HextechRuneSelectionScreen
 
 	private void NotifyPresenterEnemyHexesChanged()
 	{
-		if (_presenterSession != null)
-		{
-			PresenterEnemyHexesChanged?.Invoke();
-		}
+		_presenterSession?.NotifyEnemyHexesChanged();
 	}
 
 	private static HextechEnemyHexInfo CreateEnemyHexInfo(MonsterHexKind hex, bool removed)
@@ -192,7 +232,15 @@ internal static class HextechSelectionPresentation
 {
 	internal static IHextechSelectionPresenter? Presenter { get; private set; }
 
-	internal static bool KeepsMapOpen => Presenter?.KeepsMapOpen == true;
+	internal static bool KeepsMapOpen
+	{
+		get
+		{
+			bool keepOpen = false;
+			HextechPresentation.TryRun("Mayhem", "SelectionScreen.KeepsMapOpen failed", () => keepOpen = Presenter?.KeepsMapOpen == true);
+			return keepOpen;
+		}
+	}
 
 	internal static void Register(IHextechSelectionPresenter presenter)
 	{
