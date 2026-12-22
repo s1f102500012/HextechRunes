@@ -41,41 +41,34 @@ internal static partial class Program
 	}
 
 	[HextechTest]
-	private static void RelicInstanceCollectionsAreIsolated()
+	private static void ModelInstanceStateIsIsolatedAfterClone()
 	{
-		// 只扫描两个包自己声明的集合（含继承字段），不把每次结算新建的内部对象当成遗物。
+		// 原版 MutableClone 先 MemberwiseClone 再调 DeepCloneFields/AfterCloned；本模组字段若没在这两处重建，
+		// 模板与所有副本就共用同一个可变对象（#86：Mayhem 的 _runContext）。只扫描两个包自己声明的字段（含继承字段）。
 		Assembly[] packages = [typeof(CollectorRune).Assembly, typeof(DesperateFinaleRune).Assembly];
-		foreach (Type type in packages.SelectMany(a => a.GetTypes()).Where(t =>
-			!t.IsAbstract && !t.ContainsGenericParameters && t.IsSubclassOf(typeof(RelicModel))))
+		Type[] roots = [typeof(RelicModel), typeof(ModifierModel), typeof(PowerModel), typeof(CardModel)];
+		List<string> failures = [];
+		HashSet<string> usedAllowances = [];
+		// 每类：具体子类总数 / 含可能共享引用字段、实际克隆比较过的数量。
+		Dictionary<Type, int> total = roots.ToDictionary(static root => root, static _ => 0);
+		Dictionary<Type, int> scanned = roots.ToDictionary(static root => root, static _ => 0);
+		foreach (Type type in packages.SelectMany(a => a.GetTypes())
+			.Where(t => !t.IsAbstract && !t.ContainsGenericParameters && roots.Any(t.IsSubclassOf))
+			.OrderBy(static t => t.FullName, StringComparer.Ordinal))
 		{
-			List<FieldInfo> fields = [];
-			for (Type? parent = type; parent != null && packages.Contains(parent.Assembly); parent = parent.BaseType)
-			{
-				fields.AddRange(parent.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
-					.Where(f => IsMutableCollectionType(f.FieldType)));
-			}
-			if (fields.Count == 0)
+			total[roots.First(type.IsSubclassOf)]++;
+			if (!GetPackageInstanceFields(type, packages).Any(field => MayHoldInstanceState(field.FieldType, packages)))
 			{
 				continue;
 			}
 
 			using IDisposable models = InjectMissingModels(type);
-			RelicModel template = ModelDb.GetById<RelicModel>(ModelDb.GetId(type));
-			RelicModel first = template.ToMutable();
-			RelicModel second = template.ToMutable();
-			foreach (FieldInfo field in fields)
-			{
-				// 延迟初始化的 null 没有引用可共享。空集合也必须检查。
-				object? a = field.GetValue(first);
-				object? b = field.GetValue(second);
-				if (a == null && b == null && field.GetValue(template) == null)
-				{
-					continue;
-				}
-				Expect(a != null && b != null && !ReferenceEquals(a, b)
-					&& !ReferenceEquals(a, field.GetValue(template)) && !ReferenceEquals(b, field.GetValue(template)),
-					$"{type.Name}.{field.Name} must be instance-local");
-			}
+			AbstractModel template = ModelDb.GetById<AbstractModel>(ModelDb.GetId(type));
+			AbstractModel first = CloneThroughVanilla(template);
+			AbstractModel second = CloneThroughVanilla(template);
+			scanned[roots.First(type.IsSubclassOf)]++;
+			CompareCloneState(type.Name, template, first, second, packages, 0, failures, usedAllowances,
+				new HashSet<object>(ReferenceEqualityComparer.Instance));
 
 			if (type == typeof(CollectorRune))
 			{
@@ -86,6 +79,163 @@ internal static partial class Program
 				Equal(0, ((HashSet<Creature>)field.GetValue(second)!).Count, "collector credits stay local");
 			}
 		}
+
+		Console.WriteLine($"  clone scan (compared/total): {string.Join(", ", roots.Select(root => $"{root.Name}={scanned[root]}/{total[root]}"))}");
+		Expect(scanned[typeof(RelicModel)] > 0 && scanned[typeof(ModifierModel)] > 0,
+			$"clone scan should reach relics and the Mayhem modifier: {string.Join(", ", scanned.Select(static p => $"{p.Key.Name}={p.Value}"))}");
+		string[] staleAllowances = SharedByDesignCloneFields.Keys.Except(usedAllowances).ToArray();
+		Expect(staleAllowances.Length == 0, $"白名单条目已不再命中，删掉它们: [{string.Join(", ", staleAllowances)}]");
+		Expect(failures.Count == 0, $"克隆后实例数据必须独立（在 DeepCloneFields/AfterCloned 里重建）: [{string.Join("; ", failures)}]");
+	}
+
+	/// <summary>
+	/// 按设计在模板与副本之间共享的字段，键为“声明类型.字段名”。每条都要写清理由；不再命中的条目会让测试失败。
+	/// </summary>
+	private static readonly Dictionary<string, string> SharedByDesignCloneFields = new(StringComparer.Ordinal)
+	{
+		// 赞助包条件附魔锻造器的选项表：集合表达式给 IReadOnlyList 生成的只读包装（编译器类型，落在本程序集），
+		// 元素是不可变 record（卡牌类型、层数、创建附魔与悬浮提示的工厂委托），整局只读，不随实例变化。
+		["MysticForge.Options"] = "只读选项配置表，元素为不可变 record",
+		["EnchantmentForge.Options"] = "只读选项配置表，元素为不可变 record",
+	};
+
+	private const int MaxCloneScanDepth = 4;
+
+	private static AbstractModel CloneThroughVanilla(AbstractModel template) => template switch
+	{
+		RelicModel relic => relic.ToMutable(),
+		ModifierModel modifier => modifier.ToMutable(),
+		PowerModel power => power.ToMutable(),
+		CardModel card => card.ToMutable(),
+		_ => throw new InvalidOperationException($"{template.GetType().Name} is not a scanned model kind")
+	};
+
+	private static IEnumerable<FieldInfo> GetPackageInstanceFields(Type type, Assembly[] packages)
+	{
+		for (Type? parent = type; parent != null && packages.Contains(parent.Assembly); parent = parent.BaseType)
+		{
+			foreach (FieldInfo field in parent.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+			{
+				yield return field;
+			}
+		}
+	}
+
+	// 静态预筛：字段类型可能装着按实例独立的引用对象。值类型按值复制，委托与 Godot 节点不归模型实例所有。
+	private static bool MayHoldInstanceState(Type fieldType, Assembly[] packages)
+	{
+		if (fieldType.IsValueType || fieldType == typeof(string) || typeof(Delegate).IsAssignableFrom(fieldType)
+			|| typeof(Godot.GodotObject).IsAssignableFrom(fieldType) || typeof(AbstractModel).IsAssignableFrom(fieldType))
+		{
+			return false;
+		}
+
+		return fieldType.IsArray
+			|| IsMutableCollectionType(fieldType)
+			|| packages.Contains(fieldType.Assembly)
+			|| fieldType == typeof(object)
+			|| fieldType.IsInterface;
+	}
+
+	private enum CloneStateKind
+	{
+		Skip,
+		Collection,
+		PackageObject
+	}
+
+	// 按运行时值分类：只要求可变集合（含非空数组）和本模组声明的引用对象独立；原版类型、模型实例、委托、Godot 节点不归本模组字段所有。
+	private static CloneStateKind ClassifyCloneState(object value, Assembly[] packages)
+	{
+		Type type = value.GetType();
+		if (type.IsValueType || value is string or Delegate or Godot.GodotObject or AbstractModel)
+		{
+			return CloneStateKind.Skip;
+		}
+
+		if (value is Array array)
+		{
+			return array.Length > 0 ? CloneStateKind.Collection : CloneStateKind.Skip;
+		}
+
+		if (IsMutableCollectionType(type))
+		{
+			return CloneStateKind.Collection;
+		}
+
+		return packages.Contains(type.Assembly) ? CloneStateKind.PackageObject : CloneStateKind.Skip;
+	}
+
+	private static void CompareCloneState(
+		string path,
+		object template,
+		object first,
+		object second,
+		Assembly[] packages,
+		int depth,
+		List<string> failures,
+		HashSet<string> usedAllowances,
+		HashSet<object> visited)
+	{
+		if (!visited.Add(first))
+		{
+			return;
+		}
+
+		foreach (FieldInfo field in GetPackageInstanceFields(first.GetType(), packages))
+		{
+			string key = $"{field.DeclaringType!.Name}.{CloneFieldDisplayName(field)}";
+			string fieldPath = $"{path}.{CloneFieldDisplayName(field)}";
+			object? t = field.GetValue(template);
+			object? a = field.GetValue(first);
+			object? b = field.GetValue(second);
+			object? sample = a ?? b ?? t;
+			if (sample == null)
+			{
+				// 延迟初始化的 null 没有引用可共享。
+				continue;
+			}
+
+			CloneStateKind kind = ClassifyCloneState(sample, packages);
+			if (kind == CloneStateKind.Skip)
+			{
+				continue;
+			}
+
+			// 模板已有的集合（含空集合）不能在克隆时丢失。延迟创建时两个副本也要一致。
+			if (kind == CloneStateKind.Collection && (a == null || b == null))
+			{
+				failures.Add($"{fieldPath} (declared as {key}) is missing on a clone");
+				continue;
+			}
+
+			// 任意两份非空值都不能是同一个对象：副本之间、副本与模板之间。
+			if ((a != null && ReferenceEquals(a, b)) || (a != null && ReferenceEquals(a, t)) || (b != null && ReferenceEquals(b, t)))
+			{
+				// 字段已改为独立对象时，不再消费旧白名单。
+				if (SharedByDesignCloneFields.ContainsKey(key))
+				{
+					usedAllowances.Add(key);
+				}
+				else
+				{
+					failures.Add($"{fieldPath} (declared as {key}) is shared");
+				}
+				continue;
+			}
+
+			if (kind == CloneStateKind.PackageObject && a != null && b != null && t != null && depth < MaxCloneScanDepth)
+			{
+				CompareCloneState(fieldPath, t, a, b, packages, depth + 1, failures, usedAllowances, visited);
+			}
+		}
+	}
+
+	private static string CloneFieldDisplayName(FieldInfo field)
+	{
+		// 自动属性的后备字段显示为属性名。
+		string name = field.Name;
+		return name.StartsWith('<') && name.IndexOf('>') is > 1 and int end ? name[1..end] : name;
 	}
 
 	private static string StaticStateManifestFileName => $"static_state_manifest.{ModInfo.TargetGameVersion}.txt";
