@@ -179,6 +179,7 @@ ui.anim-trigger-safety | MegaCrit.Sts2.Core.Nodes.Combat.NCreature.SetAnimationT
 ui.burn-health-bar.foreground | MegaCrit.Sts2.Core.Nodes.Combat.NHealthBar.RefreshForeground(*) | prefix?(200)
 ui.burn-health-bar.text | MegaCrit.Sts2.Core.Nodes.Combat.NHealthBar.RefreshText(*) | postfix(400)
 ui.card-grid-preview | MegaCrit.Sts2.Core.Nodes.Cards.NCardGrid.IsShowingUpgrades(*) [Setter] | postfix(400)
+ui.daily-run-load | MegaCrit.Sts2.Core.Nodes.Screens.DailyRun.NDailyRunLoadScreen.InitializeDisplay(*) | transpiler(400)
 ui.enemy-hex.holder-focus | MegaCrit.Sts2.Core.Nodes.Relics.NRelicBasicHolder.OnFocus() | prefix?(200)
 ui.enemy-hex.holder-unfocus | MegaCrit.Sts2.Core.Nodes.Relics.NRelicBasicHolder.OnUnfocus() | prefix?(200)
 ui.inspect.energy-icon-prefix | MegaCrit.Sts2.Core.Helpers.EnergyIconHelper.GetPrefix(AbstractModel) | postfix(400)
