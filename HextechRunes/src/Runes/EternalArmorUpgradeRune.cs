@@ -2,7 +2,8 @@ namespace HextechRunes;
 
 /// <summary>
 /// 升级：永恒铠甲——打出永恒铠甲后,本场战斗内覆甲在回合开始时不再减少。
-/// 以"本场打出过永恒铠甲"为开关，将覆甲的负向变化归零。
+/// 以"本场永恒铠甲生效过"为开关，将覆甲的负向变化归零。
+/// 固态时间在开战时直接结算存入的能力牌，不派发出牌钩子，所以除了出牌，持有者的永恒铠甲给出覆甲时也打开开关。
 /// </summary>
 public sealed class EternalArmorUpgradeRune : CardUpgradeRuneBase<EternalArmor>
 {
@@ -33,13 +34,27 @@ public sealed class EternalArmorUpgradeRune : CardUpgradeRuneBase<EternalArmor>
 
 	public override Task AfterCardPlayed(PlayerChoiceContext context, CardPlay cardPlay)
 	{
-		if (!_activeThisCombat && cardPlay.Card is EternalArmor && cardPlay.Card.Owner == Owner)
+		ActivateFrom(cardPlay.Card);
+		return Task.CompletedTask;
+	}
+
+	public override Task AfterPowerAmountChanged(PlayerChoiceContext choiceContext, PowerModel power, decimal amount, Creature? applier, CardModel? cardSource)
+	{
+		if (power is PlatingPower && amount > 0m)
+		{
+			ActivateFrom(cardSource);
+		}
+
+		return Task.CompletedTask;
+	}
+
+	private void ActivateFrom(CardModel? card)
+	{
+		if (!_activeThisCombat && card is EternalArmor && IsOwnedCard(card))
 		{
 			_activeThisCombat = true;
 			Flash();
 		}
-
-		return Task.CompletedTask;
 	}
 
 	public override bool TryModifyPowerAmountReceived(PowerModel canonicalPower, Creature target, decimal amount, Creature? applier, out decimal modifiedAmount)
