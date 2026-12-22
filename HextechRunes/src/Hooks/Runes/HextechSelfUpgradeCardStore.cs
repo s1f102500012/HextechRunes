@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using MegaCrit.Sts2.Core.Runs;
 
 namespace HextechRunes;
 
@@ -12,9 +11,9 @@ namespace HextechRunes;
 ///    只有牌库本体会随存档持久。打出时同时给战斗副本和牌库本体的 <c>DynamicVars</c> 基础值加成,所以本场立刻可见、
 ///    之后每场新克隆也继承。
 ///  - 原版卡的 <c>DynamicVars</c> 数值**不进存档**(<see cref="SerializableCard"/> 只存 id/升级等级/Props 等),
-///    且这几张是 sealed 原版卡、无法加 <c>[SavedProperty]</c> 属性。于是仿照本模组 ThoughtOverwrite 的做法,在
-///    <see cref="CardModel.ToSerializable"/> 后缀把每张卡累计的加成写进它的 <see cref="SerializableCard.Props"/>,
-///    在 <see cref="CardModel.FromSerializable"/> 后缀读回并重新加到 <c>BaseValue</c> 上,实现存档持久。
+///    且这几张是 sealed 原版卡、无法加 <c>[SavedProperty]</c> 属性。于是作为 <see cref="HextechCardInstanceState"/>
+///    的登记项,存档时把每张卡累计的加成写进它的 <see cref="SerializableCard.Props"/>,读档时读回并重新加到
+///    <c>BaseValue</c> 上;牌库克隆复制计数、降级后补回白值也由同一登记项处理。
 ///  - Props 的两个键名由 <see cref="SelfUpgradeOnPlayRuneBase{TCard}"/> 的占位 SavedProperty 登记，
 ///    确保联机序列化可识别；版本差异由 <see cref="HextechSavedPropertyBootstrap"/> 处理。
 /// </summary>
@@ -85,51 +84,44 @@ internal static class HextechSelfUpgradeCardStore
 		}
 	}
 
-	// 牌库克隆已继承 DynamicVars 的白值，只复制存档计数。战斗副本仍由 DeckVersion 记账。
-	[HarmonyPatch(typeof(RunState), nameof(RunState.CloneCard), typeof(CardModel))]
-	[HextechPatch("card.self-upgrade.clone-deck", "自升级卡牌存储")]
-	private static class CloneDeckCardPatch
+	/// <summary>在 <see cref="HextechCardInstanceState"/> 登记的生命周期处理（登记顺序第一位）。</summary>
+	internal static readonly IHextechCardInstanceState InstanceState = new LifecycleState();
+
+	private sealed class LifecycleState : IHextechCardInstanceState
 	{
-		[HarmonyPostfix]
-		private static void Postfix(CardModel mutableCard, CardModel __result)
+		// 牌库克隆已继承 DynamicVars 的白值，只复制存档计数。
+		public void AfterDeckClone(CardModel source, CardModel clone)
 		{
-			if (BonusByCard.TryGetValue(mutableCard, out Counters? source))
+			if (BonusByCard.TryGetValue(source, out Counters? counters))
 			{
-				BonusByCard.Add(__result, new Counters { Damage = source.Damage, Block = source.Block });
+				BonusByCard.Add(clone, new Counters { Damage = counters.Damage, Block = counters.Block });
 			}
 		}
-	}
 
-	[HarmonyPatch(typeof(CardModel), nameof(CardModel.ToSerializable), new Type[0])]
-	[HextechPatch("card.self-upgrade.save", "自升级卡牌存储")]
-	private static class ToSerializablePatch
-	{
-		[HarmonyPostfix]
-		private static void Postfix(CardModel __instance, SerializableCard __result)
+		// 战斗副本不复制计数：白值已随克隆继承，打出时经 DeckVersion 记到牌库本体上。
+		public void AfterCombatClone(CardModel source, CardModel clone)
 		{
-			if (!BonusByCard.TryGetValue(__instance, out Counters? counters))
+		}
+
+		public void AfterSave(CardModel card, SerializableCard save)
+		{
+			if (!BonusByCard.TryGetValue(card, out Counters? counters))
 			{
 				return;
 			}
 
 			if (counters.Damage != 0)
 			{
-				HextechCardSavedProps.SetInt(__result, DamageBonusSavedPropertyName, counters.Damage);
+				HextechCardSavedProps.SetInt(save, DamageBonusSavedPropertyName, counters.Damage);
 			}
 
 			if (counters.Block != 0)
 			{
-				HextechCardSavedProps.SetInt(__result, BlockBonusSavedPropertyName, counters.Block);
+				HextechCardSavedProps.SetInt(save, BlockBonusSavedPropertyName, counters.Block);
 			}
 		}
-	}
 
-	[HarmonyPatch(typeof(CardModel), nameof(CardModel.FromSerializable), typeof(SerializableCard))]
-	[HextechPatch("card.self-upgrade.load", "自升级卡牌存储")]
-	private static class FromSerializablePatch
-	{
-		[HarmonyPostfix]
-		private static void Postfix(SerializableCard save, CardModel __result)
+		public void AfterLoad(SerializableCard save, CardModel card)
 		{
 			int damage = HextechCardSavedProps.GetInt(save.Props, DamageBonusSavedPropertyName);
 			int block = HextechCardSavedProps.GetInt(save.Props, BlockBonusSavedPropertyName);
@@ -138,36 +130,38 @@ internal static class HextechSelfUpgradeCardStore
 				return;
 			}
 
-			Counters counters = BonusByCard.GetValue(__result, static _ => new Counters());
+			Counters counters = BonusByCard.GetValue(card, static _ => new Counters());
 			counters.Damage = damage;
 			counters.Block = block;
 			if (damage != 0)
 			{
-				ApplyDamage(__result, damage);
+				ApplyDamage(card, damage);
 			}
 
 			if (block != 0)
 			{
-				ApplyBlock(__result, block);
+				ApplyBlock(card, block);
 			}
 		}
-	}
 
-	// 原版 DowngradeInternal(魔法骑士降级等)会用 canonical 克隆整体替换 _dynamicVars,
-	// 把本 store 加在 BaseValue 上的累计值清零(例如升级铁斩波被降级后还原成 5/5,
-	// 直到下场战斗从牌库本体重新克隆)。降级只应回退"升级",不应吞掉打出累计,这里把记账值补回去。
-#if STS2_114_OR_NEWER
-	[HarmonyPatch(typeof(CardModel), nameof(CardModel.DowngradeInternal), typeof(int))]
-#else
-	[HarmonyPatch(typeof(CardModel), nameof(CardModel.DowngradeInternal), new Type[0])]
-#endif
-	[HextechPatch("card.self-upgrade.downgrade", "自升级卡牌存储")]
-	private static class DowngradePatch
-	{
-		[HarmonyPostfix]
-		private static void Postfix(CardModel __instance)
+		// 降级后补回白值不需要快照：计数就在牌库本体上。
+		public object? BeforeRebuild(CardModel card, HextechCardRebuild rebuild)
 		{
-			CardModel persistent = __instance.DeckVersion ?? __instance;
+			return null;
+		}
+
+		// 原版 DowngradeInternal(魔法骑士降级等)会用 canonical 克隆整体替换 _dynamicVars,
+		// 把本 store 加在 BaseValue 上的累计值清零(例如升级铁斩波被降级后还原成 5/5,
+		// 直到下场战斗从牌库本体重新克隆)。降级只应回退"升级",不应吞掉打出累计,这里把记账值补回去。
+		// FinalizeUpgradeInternal 不替换 DynamicVars，不需要处理。
+		public void AfterRebuild(CardModel card, HextechCardRebuild rebuild, object? snapshot)
+		{
+			if (rebuild != HextechCardRebuild.Downgrade)
+			{
+				return;
+			}
+
+			CardModel persistent = card.DeckVersion ?? card;
 			if (!BonusByCard.TryGetValue(persistent, out Counters? counters))
 			{
 				return;
@@ -175,12 +169,12 @@ internal static class HextechSelfUpgradeCardStore
 
 			if (counters.Damage != 0)
 			{
-				ApplyDamage(__instance, counters.Damage);
+				ApplyDamage(card, counters.Damage);
 			}
 
 			if (counters.Block != 0)
 			{
-				ApplyBlock(__instance, counters.Block);
+				ApplyBlock(card, counters.Block);
 			}
 		}
 	}
