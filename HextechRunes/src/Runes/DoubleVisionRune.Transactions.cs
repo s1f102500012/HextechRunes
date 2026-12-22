@@ -474,7 +474,7 @@ public sealed partial class DoubleVisionRune
 			}
 
 			RelicModel copy = canonical.ToMutable();
-			CopyWaxState(sourceRelic, copy);
+			CopyPresetState(sourceRelic, copy);
 			if (sourceRelic is DustyTome sourceTome && copy is DustyTome copyTome)
 			{
 				if (sourceTome.AncientCard is not { } ancientCardId)

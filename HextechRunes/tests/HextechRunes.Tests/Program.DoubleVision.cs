@@ -18,6 +18,7 @@ using MegaCrit.Sts2.Core.GameActions;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Cards;
+using MegaCrit.Sts2.Core.Models.Characters;
 using MegaCrit.Sts2.Core.Models.Orbs;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Models.Relics;
@@ -146,10 +147,63 @@ internal static partial class Program
 		source.IsMelted = true;
 		DustyTome copy = CreateMutableTestModel<DustyTome>();
 
-		DoubleVisionRune.CopyWaxState(source, copy);
+		DoubleVisionRune.CopyPresetState(source, copy);
 
 		Expect(copy.IsWax, "Double Vision should preserve wax on a copied relic");
 		Expect(!copy.IsMelted, "Double Vision should not copy an already-melted state");
+	}
+
+#if STS2_114_OR_NEWER
+	[HextechTest]
+	private static void DoubleVisionCopiesWuppyMaxHpChosenByEvent()
+	{
+		using IDisposable models = InjectMissingModels(typeof(Wuppy));
+		foreach (int maxHp in new[] { Wuppy.weakHp, Wuppy.strongHp })
+		{
+			Wuppy source = (Wuppy)ModelDb.Relic<Wuppy>().ToMutable();
+			source.MaxHp = maxHp;
+			source.CurrentHp = 7;
+			Wuppy copy = (Wuppy)ModelDb.Relic<Wuppy>().ToMutable();
+
+			DoubleVisionRune.CopyPresetState(source, copy);
+
+			Equal(maxHp, copy.MaxHp, "copied Wuppy keeps the max HP chosen in the event");
+			Equal(0, copy.CurrentHp, "copied Wuppy fills its own HP when obtained");
+		}
+	}
+#endif
+
+	[HextechTest]
+	private static void DoubleVisionCopiesSeaGlassCharacter()
+	{
+		using IDisposable models = InjectMissingModels(typeof(SeaGlass), typeof(Silent));
+		Harmony harmony = new("HextechRunes.Tests.DoubleVisionSeaGlass");
+		try
+		{
+			// 原版 setter 还会取角色名写进描述变量，测试进程没有本地化库，只保留写字段。
+			harmony.Patch(
+				AccessTools.PropertySetter(typeof(SeaGlass), nameof(SeaGlass.CharacterId)),
+				prefix: new HarmonyMethod(typeof(Program), nameof(SetSeaGlassCharacterPrefix)));
+			SeaGlass source = (SeaGlass)ModelDb.Relic<SeaGlass>().ToMutable();
+			SeaGlass copy = (SeaGlass)ModelDb.Relic<SeaGlass>().ToMutable();
+			DoubleVisionRune.CopyPresetState(source, copy);
+			Expect(copy.CharacterId == null, "a Sea Glass without a character stays unset");
+
+			ModelId silent = ModelDb.Character<Silent>().Id;
+			source.CharacterId = silent;
+			DoubleVisionRune.CopyPresetState(source, copy);
+			Equal(silent, copy.CharacterId, "copied Sea Glass keeps its character");
+		}
+		finally
+		{
+			harmony.UnpatchAll(harmony.Id);
+		}
+	}
+
+	private static bool SetSeaGlassCharacterPrefix(ref ModelId? ____characterId, ModelId? value)
+	{
+		____characterId = value;
+		return false;
 	}
 
 	[HextechTest]
