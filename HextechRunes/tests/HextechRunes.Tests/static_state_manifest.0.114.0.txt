@@ -129,6 +129,7 @@ HextechRunes.HextechSelectionProgress.Changed : Action
 HextechRunes.HextechSelectionProgress.Completed : HashSet`1 [readonly]
 HextechRunes.HextechSelfUpgradeCardStore.BonusByCard : ConditionalWeakTable`2 [readonly]
 HextechRunes.HextechShopForgeHooks.CardRemovalOriginalPositions : Dictionary`2 [readonly]
+HextechRunes.HextechShopForgeHooks.RemotePurchases : ConditionalWeakTable`2 [readonly]
 HextechRunes.HextechSignalNoise.RunsWithNoise : HashSet`1 [readonly]
 HextechRunes.HextechSignalNoise._currentScreen : WeakReference`1
 HextechRunes.HextechSignalNoise._debugCursor : Int32

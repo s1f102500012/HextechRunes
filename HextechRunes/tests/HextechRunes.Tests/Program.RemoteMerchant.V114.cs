@@ -1,4 +1,4 @@
-#if STS2_115_OR_NEWER
+#if STS2_114_OR_NEWER
 using System.Runtime.CompilerServices;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -174,7 +174,14 @@ internal static partial class Program
 	{
 		Type hooks = typeof(HextechShopForgeHooks);
 		var sessions = (ConditionalWeakTable<MerchantSynchronizer, RemoteMerchantPurchases>)AccessTools.Field(hooks, "RemotePurchases").GetValue(null)!;
-		foreach (string patch in new[] { "ReplaceInventoryPatch", "BuyerDisconnectedPatch", "EnterMerchantPatch", "ExitMerchantPatch", "DisposeMerchantPatch" })
+		foreach (string patch in new[]
+		{
+			"ReplaceInventoryPatch",
+#if STS2_115_OR_NEWER
+			"BuyerDisconnectedPatch",
+#endif
+			"EnterMerchantPatch", "ExitMerchantPatch", "DisposeMerchantPatch"
+		})
 		{
 			MerchantSynchronizer sync = (MerchantSynchronizer)RuntimeHelpers.GetUninitializedObject(typeof(MerchantSynchronizer));
 			List<string> warnings = [];
@@ -207,6 +214,41 @@ internal static partial class Program
 			Equal(0, writes, "no writes from stale tasks");
 			Equal(2, warnings.Count(w => w.Contains("dropped", StringComparison.Ordinal)), $"stale purchases are reported after {patch}");
 		}
+	}
+
+	/// <summary>0.114.0 没有离店握手：换房前等已收到的购买结算完，但等不到回复时必须放行，不能永久卡住换房。</summary>
+	[HextechTest]
+	private static void RemoteMerchantSettlesBeforeLeavingWithoutBlockingForever()
+	{
+		static TaskCompletionSource Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+		TimeSpan patience = TimeSpan.FromSeconds(5);
+		List<string> warnings = [];
+		RemoteMerchantPurchases queue = new() { Warn = warnings.Add };
+		Expect(queue.SettleAfter(Task.CompletedTask, patience).IsCompletedSuccessfully, "an idle shop leaves immediately");
+
+		TaskCompletionSource fade = Signal(), reply = Signal();
+		List<string> order = [];
+		Task<bool> first = queue.Enqueue(1, async () => { await reply.Task; order.Add("first"); return true; });
+		Task<bool> second = queue.Enqueue(1, () => { order.Add("second"); return Task.FromResult(true); });
+		Task leave = queue.SettleAfter(fade.Task, patience).ContinueWith(_ => order.Add("leave"), TaskScheduler.Default);
+		fade.SetResult();
+		Expect(!leave.IsCompleted && order.Count == 0, "leaving waits for accepted purchases");
+		reply.SetResult();
+		leave.WaitAsync(patience).GetAwaiter().GetResult();
+		SequenceEqual(new[] { "first", "second", "leave" }, order, "queued purchases settle in order before leaving");
+		Expect(first.GetAwaiter().GetResult() && second.GetAwaiter().GetResult(), "both purchases succeed");
+		Equal(0, warnings.Count, "a normal exit stays quiet");
+
+		// 选择回复不再到达：放行并告警，随后的离店关闭队列取消这一笔。
+		Task<bool> stuck = queue.Enqueue(1, async () =>
+		{
+			await Task.Delay(Timeout.Infinite, RemoteMerchantPurchases.CurrentToken);
+			return true;
+		});
+		queue.SettleAfter(Task.CompletedTask, TimeSpan.FromMilliseconds(50)).WaitAsync(patience).GetAwaiter().GetResult();
+		Expect(!stuck.IsCompleted && warnings.Count(w => w.Contains("unsettled", StringComparison.Ordinal)) == 1, "a stalled purchase is reported once");
+		queue.Close();
+		Expect(!stuck.WaitAsync(patience).GetAwaiter().GetResult(), "closing the shop cancels the stalled purchase");
 	}
 
 	[HextechTest]

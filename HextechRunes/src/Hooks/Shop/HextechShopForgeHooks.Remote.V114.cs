@@ -1,4 +1,4 @@
-#if STS2_115_OR_NEWER
+#if STS2_114_OR_NEWER
 using System.Runtime.CompilerServices;
 using MegaCrit.Sts2.Core.Entities.Merchant;
 
@@ -54,6 +54,7 @@ internal static partial class HextechShopForgeHooks
 		}
 	}
 
+#if STS2_115_OR_NEWER
 	[HarmonyPatch(typeof(MerchantRoom), nameof(MerchantRoom.BeforeExit), typeof(IRunState))]
 	[HextechPatch("shop.random-forge.remote-drain", "商店离店前等待远端购买")]
 	private static class DrainPurchasesPatch
@@ -68,6 +69,26 @@ internal static partial class HextechShopForgeHooks
 			}
 		}
 	}
+#else
+	// 0.114.0 没有离店握手（MerchantRoom.BeforeExit），Exit 时商店已不是当前房间，再等就会按错误的房间计价和补货。
+	// 地图移动（NMapScreen 与闪电战 NBlitzTopBarMap 的 TravelToMapCoord）在进入下一格前等待 FadeOut，此时仍在商店。买家的购买与选择消息都先于
+	// 触发移动的地图投票到达，所以正常情况只是等已收到的购买结算完。
+	[HarmonyPatch(typeof(RunManager), nameof(RunManager.FadeOut))]
+	[HextechPatch("shop.random-forge.remote-drain", "商店离店前等待远端购买")]
+	private static class SettlePurchasesPatch
+	{
+		[HarmonyPostfix]
+		private static void Postfix(RunManager __instance, ref Task __result)
+		{
+			if (HextechPlayerContextHelper.IsNetworkMultiplayerRun()
+				&& __instance.DebugOnlyGetState()?.CurrentRoom is MerchantRoom
+				&& RemotePurchases.TryGetValue(__instance.MerchantSynchronizer, out RemoteMerchantPurchases? purchases))
+			{
+				__result = purchases.SettleAfter(__result, RemoteMerchantPurchases.LeaveStallLimit);
+			}
+		}
+	}
+#endif
 
 	private static void CloseRemotePurchases(MerchantSynchronizer sync)
 	{
@@ -116,6 +137,7 @@ internal static partial class HextechShopForgeHooks
 		}
 	}
 
+#if STS2_115_OR_NEWER
 	[HarmonyPatch(typeof(MerchantSynchronizer), "OnPeerDisconnected", typeof(ulong))]
 	[HextechPatch("shop.random-forge.remote-disconnect", "商店买家断线时结束等待")]
 	private static class BuyerDisconnectedPatch
@@ -129,5 +151,6 @@ internal static partial class HextechShopForgeHooks
 			}
 		}
 	}
+#endif
 }
 #endif

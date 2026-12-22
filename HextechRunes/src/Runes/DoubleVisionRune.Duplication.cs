@@ -260,7 +260,7 @@ public sealed partial class DoubleVisionRune
 
 		foreach (DoubleVisionRune rune in GetEventActiveRunes(player))
 		{
-#if STS2_115_OR_NEWER
+#if STS2_114_OR_NEWER
 			// 前一份复制可能等待嵌套选牌。旧库存已经关闭时不能开始下一份。
 			RemoteMerchantPurchases.CurrentToken.ThrowIfCancellationRequested();
 #endif
