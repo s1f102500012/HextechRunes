@@ -25,6 +25,8 @@ internal static partial class HextechShopForgeHooks
 	{
 	}
 
+	static partial void CheckRemotePurchaseLifetime();
+
 	private static async Task<(bool, int)> PurchaseRandomForge(MerchantRelicEntry entry, MerchantInventory? inventory, bool ignoreCost)
 	{
 		// 只由 PurchasePatch 在 IsRandomForgeEntry 为真时调用；商店专属遗物只有 RandomForgeShopRelic 一种。
@@ -42,6 +44,7 @@ internal static partial class HextechShopForgeHooks
 		// 购买者本机弹选择界面并同步下标（取消同步为 -1），其他端等待同一个 choiceId；
 		// 原版删牌条目的选牌（CardSelectCmd.FromDeckForRemoval）也是这样在各端对称预留 choiceId。
 		RelicModel? forge = await HextechForgeSelectionCoordinator.SelectForge(player, options, "shop", syncMultiplayerChoice: true);
+		CheckRemotePurchaseLifetime();
 		if (forge == null)
 		{
 			return (false, 0);
@@ -64,6 +67,7 @@ internal static partial class HextechShopForgeHooks
 		if (!ignoreCost)
 		{
 			await PlayerCmd.LoseGold(cost, player, GoldLossType.Spent);
+			CheckRemotePurchaseLifetime();
 		}
 
 		player.RunState.CurrentMapPointHistoryEntry?
@@ -72,6 +76,7 @@ internal static partial class HextechShopForgeHooks
 			.Add(forge.Id);
 
 		await HextechForgeGrantHelper.ObtainSelectedForge(player, forge, syncObtainedRelic: false);
+		CheckRemotePurchaseLifetime();
 
 		// 复视复制：各端各自获得复制份、不广播（与百炼成钢的对称路径同一入口）。复制失败只兜住复制本身，
 		// 不打断下面的购买计数与原版的补货/AfterItemPurchased/PurchaseCompleted；取消照常向上传。
@@ -84,6 +89,7 @@ internal static partial class HextechShopForgeHooks
 			HextechLog.Warn("Mayhem", $"Double Vision failed to duplicate purchased forge: player={player.NetId} relic={forge.CanonicalId().Entry}: {ex.GetType().Name}: {ex.Message}");
 		}
 
+		CheckRemotePurchaseLifetime();
 		shopRelic.IncrementPurchaseCount();
 		entry.OnMerchantInventoryUpdated();
 
