@@ -1,4 +1,3 @@
-#if STS2_115_OR_NEWER
 using System.Reflection.Emit;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Nodes.Screens.DailyRun;
@@ -60,4 +59,3 @@ internal static partial class Program
 		}
 	}
 }
-#endif

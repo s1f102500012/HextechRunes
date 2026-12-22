@@ -1,4 +1,3 @@
-#if STS2_115_OR_NEWER
 using System.Reflection.Emit;
 using MegaCrit.Sts2.Core.Nodes.Screens.DailyRun;
 using MegaCrit.Sts2.Core.Saves;
@@ -58,4 +57,3 @@ internal static class HextechDailyRunLoadPatch
 		}
 	}
 }
-#endif
