@@ -146,7 +146,7 @@ public sealed partial class DoubleVisionRune
 		}
 
 		RelicModel copy = canonical.ToMutable();
-		CopyWaxState(sourceRelic, copy);
+		CopyPresetState(sourceRelic, copy);
 		RelicModel obtained = await RunWithCommandDuplicationSuppressed(
 			() => RelicCmd.Obtain(copy, player));
 		if (syncReward)
@@ -168,7 +168,7 @@ public sealed partial class DoubleVisionRune
 		}
 
 		DustyTome copy = (DustyTome)ModelDb.GetById<RelicModel>(sourceTome.CanonicalId()).ToMutable();
-		CopyWaxState(sourceTome, copy);
+		CopyPresetState(sourceTome, copy);
 		copy.AncientCard = ancientCardId;
 		RelicModel obtained = await RunWithDustyTomeAfterObtainedSuppressed(
 			copy,
@@ -183,9 +183,23 @@ public sealed partial class DoubleVisionRune
 		}
 	}
 
-	internal static void CopyWaxState(RelicModel source, RelicModel copy)
+	// 只复制“获得之前由来源设定”的状态。不能整份复制存档字段：来源遗物此时已经结算过获得效果，
+	// 会把已用次数、已收走的牌等获得后才产生的进度一起带给复制品。
+	internal static void CopyPresetState(RelicModel source, RelicModel copy)
 	{
 		copy.IsWax = source.IsWax;
+#if STS2_114_OR_NEWER
+		// 落难瓦皮按选项给 30 或 60 最大生命，未设定时原版默认 60。当前生命由复制品自己的 AfterObtained 填满。
+		if (source is Wuppy sourceWuppy && copy is Wuppy copyWuppy)
+		{
+			copyWuppy.MaxHp = sourceWuppy.MaxHp;
+		}
+#endif
+		// 海玻璃由欧洛巴斯指定角色，未设定时原版改用铁甲战士。
+		if (source is SeaGlass { CharacterId: { } characterId } && copy is SeaGlass copyGlass)
+		{
+			copyGlass.CharacterId = characterId;
+		}
 	}
 
 	internal static bool ShouldSuppressDustyTomeAfterObtained(DustyTome dustyTome)
