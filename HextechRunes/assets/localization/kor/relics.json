@@ -295,7 +295,7 @@
   "LIFE_FORGE.description": "최대 체력을 [blue]{MaxHp}[/blue] 얻습니다.",
   "LIFE_FORGE.flavor": "흉터를 용량으로 바꾸십시오.",
   "POCKET_FORGE.title": "주머니 모루",
-  "POCKET_FORGE.description": "획득 시, 포션 슬롯을 [blue]1[/blue]개 얻습니다.",
+  "POCKET_FORGE.description": "획득 시, 포션 슬롯을 [blue]2[/blue]개 얻습니다.",
   "POCKET_FORGE.flavor": "주머니 하나가 늘어나면 숨겨 둘 해답도 하나 늘어납니다.",
   "PREPARED_FORGE.title": "준비 모루",
   "PREPARED_FORGE.description": "매 전투 시작 시, 카드를 [blue]{Cards}[/blue]장 추가로 뽑습니다.",
