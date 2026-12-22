@@ -2,7 +2,9 @@ namespace HextechRunes;
 
 public sealed class VampireCrawlerRune : HextechRelicBase
 {
-	public override async Task AfterCardPlayed(PlayerChoiceContext context, CardPlay cardPlay)
+	// 复制要晚于其他符文在 AfterCardPlayed 里对原牌的修改（无本万利减费），否则复制品是否减费取决于符文的获得顺序。
+	// 原版两轮派发之间不移动打出的牌，此时能力牌仍在打出区。
+	public override async Task AfterCardPlayedLate(PlayerChoiceContext context, CardPlay cardPlay)
 	{
 		if (!ShouldCopyPlayedPowerToDiscard(cardPlay)
 			|| Owner.Creature.CombatState is not HextechCombatState combatState)
