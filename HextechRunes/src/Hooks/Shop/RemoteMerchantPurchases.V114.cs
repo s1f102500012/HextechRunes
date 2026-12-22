@@ -1,4 +1,4 @@
-#if STS2_115_OR_NEWER
+#if STS2_114_OR_NEWER
 namespace HextechRunes;
 
 // 一次开店一个实例，不存档。只串行同一买家的购买，选择回复不入队。
@@ -16,6 +16,11 @@ internal sealed class RemoteMerchantPurchases
 
 	private readonly Dictionary<ulong, Buyer> _buyers = [];
 	private bool _sealed;
+	private int _settled;
+
+	// 0.114.0 离店时，买家若在投票后又点开购买，选择回复可能永远不会到达。连续这么久没有任何一笔结算完就放弃等待，
+	// 避免换房永久卡住；正常购买的扣款和发放远短于此。
+	internal static readonly TimeSpan LeaveStallLimit = TimeSpan.FromSeconds(10);
 
 	// 测试进程里没有 Godot，原版 Log 会在静态构造时崩溃，所以告警出口可替换。
 	internal Action<string> Warn { get; set; } = static message => HextechLog.Warn("Mayhem", message);
@@ -86,6 +91,7 @@ internal sealed class RemoteMerchantPurchases
 		finally
 		{
 			CurrentLifetime.Value = outer;
+			Interlocked.Increment(ref _settled);
 			done.TrySetResult();
 		}
 	}
@@ -102,6 +108,39 @@ internal sealed class RemoteMerchantPurchases
 		}
 
 		await Task.WhenAll(tails);
+	}
+
+	/// <summary>
+	/// 等 <paramref name="leaving"/> 完成后，再等已收到的购买结算完。不封口：离店由 OnMerchantExited 关闭队列。
+	/// 连续 <paramref name="stallLimit"/> 没有任何一笔结算完时放弃等待，未完成的购买随后由离店取消并告警。
+	/// </summary>
+	internal async Task SettleAfter(Task leaving, TimeSpan stallLimit)
+	{
+		await leaving;
+		while (true)
+		{
+			Task[] pending;
+			lock (_buyers)
+			{
+				pending = _buyers.Values.Select(static buyer => buyer.Tail).Where(static tail => !tail.IsCompleted).ToArray();
+			}
+
+			if (pending.Length == 0)
+			{
+				return;
+			}
+
+			int settled = Volatile.Read(ref _settled);
+			using CancellationTokenSource timer = new();
+			Task all = Task.WhenAll(pending);
+			bool finished = await Task.WhenAny(all, Task.Delay(stallLimit, timer.Token)) == all;
+			timer.Cancel();
+			if (!finished && settled == Volatile.Read(ref _settled))
+			{
+				Warn($"Leaving the shop with {pending.Length} remote buyer(s) still unsettled after {stallLimit.TotalSeconds:0.#}s without progress.");
+				return;
+			}
+		}
 	}
 
 	internal void CloseBuyer(ulong buyerId)
