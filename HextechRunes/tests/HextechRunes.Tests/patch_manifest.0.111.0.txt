@@ -10,6 +10,8 @@ card.instance-state.clone-deck | MegaCrit.Sts2.Core.Runs.RunState.CloneCard(Card
 card.instance-state.downgrade | MegaCrit.Sts2.Core.Models.CardModel.DowngradeInternal() | postfix(400) prefix(400)
 card.instance-state.finalize-upgrade | MegaCrit.Sts2.Core.Models.CardModel.FinalizeUpgradeInternal() | postfix(400) prefix(400)
 card.instance-state.load | MegaCrit.Sts2.Core.Models.CardModel.FromSerializable(SerializableCard) | postfix(400)
+card.instance-state.paels-tooth-scope | MegaCrit.Sts2.Core.Models.Relics.PaelsTooth.AfterObtained() | finalizer(400) prefix(400)
+card.instance-state.paels-tooth-store | MegaCrit.Sts2.Core.Commands.CardPileCmd.RemoveFromDeck(CardModel,Boolean) | prefix(400)
 card.instance-state.save | MegaCrit.Sts2.Core.Models.CardModel.ToSerializable() | postfix(400)
 card.starter-upgrade.load | MegaCrit.Sts2.Core.Models.CardModel.FromSerializable(SerializableCard) | finalizer(400) prefix(400)
 card.starter-upgrade.max-level | MegaCrit.Sts2.Core.Models.CardModel.MaxUpgradeLevel(*) [Getter] | postfix(400)
