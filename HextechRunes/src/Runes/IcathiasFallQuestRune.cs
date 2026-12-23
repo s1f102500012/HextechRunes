@@ -11,7 +11,7 @@ public sealed class IcathiasFallQuestRune : HextechRelicBase
 
 	protected override IEnumerable<DynamicVar> CanonicalVars =>
 	[
-		new DynamicVar("BlockNeeded", 120m),
+		new DynamicVar("BlockNeeded", 200m),
 		new DynamicVar("DamageMultiplier", 3m)
 	];
 

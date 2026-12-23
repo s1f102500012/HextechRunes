@@ -66,7 +66,7 @@ internal static partial class Program
 	}
 
 	/// <summary>
-	/// 任务：艾卡西亚的陷落：只累计持有者真正挡下的敌人伤害，满 120 完成且完成那次不触发奖励；
+	/// 任务：艾卡西亚的陷落：只累计持有者真正挡下的敌人伤害，满 200 完成且完成那次不触发奖励；
 	/// 完成后格挡敌人的攻击时只对攻击者造成 3 倍格挡量的非攻击伤害，非攻击伤害不触发；进度与完成状态能随存档还原。
 	/// </summary>
 	[HextechTest]
@@ -97,11 +97,11 @@ internal static partial class Program
 			Hit(owner.Creature, owner.Creature, blocked: 50);
 			Hit(owner.Creature, null, blocked: 50);
 			Equal(50, rune.DisplayAmount, "only enemy damage the owner really blocked counts");
-			Hit(owner.Creature, enemies[1], blocked: 69, props: ValueProp.Unpowered);
-			Expect(!rune.SavedQuestCompleted, "119 is not enough");
+			Hit(owner.Creature, enemies[1], blocked: 149, props: ValueProp.Unpowered);
+			Expect(!rune.SavedQuestCompleted, "199 is not enough");
 			Hit(owner.Creature, enemies[1], blocked: 30);
-			Expect(rune.SavedQuestCompleted, "120 blocked damage completes the quest");
-			Equal(120, rune.SavedQuestProgress, "progress is capped at the goal");
+			Expect(rune.SavedQuestCompleted, "200 blocked damage completes the quest");
+			Equal(200, rune.SavedQuestProgress, "progress is capped at the goal");
 			Equal(0, QuestReflections.Count, "the completing hit does not reflect");
 
 			Hit(owner.Creature, enemies[1], blocked: 21, unblocked: 10);
