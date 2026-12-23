@@ -1712,5 +1712,22 @@
   "ATTACK_DEFENSE_UNITY_HEX.description": "적의 의도에 공격이 있으면, 공격 피해와 같은 양의 방어도를 얻는 의도를 추가합니다.",
   "ATTACK_DEFENSE_UNITY_HEX.flavor": "전진과 방어가 같은 베기가 됩니다.",
   "attackDefenseUnityHex.enemyDescription": "적의 의도에 공격이 있으면, 공격 피해와 같은 양의 방어도를 얻는 의도를 추가합니다.",
-  "goldCardCustomerRune.enemyDescription": "상점 상품 가격이 [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] 골드 증가합니다."
+  "goldCardCustomerRune.enemyDescription": "상점 상품 가격이 [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] 골드 증가합니다.",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.title": "퀘스트: 우글렛의 마녀 모자",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.description": "[gold]퀘스트:[/gold] 한 턴에 카드를 [blue]{CardsNeeded}[/blue]장 사용합니다.\n[gold]보상:[/gold] 매 턴 [blue]{Energy}[/blue]의 추가 에너지를 얻고 카드를 [blue]{Cards}[/blue]장 추가로 뽑습니다.",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.flavor": "전설 두 개를 겹쳐 쓰면, 챙 아래에 평범한 생각이 들어설 자리는 없다.",
+  "ICATHIAS_FALL_QUEST_RUNE.title": "퀘스트: 이케시아의 몰락",
+  "ICATHIAS_FALL_QUEST_RUNE.description": "[gold]퀘스트:[/gold] 적의 피해를 누적 [blue]{BlockNeeded}[/blue] 막습니다.\n[gold]보상:[/gold] 적의 공격을 막으면 막은 피해의 [blue]{DamageMultiplier}[/blue]배만큼 공격자에게 피해를 줍니다.",
+  "ICATHIAS_FALL_QUEST_RUNE.flavor": "성벽이 무너진 뒤에도 불은 꺼지지 않았다. 이제 그 불은 당신 몸에서 탄다.",
+  "STEEL_YOUR_HEART_QUEST_RUNE.title": "퀘스트: 강철 같은 심장",
+  "STEEL_YOUR_HEART_QUEST_RUNE.description": "[gold]퀘스트:[/gold] 획득한 후 최대 체력을 누적 [blue]{MaxHpNeeded}[/blue] 늘립니다.\n[gold]보상:[/gold] 최대 체력이 두 배가 됩니다.",
+  "STEEL_YOUR_HEART_QUEST_RUNE.flavor": "먼저 버티는 법을 배웠고, 그다음 더 크게 뛰는 법을 배웠다.",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.title": "퀘스트: 삼종신기",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.description": "[gold]퀘스트:[/gold] 한 턴에 공격, 스킬, 파워 카드를 각각 [blue]{CardsNeeded}[/blue]장 사용합니다.\n[gold]보상:[/gold] 매 턴 처음 사용하는 공격, 스킬, 파워 카드가 각각 [blue]{Replays}[/blue]번 반복됩니다.",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.flavor": "검과 방패와 맹세. 하나라도 빠지면 그저 수집품일 뿐.",
+  "hextechQuest.progress.title": "퀘스트 진행도",
+  "hextechQuest.progress.description": "[blue]{Progress}[/blue]/[blue]{Goal}[/blue]",
+  "hextechQuest.cardTypes.description": "공격 [blue]{Attacks}[/blue]/[blue]{Goal}[/blue], 스킬 [blue]{Skills}[/blue]/[blue]{Goal}[/blue], 파워 [blue]{Powers}[/blue]/[blue]{Goal}[/blue]",
+  "hextechQuest.completed.title": "퀘스트 완료",
+  "hextechQuest.completed.description": "보상을 획득했습니다."
 }

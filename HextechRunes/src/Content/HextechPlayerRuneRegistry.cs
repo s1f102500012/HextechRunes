@@ -243,6 +243,7 @@ internal static class HextechPlayerRuneRegistry
 		Rune<DualcastUpgradeRune>(HextechRarityTier.Gold, characterPool: PlayerRuneCharacterPool.Defect, characterOrder: 33, tagKey: "ORB"),
 		Rune<DeathWarrantRune>(HextechRarityTier.Gold, characterPool: PlayerRuneCharacterPool.Silent, characterOrder: 30, tagKey: "POISON"),
 		Rune<PiercingThreadRune>(HextechRarityTier.Gold, tagKey: "OUTPUT"),
+		Rune<SteelYourHeartQuestRune>(HextechRarityTier.Gold, tagKey: "SURVIVAL"),
 
 		Rune<StrikeUpgradeRune>(HextechRarityTier.Prismatic, tagKey: "OUTPUT"),
 		Rune<DefendUpgradeRune>(HextechRarityTier.Prismatic, tagKey: "SURVIVAL"),
@@ -287,6 +288,9 @@ internal static class HextechPlayerRuneRegistry
 		Rune<GoldenSpatulaRune>(HextechRarityTier.Prismatic, flags: PlayerRuneFlags.ThirdActExcluded, tagKey: "STACKING"),
 		Rune<PrecisionCognitionRune>(HextechRarityTier.Prismatic, characterPool: PlayerRuneCharacterPool.Defect, characterOrder: 6, tagKey: "ORB"),
 		Rune<HastyScribbleRune>(HextechRarityTier.Prismatic, tagKey: "RESOURCE"),
+		Rune<WoogletsWitchcapQuestRune>(HextechRarityTier.Prismatic, tagKey: "RESOURCE"),
+		Rune<IcathiasFallQuestRune>(HextechRarityTier.Prismatic, tagKey: "SURVIVAL"),
+		Rune<ThreeSacredTreasuresQuestRune>(HextechRarityTier.Prismatic),
 		Rune<ClownCollegeRune>(HextechRarityTier.Prismatic),
 		Rune<BladeWaltzRune>(HextechRarityTier.Prismatic, tagKey: "OUTPUT"),
 		Rune<SingularityAIRune>(HextechRarityTier.Prismatic),

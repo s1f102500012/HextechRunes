@@ -1712,5 +1712,22 @@
   "ATTACK_DEFENSE_UNITY_HEX.description": "เมื่อเจตนาของศัตรูมีการโจมตี จะเพิ่มเจตนารับบล็อกเท่ากับความเสียหายของการโจมตี",
   "ATTACK_DEFENSE_UNITY_HEX.flavor": "การรุกและการป้องกันกลายเป็นรอยฟันเดียวกัน",
   "attackDefenseUnityHex.enemyDescription": "เมื่อเจตนาของศัตรูมีการโจมตี จะเพิ่มเจตนารับบล็อกเท่ากับความเสียหายของการโจมตี",
-  "goldCardCustomerRune.enemyDescription": "ราคาสินค้าในร้านค้าเพิ่มขึ้น [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] ทอง"
+  "goldCardCustomerRune.enemyDescription": "ราคาสินค้าในร้านค้าเพิ่มขึ้น [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] ทอง",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.title": "เควสต์: หมวกแม่มดของ Wooglet",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.description": "[gold]ภารกิจ:[/gold] เล่นการ์ด [blue]{CardsNeeded}[/blue] ใบภายในเทิร์นเดียว\n[gold]รางวัล:[/gold] ได้รับพลังงานเพิ่ม [blue]{Energy}[/blue] และจั่วการ์ดเพิ่ม [blue]{Cards}[/blue] ใบทุกเทิร์น",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.flavor": "ซ้อนสองตำนานเข้าด้วยกัน แล้วใต้ปีกหมวกจะไม่เหลือที่ให้ความคิดธรรมดา",
+  "ICATHIAS_FALL_QUEST_RUNE.title": "ภารกิจ: การล่มสลายของอิคาเธีย",
+  "ICATHIAS_FALL_QUEST_RUNE.description": "[gold]ภารกิจ:[/gold] บล็อกความเสียหายจากศัตรูสะสม [blue]{BlockNeeded}[/blue]\n[gold]รางวัล:[/gold] เมื่อบล็อกการโจมตีของศัตรู สร้างความเสียหาย [blue]{DamageMultiplier}[/blue] เท่าของความเสียหายที่บล็อกได้แก่ผู้โจมตี",
+  "ICATHIAS_FALL_QUEST_RUNE.flavor": "กำแพงพังลงแล้วแต่ไฟยังลุกอยู่ ตอนนี้มันลุกอยู่บนตัวคุณ",
+  "STEEL_YOUR_HEART_QUEST_RUNE.title": "ภารกิจ: หัวใจเหล็กกล้า",
+  "STEEL_YOUR_HEART_QUEST_RUNE.description": "[gold]ภารกิจ:[/gold] หลังจากได้รับสิ่งนี้ เพิ่ม HP สูงสุดสะสม [blue]{MaxHpNeeded}[/blue]\n[gold]รางวัล:[/gold] HP สูงสุดเพิ่มเป็นสองเท่า",
+  "STEEL_YOUR_HEART_QUEST_RUNE.flavor": "มันเรียนรู้ที่จะอดทนก่อน แล้วจึงเรียนรู้ที่จะเต้นให้ดังขึ้น",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.title": "ภารกิจ: สามสมบัติศักดิ์สิทธิ์",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.description": "[gold]ภารกิจ:[/gold] เล่นการ์ดโจมตี ทักษะ และพลังอย่างละ [blue]{CardsNeeded}[/blue] ใบภายในเทิร์นเดียว\n[gold]รางวัล:[/gold] การ์ดโจมตี ทักษะ และพลังใบแรกของแต่ละเทิร์นจะถูกเล่นซ้ำอย่างละ [blue]{Replays}[/blue] ครั้ง",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.flavor": "ดาบ โล่ และคำสัตย์ ขาดไปหนึ่งก็เป็นเพียงของสะสม",
+  "hextechQuest.progress.title": "ความคืบหน้าภารกิจ",
+  "hextechQuest.progress.description": "[blue]{Progress}[/blue]/[blue]{Goal}[/blue]",
+  "hextechQuest.cardTypes.description": "โจมตี [blue]{Attacks}[/blue]/[blue]{Goal}[/blue] ทักษะ [blue]{Skills}[/blue]/[blue]{Goal}[/blue] พลัง [blue]{Powers}[/blue]/[blue]{Goal}[/blue]",
+  "hextechQuest.completed.title": "ภารกิจสำเร็จ",
+  "hextechQuest.completed.description": "ได้รับรางวัลแล้ว"
 }

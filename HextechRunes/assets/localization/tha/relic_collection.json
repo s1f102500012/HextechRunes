@@ -167,6 +167,7 @@
   "HEXTECH_CHAOS_RUNE_CHANCE_VALUE_LABEL": "โอกาสเปลี่ยน",
   "HEXTECH_TRANSMUTE_NOTICE": "{From} [color=#F0C850]ได้แปรเปลี่ยนเป็น[/color] {To}",
   "HEXTECH_ENEMY_TRANSMUTE_NOTICE": "{From} ของศัตรู [color=#F0C850]ได้แปรเปลี่ยนเป็น[/color] {To}",
+  "HEXTECH_QUEST_COMPLETE_NOTICE": "{Quest} [color=#F0C850]สำเร็จแล้ว![/color]",
   "HEXTECH_CONFIG_POOL_FILTER_ALL": "ทั้งหมด",
   "HEXTECH_SIGNAL_ECHO_1": "มีคนมองทะลุพิมพ์เขียวของข้าแล้ว",
   "HEXTECH_SIGNAL_ECHO_2": "พวกเจ้าเชื่อจริง ๆ หรือว่าพลังเฮ็กซ์เทคคือของขวัญ? มันเป็นเพียงนั่งร้านที่ข้าทิ้งไว้ในหอคอย",

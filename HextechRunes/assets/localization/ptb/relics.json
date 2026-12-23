@@ -1712,5 +1712,22 @@
   "ATTACK_DEFENSE_UNITY_HEX.description": "Quando a intenção de um inimigo inclui ataque, ele também pretende ganhar Bloqueio igual ao dano do ataque.",
   "ATTACK_DEFENSE_UNITY_HEX.flavor": "Avanço e guarda tornam-se o mesmo corte.",
   "attackDefenseUnityHex.enemyDescription": "Quando a intenção de um inimigo inclui ataque, ele também pretende ganhar Bloqueio igual ao dano do ataque.",
-  "goldCardCustomerRune.enemyDescription": "Os preços da loja aumentam em [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] de Ouro."
+  "goldCardCustomerRune.enemyDescription": "Os preços da loja aumentam em [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] de Ouro.",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.title": "Missão: Chapéu Mágico de Wooglet",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.description": "[gold]Missão:[/gold] Jogue [blue]{CardsNeeded}[/blue] cartas em um único turno.\n[gold]Recompensa:[/gold] Ganhe [blue]{Energy}[/blue] de Energia extra e compre [blue]{Cards}[/blue] cartas adicionais a cada turno.",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.flavor": "Junte duas lendas e nenhum pensamento comum caberá sob a aba.",
+  "ICATHIAS_FALL_QUEST_RUNE.title": "Missão: Queda de Icathia",
+  "ICATHIAS_FALL_QUEST_RUNE.description": "[gold]Missão:[/gold] Bloqueie [blue]{BlockNeeded}[/blue] de dano inimigo no total.\n[gold]Recompensa:[/gold] Ao bloquear o ataque de um inimigo, cause ao atacante [blue]{DamageMultiplier}[/blue] vezes o dano bloqueado.",
+  "ICATHIAS_FALL_QUEST_RUNE.flavor": "As muralhas caíram e o fogo continuou aceso. Agora ele arde em você.",
+  "STEEL_YOUR_HEART_QUEST_RUNE.title": "Missão: Endureça seu Coração",
+  "STEEL_YOUR_HEART_QUEST_RUNE.description": "[gold]Missão:[/gold] Após obter isto, aumente seus PV Máx em [blue]{MaxHpNeeded}[/blue] no total.\n[gold]Recompensa:[/gold] Dobre seus PV Máx.",
+  "STEEL_YOUR_HEART_QUEST_RUNE.flavor": "Primeiro aprendeu a suportar. Depois, a bater mais alto.",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.title": "Missão: Três Tesouros Sagrados",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.description": "[gold]Missão:[/gold] Jogue [blue]{CardsNeeded}[/blue] Ataques, [blue]{CardsNeeded}[/blue] Habilidades e [blue]{CardsNeeded}[/blue] Poderes em um único turno.\n[gold]Recompensa:[/gold] O primeiro Ataque, Habilidade e Poder de cada turno são repetidos [blue]{Replays}[/blue] vez.",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.flavor": "Uma lâmina, um escudo e um juramento. Sem um deles, são só uma coleção.",
+  "hextechQuest.progress.title": "Progresso da missão",
+  "hextechQuest.progress.description": "[blue]{Progress}[/blue]/[blue]{Goal}[/blue]",
+  "hextechQuest.cardTypes.description": "Ataques [blue]{Attacks}[/blue]/[blue]{Goal}[/blue], Habilidades [blue]{Skills}[/blue]/[blue]{Goal}[/blue], Poderes [blue]{Powers}[/blue]/[blue]{Goal}[/blue]",
+  "hextechQuest.completed.title": "Missão concluída",
+  "hextechQuest.completed.description": "Recompensa obtida."
 }

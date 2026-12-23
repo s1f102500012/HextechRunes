@@ -60,6 +60,8 @@ SavedPlayerHexCountsByAct
 SavedPlayerRuneConfigDisabledIdsJson
 SavedProcsThisTurn
 SavedPurchaseCount
+SavedQuestCompleted
+SavedQuestProgress
 SavedRarityByAct
 SavedRecentRewardRelicIds
 SavedRedEnvelopeForgeChanceOffset

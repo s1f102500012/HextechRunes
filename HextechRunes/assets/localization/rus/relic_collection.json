@@ -167,6 +167,7 @@
   "HEXTECH_CHAOS_RUNE_CHANCE_VALUE_LABEL": "Шанс превращения",
   "HEXTECH_TRANSMUTE_NOTICE": "{From} [color=#F0C850]превращается в[/color] {To}.",
   "HEXTECH_ENEMY_TRANSMUTE_NOTICE": "Вражеская руна {From} [color=#F0C850]превращается в[/color] {To}.",
+  "HEXTECH_QUEST_COMPLETE_NOTICE": "{Quest} [color=#F0C850]— выполнено![/color]",
   "HEXTECH_CONFIG_POOL_FILTER_ALL": "Все",
   "HEXTECH_SIGNAL_ECHO_1": "Кто-то разгадал мой чертёж.",
   "HEXTECH_SIGNAL_ECHO_2": "Вы и правда думали, что сила хекстека — это дар? Это лишь леса, которые я оставил в Шпиле.",

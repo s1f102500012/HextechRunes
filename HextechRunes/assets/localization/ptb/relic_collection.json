@@ -167,6 +167,7 @@
   "HEXTECH_CHAOS_RUNE_CHANCE_VALUE_LABEL": "Chance de conversão",
   "HEXTECH_TRANSMUTE_NOTICE": "{From} [color=#F0C850]se transformou em[/color] {To}.",
   "HEXTECH_ENEMY_TRANSMUTE_NOTICE": "{From} do inimigo [color=#F0C850]se transformou em[/color] {To}.",
+  "HEXTECH_QUEST_COMPLETE_NOTICE": "{Quest} [color=#F0C850]concluída![/color]",
   "HEXTECH_CONFIG_POOL_FILTER_ALL": "Todos",
   "HEXTECH_SIGNAL_ECHO_1": "Alguém decifrou a minha planta.",
   "HEXTECH_SIGNAL_ECHO_2": "Vocês acharam mesmo que o poder hextec era um presente? Não passa do andaime que deixei dentro da Torre.",

@@ -1712,5 +1712,22 @@
   "ATTACK_DEFENSE_UNITY_HEX.description": "当敌人的意图包含攻击时，额外添加获得等量格挡的意图。",
   "ATTACK_DEFENSE_UNITY_HEX.flavor": "一进一退，合成同一刀。",
   "attackDefenseUnityHex.enemyDescription": "当敌人的意图包含攻击时，额外添加获得等量格挡的意图。",
-  "goldCardCustomerRune.enemyDescription": "商店商品价格增加[blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue]金币。"
+  "goldCardCustomerRune.enemyDescription": "商店商品价格增加[blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue]金币。",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.title": "任务：沃格勒特的巫师帽",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.description": "[gold]任务：[/gold]在单个回合内打出[blue]{CardsNeeded}[/blue]张牌。\n[gold]奖励：[/gold]每回合额外获得[blue]{Energy}[/blue]点能量，并多抽[blue]{Cards}[/blue]张牌。",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.flavor": "把两顶传说叠在一起，帽檐下就再也装不下寻常的念头。",
+  "ICATHIAS_FALL_QUEST_RUNE.title": "任务：艾卡西亚的陷落",
+  "ICATHIAS_FALL_QUEST_RUNE.description": "[gold]任务：[/gold]累计格挡[blue]{BlockNeeded}[/blue]点来自敌人的伤害。\n[gold]奖励：[/gold]格挡敌人的攻击时，对攻击者造成[blue]{DamageMultiplier}[/blue]倍于格挡量的伤害。",
+  "ICATHIAS_FALL_QUEST_RUNE.flavor": "城墙倒下时，火还在烧。如今它烧在你身上。",
+  "STEEL_YOUR_HEART_QUEST_RUNE.title": "任务：钢化你心",
+  "STEEL_YOUR_HEART_QUEST_RUNE.description": "[gold]任务：[/gold]获得后，最大生命值累计提高[blue]{MaxHpNeeded}[/blue]点。\n[gold]奖励：[/gold]最大生命值翻倍。",
+  "STEEL_YOUR_HEART_QUEST_RUNE.flavor": "先学会承受，再学会跳得更响。",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.title": "任务：三圣宝",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.description": "[gold]任务：[/gold]在单个回合内打出攻击牌、技能牌和能力牌各[blue]{CardsNeeded}[/blue]张。\n[gold]奖励：[/gold]每回合打出的首张攻击牌、技能牌和能力牌各会被重放[blue]{Replays}[/blue]次。",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.flavor": "剑、盾与誓言，缺一件都只是收藏品。",
+  "hextechQuest.progress.title": "任务进度",
+  "hextechQuest.progress.description": "[blue]{Progress}[/blue]/[blue]{Goal}[/blue]",
+  "hextechQuest.cardTypes.description": "攻击牌[blue]{Attacks}[/blue]/[blue]{Goal}[/blue]，技能牌[blue]{Skills}[/blue]/[blue]{Goal}[/blue]，能力牌[blue]{Powers}[/blue]/[blue]{Goal}[/blue]",
+  "hextechQuest.completed.title": "任务已完成",
+  "hextechQuest.completed.description": "奖励已获得。"
 }

@@ -40,8 +40,7 @@ internal sealed partial class HextechRuneSelectionScreen
 	private static readonly float KiwiVfxCardPixelsPerUnit = PlayerRuneCardSize.Y / 374f;
 	private const float KiwiVfxButtonPixelsPerUnit = PlayerRerollButtonHeight * 1.575f / 48f;
 	private const float PlayerRerollButtonBottomInset = 38f;
-	// 各音效之间的相对响度照原版音频库里各自容器的增益（分贝）还原；SfxVolumeScale 是 0 分贝对应的音量比例。
-	private const float SfxVolumeScale = 0.565f;
+	// 原版音频库里各自容器的增益（分贝），换算见 HextechSfx。
 	private const float AppearSfxGainDb = 0f;
 	private const float SelectSfxGainDb = -3f;
 	private const float RerollSfxGainDb = -3.5f;

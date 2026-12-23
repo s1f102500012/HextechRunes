@@ -167,6 +167,7 @@
   "HEXTECH_CHAOS_RUNE_CHANCE_VALUE_LABEL": "فرصة التحويل",
   "HEXTECH_TRANSMUTE_NOTICE": "{From} [color=#F0C850]تحوّلت إلى[/color] {To}.",
   "HEXTECH_ENEMY_TRANSMUTE_NOTICE": "رونة العدو {From} [color=#F0C850]تحوّلت إلى[/color] {To}.",
+  "HEXTECH_QUEST_COMPLETE_NOTICE": "{Quest} [color=#F0C850]اكتملت![/color]",
   "HEXTECH_CONFIG_POOL_FILTER_ALL": "الكل",
   "HEXTECH_SIGNAL_ECHO_1": "أحدهم رأى ما خلف مخططي.",
   "HEXTECH_SIGNAL_ECHO_2": "أظننت حقًا أن هيكستك هدية؟ إنه مجرد السقالة التي تركتها داخل البرج.",

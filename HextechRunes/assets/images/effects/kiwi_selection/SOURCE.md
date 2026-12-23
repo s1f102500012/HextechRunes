@@ -139,7 +139,7 @@ from the gain set on each event's random container (property 6 of its initial
 parameters). The sound objects set no properties of their own and all five share
 the same actor-mixers and output bus, so the mod reproduces the relative mix by
 applying the same gains (`*SfxGainDb` in `HextechRuneSelectionScreen.Metrics.cs`).
-RTPC curves and bus volumes were not read.
+RTPC curves were not read.
 
 All three cards carry the `appear` event; the mod plays it once per screen open.
 The `appear` event also stops the three `*_select` containers and each
@@ -147,6 +147,30 @@ The `appear` event also stops the three `*_select` containers and each
 other player out over the same 0.5 s. The event id is the 32-bit FNV-1 hash of
 the lower-cased event name; the embedded audio is looked up through the event's
 Play action → container → sound → `DIDX` entry of the audio bank.
+
+### Quest completion
+
+`hextechQuestComplete.wav` is `Play_sfx_Kiwi_HUD_Quest_Complete`, the event on the
+quest tracker's `Kiwi_Quest_CompleteFX` (`UI.wad.client`, `ModesQuestTracker`).
+Same banks, read from `Maps/Shipping/Map30.wad.client`: `.wem` 61597244, 6.725 s,
+−10.8 LUFS. Its container is at −8.5 dB under an actor-mixer at −3 dB, while the
+selection sounds sit under one at −1.5 dB; both end in bus 145379588 and the
+selection sounds' extra buses add no gain. Relative to `appear` (0 dB) that is
+−10 dB, the default gain in `HextechQuestNotice.cs`.
+
+Three quests have their own completion sound in the same banks, used instead:
+
+| Event | Attached to | `.wem` id | Gain vs `appear` | Mod file (`assets/audio/`) |
+| --- | --- | --- | --- | --- |
+| `Play_sfx_Augment_ARAM_Quest_SteelYourHeart_buffactivate` | `Augment_ARAM_Quest_SteelYourHeart` | 229519615 | +1.5 dB | `hextechQuestSteelYourHeart.wav` |
+| `Play_sfx_Augment_ARAM_Quest_WoogletsWitchcap_buffactivate` | `Kiwi_Augment_Quest_UI_WoogletsWitchcap` | 813398217 | +1.5 dB | `hextechQuestWoogletsWitchcap.wav` |
+| `Play_sfx_Kiwi_Augment_VoidImmolation_celebration` | `223069_Quest_Celebration` | 1011334534 | −13.5 dB | `hextechQuestIcathiasFall.wav` |
+
+Containers are at −2 / −2 / −17 dB on buses that add −4 dB (1820561520), against
+−1.5 dB and −6 dB for `appear`. The third container also plays 400 cents lower:
+the file has that pitch and −3 dB baked in, so the code uses −10.5 dB. Distance
+attenuation and ducking are not reproduced. No sound named after Three Sacred
+Treasures (an Arena quest) was found, so it uses the shared one.
 
 ## Re-exporting
 

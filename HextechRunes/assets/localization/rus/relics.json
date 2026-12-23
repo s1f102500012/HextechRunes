@@ -1712,5 +1712,22 @@
   "ATTACK_DEFENSE_UNITY_HEX.description": "Если намерение врага содержит атаку, он также намеревается получить блок, равный урону атаки.",
   "ATTACK_DEFENSE_UNITY_HEX.flavor": "Наступление и защита становятся одним и тем же разрезом.",
   "attackDefenseUnityHex.enemyDescription": "Если намерение врага содержит атаку, он также намеревается получить блок, равный урону атаки.",
-  "goldCardCustomerRune.enemyDescription": "Цены в магазине увеличиваются на [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] золота."
+  "goldCardCustomerRune.enemyDescription": "Цены в магазине увеличиваются на [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] золота.",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.title": "Задание: Шляпа ведьмы",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.description": "[gold]Задание:[/gold] разыграйте [blue]{CardsNeeded}[/blue] карт за один ход.\n[gold]Награда:[/gold] каждый ход вы получаете [blue]{Energy}[/blue] доп. энергии и берёте [blue]{Cards}[/blue] доп. карты.",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.flavor": "Сложите две легенды вместе, и обычным мыслям под полями не останется места.",
+  "ICATHIAS_FALL_QUEST_RUNE.title": "Задание: Падение Икатии",
+  "ICATHIAS_FALL_QUEST_RUNE.description": "[gold]Задание:[/gold] заблокируйте в сумме [blue]{BlockNeeded}[/blue] урона от врагов.\n[gold]Награда:[/gold] блокируя атаку врага, нанесите атакующему урон, равный заблокированному, умноженному на [blue]{DamageMultiplier}[/blue].",
+  "ICATHIAS_FALL_QUEST_RUNE.flavor": "Стены пали, а огонь не угас. Теперь он горит на вас.",
+  "STEEL_YOUR_HEART_QUEST_RUNE.title": "Задание: Стойкое сердце",
+  "STEEL_YOUR_HEART_QUEST_RUNE.description": "[gold]Задание:[/gold] после получения увеличьте макс. ОЗ в сумме на [blue]{MaxHpNeeded}[/blue].\n[gold]Награда:[/gold] макс. ОЗ удваиваются.",
+  "STEEL_YOUR_HEART_QUEST_RUNE.flavor": "Сначала оно научилось терпеть. Потом научилось биться громче.",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.title": "Задание: Три священных сокровища",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.description": "[gold]Задание:[/gold] разыграйте за один ход по [blue]{CardsNeeded}[/blue] Атаки, Навыка и Таланта.\n[gold]Награда:[/gold] первые Атака, Навык и Талант за ход разыгрываются заново ещё [blue]{Replays}[/blue] раз.",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.flavor": "Клинок, щит и клятва. Без одного из них это просто коллекция.",
+  "hextechQuest.progress.title": "Ход задания",
+  "hextechQuest.progress.description": "[blue]{Progress}[/blue]/[blue]{Goal}[/blue]",
+  "hextechQuest.cardTypes.description": "Атаки [blue]{Attacks}[/blue]/[blue]{Goal}[/blue], Навыки [blue]{Skills}[/blue]/[blue]{Goal}[/blue], Таланты [blue]{Powers}[/blue]/[blue]{Goal}[/blue]",
+  "hextechQuest.completed.title": "Задание выполнено",
+  "hextechQuest.completed.description": "Награда получена."
 }

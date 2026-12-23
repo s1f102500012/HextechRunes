@@ -167,6 +167,7 @@
   "HEXTECH_CHAOS_RUNE_CHANCE_VALUE_LABEL": "Chance de conversion",
   "HEXTECH_TRANSMUTE_NOTICE": "{From} [color=#F0C850]s'est transformée en[/color] {To}.",
   "HEXTECH_ENEMY_TRANSMUTE_NOTICE": "Le maléfice ennemi {From} [color=#F0C850]s'est transformé en[/color] {To}.",
+  "HEXTECH_QUEST_COMPLETE_NOTICE": "{Quest} [color=#F0C850]accomplie ![/color]",
   "HEXTECH_CONFIG_POOL_FILTER_ALL": "Tout",
   "HEXTECH_SIGNAL_ECHO_1": "Quelqu'un a percé mon plan à jour.",
   "HEXTECH_SIGNAL_ECHO_2": "Croyais-tu vraiment que l'Hextech était un don ? Ce n'est que l'échafaudage que j'ai laissé dans la Tour.",

@@ -167,6 +167,7 @@
   "HEXTECH_CHAOS_RUNE_CHANCE_VALUE_LABEL": "生成確率",
   "HEXTECH_TRANSMUTE_NOTICE": "{From}[color=#F0C850]は[/color]{To}[color=#F0C850]に変化した。[/color]",
   "HEXTECH_ENEMY_TRANSMUTE_NOTICE": "敵の{From}[color=#F0C850]は[/color]{To}[color=#F0C850]に変化した。[/color]",
+  "HEXTECH_QUEST_COMPLETE_NOTICE": "{Quest} [color=#F0C850]達成！[/color]",
   "HEXTECH_CONFIG_POOL_FILTER_ALL": "すべて",
   "HEXTECH_SIGNAL_ECHO_1": "何者かが、私の設計図を見抜いた。",
   "HEXTECH_SIGNAL_ECHO_2": "ヘクステックの力を贈り物だと、本気で思っていたのか？あれは私が塔に残した足場にすぎない。",

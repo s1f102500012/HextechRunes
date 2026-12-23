@@ -47,6 +47,9 @@ internal static partial class HextechCombatHooks
 		{
 			result = RefreshDeathLimitAfter(result, creature);
 		}
+
+		// 守卫已退出：增减与随后的回复都结束后，再看钢化你心是否达标。
+		result = SteelYourHeartQuestRune.TryCompleteAfter(creature, result);
 	}
 
 	private static async Task RefreshDeathLimitAfter(Task task, Creature creature)
@@ -162,6 +165,8 @@ internal static partial class HextechCombatHooks
 			{
 				__result = RefreshDeathLimitAfter(__result, creature);
 			}
+
+			__result = SteelYourHeartQuestRune.TrackGain(creature, __result);
 		}
 
 		[HarmonyFinalizer]

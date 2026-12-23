@@ -1712,5 +1712,22 @@
   "ATTACK_DEFENSE_UNITY_HEX.description": "حين تحتوي نية العدو على هجوم، ينوي أيضًا كسب درع يعادل ضرر الهجوم.",
   "ATTACK_DEFENSE_UNITY_HEX.flavor": "التقدّم والحراسة يصيران ضربة واحدة.",
   "attackDefenseUnityHex.enemyDescription": "حين تحتوي نية العدو على هجوم، ينوي أيضًا كسب درع يعادل ضرر الهجوم.",
-  "goldCardCustomerRune.enemyDescription": "ترتفع أسعار المتجر بمقدار [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] من الذهب."
+  "goldCardCustomerRune.enemyDescription": "ترتفع أسعار المتجر بمقدار [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] من الذهب.",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.title": "المهمة: قبعة شعوذة ووغليت",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.description": "[gold]المهمة:[/gold] العب [blue]{CardsNeeded}[/blue] بطاقة في دور واحد.\n[gold]الجائزة:[/gold] اكسب [blue]{Energy}[/blue] طاقة إضافية واسحب [blue]{Cards}[/blue] بطاقات إضافية كل دور.",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.flavor": "اجمع أسطورتين معًا، فلن يتسع ما تحت الحافة لفكرة عادية.",
+  "ICATHIAS_FALL_QUEST_RUNE.title": "المهمة: سقوط إيكاثيا",
+  "ICATHIAS_FALL_QUEST_RUNE.description": "[gold]المهمة:[/gold] صُدّ ما مجموعه [blue]{BlockNeeded}[/blue] من ضرر الأعداء.\n[gold]الجائزة:[/gold] عند صدّ هجوم عدو، ألحق بالمهاجم ضررًا يساوي [blue]{DamageMultiplier}[/blue] أضعاف الضرر المصدود.",
+  "ICATHIAS_FALL_QUEST_RUNE.flavor": "سقطت الأسوار وبقيت النار مشتعلة. والآن تشتعل عليك.",
+  "STEEL_YOUR_HEART_QUEST_RUNE.title": "المهمة: قلب من فولاذ",
+  "STEEL_YOUR_HEART_QUEST_RUNE.description": "[gold]المهمة:[/gold] بعد الحصول على هذا، زِد صحتك القصوى بما مجموعه [blue]{MaxHpNeeded}[/blue].\n[gold]الجائزة:[/gold] تتضاعف صحتك القصوى.",
+  "STEEL_YOUR_HEART_QUEST_RUNE.flavor": "تعلّم أولًا أن يتحمّل، ثم تعلّم أن ينبض بصوت أعلى.",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.title": "المهمة: الكنوز الثلاثة المقدسة",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.description": "[gold]المهمة:[/gold] العب [blue]{CardsNeeded}[/blue] من كل من بطاقات الهجوم والمهارة والقوة في دور واحد.\n[gold]الجائزة:[/gold] أول بطاقة هجوم ومهارة وقوة تلعبها في كل دور تُعاد كل منها [blue]{Replays}[/blue] مرة.",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.flavor": "سيف ودرع وقَسَم. إن نقص أحدها فهي مجرد مقتنيات.",
+  "hextechQuest.progress.title": "تقدّم المهمة",
+  "hextechQuest.progress.description": "[blue]{Progress}[/blue]/[blue]{Goal}[/blue]",
+  "hextechQuest.cardTypes.description": "هجوم [blue]{Attacks}[/blue]/[blue]{Goal}[/blue]، مهارة [blue]{Skills}[/blue]/[blue]{Goal}[/blue]، قوة [blue]{Powers}[/blue]/[blue]{Goal}[/blue]",
+  "hextechQuest.completed.title": "اكتملت المهمة",
+  "hextechQuest.completed.description": "تم الحصول على الجائزة."
 }

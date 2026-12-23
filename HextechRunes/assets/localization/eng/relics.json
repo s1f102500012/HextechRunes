@@ -1712,5 +1712,22 @@
   "ATTACK_DEFENSE_UNITY_HEX.description": "When an enemy's intent contains an attack, it also intends to gain Block equal to the attack damage.",
   "ATTACK_DEFENSE_UNITY_HEX.flavor": "Advance and guard become the same cut.",
   "attackDefenseUnityHex.enemyDescription": "When an enemy's intent contains an attack, it also intends to gain Block equal to the attack damage.",
-  "goldCardCustomerRune.enemyDescription": "Shop prices increase by [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] Gold."
+  "goldCardCustomerRune.enemyDescription": "Shop prices increase by [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] Gold.",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.title": "Quest: Wooglet's Witchcap",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.description": "[gold]Quest:[/gold] Play [blue]{CardsNeeded}[/blue] cards in a single turn.\n[gold]Reward:[/gold] Gain [blue]{Energy}[/blue] extra Energy and draw [blue]{Cards}[/blue] additional cards each turn.",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.flavor": "Stack two legends together, and no ordinary thought fits under the brim.",
+  "ICATHIAS_FALL_QUEST_RUNE.title": "Quest: Icathia's Fall",
+  "ICATHIAS_FALL_QUEST_RUNE.description": "[gold]Quest:[/gold] Block [blue]{BlockNeeded}[/blue] total damage from enemies.\n[gold]Reward:[/gold] When you block an enemy's attack, deal [blue]{DamageMultiplier}[/blue] times the damage blocked to the attacker.",
+  "ICATHIAS_FALL_QUEST_RUNE.flavor": "The walls fell and the fire kept burning. Now it burns on you.",
+  "STEEL_YOUR_HEART_QUEST_RUNE.title": "Quest: Steel Your Heart",
+  "STEEL_YOUR_HEART_QUEST_RUNE.description": "[gold]Quest:[/gold] After obtaining this, gain a total of [blue]{MaxHpNeeded}[/blue] Max HP.\n[gold]Reward:[/gold] Double your Max HP.",
+  "STEEL_YOUR_HEART_QUEST_RUNE.flavor": "First it learned to endure. Then it learned to beat louder.",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.title": "Quest: Three Sacred Treasures",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.description": "[gold]Quest:[/gold] Play [blue]{CardsNeeded}[/blue] Attacks, [blue]{CardsNeeded}[/blue] Skills and [blue]{CardsNeeded}[/blue] Powers in a single turn.\n[gold]Reward:[/gold] The first Attack, Skill and Power you play each turn are each replayed [blue]{Replays}[/blue] time.",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.flavor": "A blade, a shield and a vow. Missing one, they are only a collection.",
+  "hextechQuest.progress.title": "Quest Progress",
+  "hextechQuest.progress.description": "[blue]{Progress}[/blue]/[blue]{Goal}[/blue]",
+  "hextechQuest.cardTypes.description": "Attacks [blue]{Attacks}[/blue]/[blue]{Goal}[/blue], Skills [blue]{Skills}[/blue]/[blue]{Goal}[/blue], Powers [blue]{Powers}[/blue]/[blue]{Goal}[/blue]",
+  "hextechQuest.completed.title": "Quest Complete",
+  "hextechQuest.completed.description": "Reward obtained."
 }

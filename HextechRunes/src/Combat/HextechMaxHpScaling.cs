@@ -109,5 +109,7 @@ internal static class HextechMaxHpScaling
 		{
 			await CreatureCmd.Heal(owner.Creature, delta);
 		}
+
+		await SteelYourHeartQuestRune.TryComplete(owner);
 	}
 }

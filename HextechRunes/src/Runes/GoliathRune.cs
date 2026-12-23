@@ -41,6 +41,7 @@ public sealed class GoliathRune : HextechRelicBase, IHextechMaxHpScalingRune, IH
 		await CreatureCmd.SetMaxHp(Owner.Creature, primary.BaseMaxHp);
 		await CreatureCmd.Heal(Owner.Creature, Owner.Creature.MaxHp - Owner.Creature.CurrentHp);
 		HextechPlayerBodyScaleHelper.Update(Owner);
+		await SteelYourHeartQuestRune.TryComplete(Owner);
 	}
 
 	public override Task AfterRoomEntered(AbstractRoom room)

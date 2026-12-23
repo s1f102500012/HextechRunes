@@ -167,6 +167,7 @@
   "HEXTECH_CHAOS_RUNE_CHANCE_VALUE_LABEL": "생성 확률",
   "HEXTECH_TRANSMUTE_NOTICE": "{From}[color=#F0C850]이(가)[/color] {To}[color=#F0C850](으)로 변환되었습니다.[/color]",
   "HEXTECH_ENEMY_TRANSMUTE_NOTICE": "적의 {From}[color=#F0C850]이(가)[/color] {To}[color=#F0C850](으)로 변환되었습니다.[/color]",
+  "HEXTECH_QUEST_COMPLETE_NOTICE": "{Quest} [color=#F0C850]완료![/color]",
   "HEXTECH_CONFIG_POOL_FILTER_ALL": "전체",
   "HEXTECH_SIGNAL_ECHO_1": "누군가 내 설계도를 꿰뚫어 보았다.",
   "HEXTECH_SIGNAL_ECHO_2": "정말로 헥스텍의 힘이 선물이라 믿었나? 그것은 내가 탑 안에 남겨 둔 비계에 불과하다.",

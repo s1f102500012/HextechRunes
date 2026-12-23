@@ -117,17 +117,17 @@ HextechRunes.HextechRuneConfiguration._loaded : Boolean
 HextechRunes.HextechRuneGeneration._chaosTransform : CandidateTransform
 HextechRunes.HextechRuneSelectionCoordinator._stageSelection : StageSelectionSession
 HextechRunes.HextechRuneSelectionScreen.DisplayTextureFallbackWarnings : HashSet`1 [readonly]
-HextechRunes.HextechRuneSelectionScreen.RerollSfxPlayer : AudioStreamPlayer
-HextechRunes.HextechRuneSelectionScreen.SelectSfxPlayer : AudioStreamPlayer
-HextechRunes.HextechRuneSelectionScreen.SfxStreamCache : Dictionary`2 [readonly]
 HextechRunes.HextechRuneSelectionScreen._noiseFragmentFont : Font
 HextechRunes.HextechRunesApi.ForgeShopPriceModifiers : List`1 [readonly]
 HextechRunes.HextechRunesInterop.ExtraActProviders : List`1 [readonly]
 HextechRunes.HextechRuntimeRuneCompatibility.HookFailedPlayerRuneTypes : HashSet`1 [readonly]
 HextechRunes.HextechSavedPropertyBootstrap._officialCacheAudited : Boolean
+HextechRunes.HextechScreenNotice._layer : CanvasLayer
+HextechRunes.HextechScreenNotice._lines : VBoxContainer
 HextechRunes.HextechSelectionProgress.Changed : Action
 HextechRunes.HextechSelectionProgress.Completed : HashSet`1 [readonly]
 HextechRunes.HextechSelfUpgradeCardStore.BonusByCard : ConditionalWeakTable`2 [readonly]
+HextechRunes.HextechSfx.StreamCache : Dictionary`2 [readonly]
 HextechRunes.HextechShopForgeHooks.CardRemovalOriginalPositions : Dictionary`2 [readonly]
 HextechRunes.HextechShopForgeHooks.RemotePurchases : ConditionalWeakTable`2 [readonly]
 HextechRunes.HextechSignalNoise.RunsWithNoise : HashSet`1 [readonly]
@@ -142,8 +142,6 @@ HextechRunes.HextechTextures.TextureCache : Dictionary`2 [readonly]
 HextechRunes.HextechTextures.VanillaTextureCache : Dictionary`2 [readonly]
 HextechRunes.HextechTextures.WarnedTextureMissPaths : HashSet`1 [readonly]
 HextechRunes.HextechTextures._missingTexture : Texture2D
-HextechRunes.HextechTransmuteNotice._layer : CanvasLayer
-HextechRunes.HextechTransmuteNotice._lines : VBoxContainer
 HextechRunes.HextechUiPreferences._config : ModUiConfig
 HextechRunes.HextechUpdateChecker._cachedResult : UpdateCheckResult
 HextechRunes.HextechUpdateChecker._checkTask : Task`1

@@ -1712,5 +1712,22 @@
   "ATTACK_DEFENSE_UNITY_HEX.description": "敵のインテントに攻撃が含まれるとき、攻撃ダメージと同じ量のブロックを得るインテントを追加する。",
   "ATTACK_DEFENSE_UNITY_HEX.flavor": "アドバンスとガードが同じカットになります。",
   "attackDefenseUnityHex.enemyDescription": "敵のインテントに攻撃が含まれるとき、攻撃ダメージと同じ量のブロックを得るインテントを追加する。",
-  "goldCardCustomerRune.enemyDescription": "ショップの商品価格が[blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue]ゴールド増加する。"
+  "goldCardCustomerRune.enemyDescription": "ショップの商品価格が[blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue]ゴールド増加する。",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.title": "クエスト：ウーグレット ウィッチキャップ",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.description": "[gold]クエスト：[/gold]1ターンの間にカードを[blue]{CardsNeeded}[/blue]枚プレイする。\n[gold]報酬：[/gold]毎ターン追加で[blue]{Energy}[/blue]エナジーを獲得し、カードを追加で[blue]{Cards}[/blue]枚引く。",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.flavor": "伝説を二つ重ねれば、つばの下にありふれた考えの居場所はない。",
+  "ICATHIAS_FALL_QUEST_RUNE.title": "クエスト：イカシアの滅亡",
+  "ICATHIAS_FALL_QUEST_RUNE.description": "[gold]クエスト：[/gold]敵からのダメージを累計[blue]{BlockNeeded}[/blue]ブロックする。\n[gold]報酬：[/gold]敵の攻撃をブロックした時、ブロックしたダメージの[blue]{DamageMultiplier}[/blue]倍のダメージを攻撃者に与える。",
+  "ICATHIAS_FALL_QUEST_RUNE.flavor": "城壁が崩れても火は燃え続けた。今はあなたの身で燃えている。",
+  "STEEL_YOUR_HEART_QUEST_RUNE.title": "クエスト：覚悟を決めろ",
+  "STEEL_YOUR_HEART_QUEST_RUNE.description": "[gold]クエスト：[/gold]入手後、最大HPを累計[blue]{MaxHpNeeded}[/blue]増やす。\n[gold]報酬：[/gold]最大HPが2倍になる。",
+  "STEEL_YOUR_HEART_QUEST_RUNE.flavor": "まず耐えることを覚え、次に強く脈打つことを覚えた。",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.title": "クエスト：聖なる三宝",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.description": "[gold]クエスト：[/gold]1ターンの間にアタック、スキル、パワーを各[blue]{CardsNeeded}[/blue]枚プレイする。\n[gold]報酬：[/gold]毎ターン最初にプレイするアタック、スキル、パワーが各[blue]{Replays}[/blue]回リプレイされる。",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.flavor": "剣と盾と誓い。一つ欠ければ、ただの蒐集品。",
+  "hextechQuest.progress.title": "クエスト進行度",
+  "hextechQuest.progress.description": "[blue]{Progress}[/blue]/[blue]{Goal}[/blue]",
+  "hextechQuest.cardTypes.description": "アタック[blue]{Attacks}[/blue]/[blue]{Goal}[/blue]、スキル[blue]{Skills}[/blue]/[blue]{Goal}[/blue]、パワー[blue]{Powers}[/blue]/[blue]{Goal}[/blue]",
+  "hextechQuest.completed.title": "クエスト達成",
+  "hextechQuest.completed.description": "報酬を獲得済み。"
 }

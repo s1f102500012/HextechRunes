@@ -1712,5 +1712,22 @@
   "ATTACK_DEFENSE_UNITY_HEX.description": "Lorsque l'intention d'un ennemi comporte une attaque, il a aussi l'intention de gagner autant d'Armure que les dégâts de l'attaque.",
   "ATTACK_DEFENSE_UNITY_HEX.flavor": "L'assaut et la garde se fondent en un même coup.",
   "attackDefenseUnityHex.enemyDescription": "Lorsque l'intention d'un ennemi comporte une attaque, il a aussi l'intention de gagner autant d'Armure que les dégâts de l'attaque.",
-  "goldCardCustomerRune.enemyDescription": "Les prix de la boutique augmentent de [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] pièces d'or."
+  "goldCardCustomerRune.enemyDescription": "Les prix de la boutique augmentent de [blue]50[/blue]/[blue]75[/blue]/[blue]100[/blue] pièces d'or.",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.title": "Quête : Coiffe de Wooglet",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.description": "[gold]Quête :[/gold] jouez [blue]{CardsNeeded}[/blue] cartes en un seul tour.\n[gold]Récompense :[/gold] gagnez [blue]{Energy}[/blue] d'Énergie supplémentaire et piochez [blue]{Cards}[/blue] cartes supplémentaires à chaque tour.",
+  "WOOGLETS_WITCHCAP_QUEST_RUNE.flavor": "Superposez deux légendes, et plus aucune pensée ordinaire ne tient sous le bord.",
+  "ICATHIAS_FALL_QUEST_RUNE.title": "Quête : Chute d'Icathia",
+  "ICATHIAS_FALL_QUEST_RUNE.description": "[gold]Quête :[/gold] bloquez [blue]{BlockNeeded}[/blue] dégâts ennemis au total.\n[gold]Récompense :[/gold] quand vous bloquez l'attaque d'un ennemi, infligez à l'attaquant [blue]{DamageMultiplier}[/blue] fois les dégâts bloqués.",
+  "ICATHIAS_FALL_QUEST_RUNE.flavor": "Les murs sont tombés et le feu a continué. Il brûle maintenant sur vous.",
+  "STEEL_YOUR_HEART_QUEST_RUNE.title": "Quête : Endurcissez votre cœur",
+  "STEEL_YOUR_HEART_QUEST_RUNE.description": "[gold]Quête :[/gold] après l'obtention, augmentez vos PV Max de [blue]{MaxHpNeeded}[/blue] au total.\n[gold]Récompense :[/gold] vos PV Max sont doublés.",
+  "STEEL_YOUR_HEART_QUEST_RUNE.flavor": "Il a d'abord appris à encaisser. Puis à battre plus fort.",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.title": "Quête : Les trois trésors sacrés",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.description": "[gold]Quête :[/gold] jouez [blue]{CardsNeeded}[/blue] Attaques, [blue]{CardsNeeded}[/blue] Compétences et [blue]{CardsNeeded}[/blue] Pouvoirs en un seul tour.\n[gold]Récompense :[/gold] la première Attaque, la première Compétence et le premier Pouvoir de chaque tour sont rejoués [blue]{Replays}[/blue] fois.",
+  "THREE_SACRED_TREASURES_QUEST_RUNE.flavor": "Une lame, un bouclier et un serment. Sans l'un d'eux, ce n'est qu'une collection.",
+  "hextechQuest.progress.title": "Progression de la quête",
+  "hextechQuest.progress.description": "[blue]{Progress}[/blue]/[blue]{Goal}[/blue]",
+  "hextechQuest.cardTypes.description": "Attaques [blue]{Attacks}[/blue]/[blue]{Goal}[/blue], Compétences [blue]{Skills}[/blue]/[blue]{Goal}[/blue], Pouvoirs [blue]{Powers}[/blue]/[blue]{Goal}[/blue]",
+  "hextechQuest.completed.title": "Quête accomplie",
+  "hextechQuest.completed.description": "Récompense obtenue."
 }

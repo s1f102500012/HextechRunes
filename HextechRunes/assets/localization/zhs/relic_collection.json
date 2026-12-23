@@ -167,6 +167,7 @@
   "HEXTECH_CHAOS_RUNE_CHANCE_VALUE_LABEL": "生成概率",
   "HEXTECH_TRANSMUTE_NOTICE": "{From}[color=#F0C850]已转变为[/color]{To}。",
   "HEXTECH_ENEMY_TRANSMUTE_NOTICE": "敌方的{From}[color=#F0C850]已转变为[/color]{To}。",
+  "HEXTECH_QUEST_COMPLETE_NOTICE": "{Quest}[color=#F0C850]已完成！[/color]",
   "HEXTECH_CONFIG_POOL_FILTER_ALL": "全部",
   "HEXTECH_SIGNAL_ECHO_1": "有人看穿了我的蓝图。",
   "HEXTECH_SIGNAL_ECHO_2": "你们当真以为海克斯之力是馈赠？那不过是我留在塔里的脚手架。",
